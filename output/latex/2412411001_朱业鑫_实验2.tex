@@ -1,0 +1,1156 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,margin=25mm,footskip=12mm]{geometry}
+\usepackage{graphicx}
+\usepackage{array,longtable,booktabs,needspace}
+\usepackage[hidelinks]{hyperref}
+
+\IfFontExistsTF{Songti SC}{
+  \setCJKmainfont[BoldFont={Songti SC Bold},Script=Default]{Songti SC}
+}{
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+}
+\ctexset{
+  section = {name={,}, format=\raggedright\bfseries\zihao{4},
+             beforeskip=2.2ex, afterskip=1.1ex},
+  subsection = {format=\raggedright\bfseries\zihao{-4},
+                beforeskip=1.7ex, afterskip=.8ex},
+  figurename = 图
+}
+\linespread{1.10}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{.25ex}
+\setlength{\LTpre}{.8ex}
+\setlength{\LTpost}{1.1ex}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.19}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\pagestyle{plain}
+
+\newcommand{\reportsection}[2]{%
+  \phantomsection\pdfbookmark[0]{#1}{section-#2}\section*{#1}}
+\newcommand{\reportsubsection}[2]{%
+  \phantomsection\pdfbookmark[1]{#1}{subsection-#2}\subsection*{#1}}
+\newcommand{\casefield}[2]{\par\noindent\textbf{#1}\quad #2\par}
+\newcommand{\flowfield}[1]{\par\noindent\textbf{#1}\par\nobreak}
+\newcommand{\flowstep}[2]{%
+  \par\noindent\hangindent=2.4em\makebox[2.4em][l]{#1}#2\par}
+\newcommand{\usecasefigure}[2]{%
+  \par\addvspace{1ex}\noindent
+  \begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[width=.97\linewidth,height=.43\textheight,keepaspectratio]{#1}%
+    \par\vspace{.7ex}
+    {\small\refstepcounter{figure}\figurename~\thefigure\quad #2\par}
+  \end{minipage}\par\addvspace{1.1ex}}
+
+\title{实验二 用例建模分析\\[.55ex]{\large Synapse Link 智能学习辅助平台\\ 课程资源与智能学习工作台子系统}}
+\author{2412411001  朱业鑫}
+\date{}
+\hypersetup{pdftitle={实验二 用例建模分析 课程资源与智能学习工作台子系统},pdfauthor={2412411001  朱业鑫}}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\reportsection{一\enspace 建模范围与功能分解}{1}
+
+Synapse Link智能学习辅助平台辅助高校学生的个人课程学习。平台分为课程资源与智能学习工作台、学习画像与个性化规划两个子系统。本报告建模前者，对应实验一中从导入资料、开展学习任务到保存学习成果和活动记录的需求。
+
+课程空间管理和持久化资料、与多智能体的会话和学习成果。学习工作台保存一次学习任务的资料范围、布局和编辑内容。工作台子系统向画像与规划侧提供课程资源、图谱先修关系和真实的学习活动记录，并可打开学生从计划选中的资源。
+
+\reportsubsection{1.1\enspace 自上而下分解}{1.1}
+
+先定位平台中的子系统，再按业务目标划分功能域。功能域继续分解为下列用例，可复用行为单列，并在关系图中标明。
+
+\begingroup\small
+\begin{longtable}{@{}P{0.20\dimexpr\linewidth-4\tabcolsep\relax}P{0.44\dimexpr\linewidth-4\tabcolsep\relax}P{0.36\dimexpr\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{功能域} & \textbf{目标与职责} & \textbf{用例编号} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{功能域} & \textbf{目标与职责} & \textbf{用例编号} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+账户与课程资源 & 组织课程资料，跟踪解析、索引和媒体处理 & UC01 UC02 UC03 UC04 UC05 UC06 \\
+学习现场与问答 & 建立和恢复学习现场，基于资料问答，打开计划推荐资源 & UC07 UC08 UC09 UC28 \\
+智能体任务与资源生成 & 按授权执行任务，校验、保存和使用生成产物 & UC10 UC11 UC12 UC13 UC26 \\
+学习实践与活动记录 & 完成练习、卡片复习和代码实验，向画像侧提供结果 & UC14 UC15 UC16 UC27 \\
+课程知识图谱 & 维护概念和先修关系，复用指定范围的课程证据 & UC17 UC18 UC25 \\
+运行维护 & 检查能力与备份恢复课程数据 & UC24 \\
+\end{longtable}
+\endgroup
+
+\reportsubsection{1.2\enspace 行为者}{1.2}
+
+学生和维护人员在各自权限内发起操作。大模型、检索、媒体、渲染、代码执行和网络资源服务提供所需能力。智能体、课程空间、工作台和平台内部的画像与规划属于系统内部。
+
+\reportsection{二\enspace 用例目录与建模概述}{2}
+
+\begingroup\small
+\begin{longtable}{@{}P{0.25\dimexpr\linewidth-2\tabcolsep\relax}P{0.75\dimexpr\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{编号与行为者} & \textbf{交互范围} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{编号与行为者} & \textbf{交互范围} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A1 学生 & 打开本人课程，进行学习或维护本人学习资料。 \\
+A2 维护人员 & 检查支撑工作台的能力，执行备份与恢复（UC24）。 \\
+A3 大模型服务 & 支持问答、智能体执行、生成、评阅或图谱候选提取（UC06、UC09、UC10、UC12、UC14、UC17）。 \\
+A4 检索增强服务 & 支持课程资料的向量索引、检索或重排序（UC05、UC25）。 \\
+A5 音视频分析服务 & 按需要提供转写、章节分析和关键帧（UC06）。 \\
+A6 渲染导出服务 & 提供特定资源的预览渲染及导出（UC13、UC26）。 \\
+A7 代码执行服务 & 在受限环境下执行课程代码，返回输出及测试结果（UC16）。 \\
+A8 网络资源服务 & 提供网页正文或网络候选资料（UC03）。 \\
+\end{longtable}
+\endgroup
+
+\reportsubsection{2.1\enspace 用例目录}{2.1}
+
+\begingroup\small
+\begin{longtable}{@{}P{0.13\dimexpr\linewidth-4\tabcolsep\relax}P{0.61\dimexpr\linewidth-4\tabcolsep\relax}P{0.26\dimexpr\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{编号} & \textbf{用例名称} & \textbf{规约} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{编号} & \textbf{用例名称} & \textbf{规约} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC01 & 登录与维护账户 & 简述 \\
+UC02 & 管理课程空间 & 详细规约 \\
+UC03 & 导入课程资料 & 详细规约 \\
+UC04 & 组织与维护课程资料 & 详细规约 \\
+UC05 & 解析资料并建立索引 & 详细规约 \\
+UC06 & 分析音视频资料 & 详细规约 \\
+UC07 & 管理学习工作台 & 详细规约 \\
+UC08 & 开展现场学习并保存内容 & 详细规约 \\
+UC09 & 进行课程或现场问答 & 详细规约 \\
+UC28 & 打开计划推荐资源 & 详细规约 \\
+UC10 & 执行智能体学习任务 & 详细规约 \\
+UC11 & 审批智能体写入动作 & 详细规约 \\
+UC12 & 生成个性化学习资源 & 详细规约 \\
+UC13 & 管理与导出生成资源 & 详细规约 \\
+UC26 & 校验并保存生成资源 & 详细规约 \\
+UC14 & 完成练习并获取反馈 & 详细规约 \\
+UC15 & 开展记忆卡片复习 & 详细规约 \\
+UC16 & 运行代码实验 & 详细规约 \\
+UC27 & 记录学习活动反馈 & 详细规约 \\
+UC17 & 构建与更新课程知识图谱 & 详细规约 \\
+UC18 & 探索与维护知识概念 & 详细规约 \\
+UC25 & 获取限定范围课程证据 & 详细规约 \\
+UC24 & 维护运行能力与备份恢复 & 详细规约 \\
+\end{longtable}
+\endgroup
+
+\reportsubsection{2.2\enspace 用例关系与通用约束}{2.2}
+
+人形符号表示行为者，椭圆表示用例，矩形表示图中建模的边界。无箭头实线表示参与关系。«include»从包含方指向被包含方，表示正常事件流达到对应步骤时复用该行为。«extend»从扩展方指向基础用例，在指定扩展点满足条件时发生。
+
+\textbf{C1 访问权限}  用户已登录且对当前课程及操作对象有相应权限。资源打开、任务恢复及写入前应核查权限及对象状态。
+
+\textbf{C2 资料范围}  本轮明确范围和账户、课程边界贯穿检索、问答和生成。发送给模型的资料限于所需且已获授权的内容。
+
+\textbf{C3 处理与恢复}  长任务给出可查询状态。失败或取消时说明执行到哪一步，保留已保存成果并提示可重试的操作。
+
+\reportsection{三\enspace 用例图与关系}{3}
+
+图1至图6展示各功能域的参与关系。图7至图9给出跨用例复用及审批扩展。图中排布用于阅读，各用例的业务顺序见规约。
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-01.png}{账户与课程资源用例图}
+
+\reportsubsection{3.1\enspace 学习现场与问答}{3.1}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-02.png}{学习现场与问答用例图}
+
+\reportsubsection{3.2\enspace 智能体与学习实践}{3.2}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-03.png}{智能体与资源生成用例图}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-04.png}{练习、卡片与代码实验用例图}
+
+\reportsubsection{3.3\enspace 图谱与运行维护}{3.3}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-05.png}{课程知识图谱用例图}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-06.png}{运行维护用例图}
+
+外部能力服务按检查目标参与UC24。UC26涉及特定类型预览时由渲染导出服务参与。
+
+\reportsubsection{3.4\enspace 课程证据与学习活动记录复用}{3.4}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-07.png}{获取限定范围课程证据的包含关系}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-08.png}{记录学习活动反馈的包含关系}
+
+UC09、UC12及UC17复用UC25获取资料片段和来源。UC14、UC15、UC16复用UC27保存已发生的活动。UC27保存成功后，画像与规划侧可以接收记录。
+
+\reportsubsection{3.5\enspace 写入审批与产物校验}{3.5}
+
+\usecasefigure{2412411001_朱业鑫_实验2_figures/fig-09.png}{审批扩展与生成结果保存关系}
+
+UC11在UC10主流程第3步的EP1写入前检查触发。未获有效授权时，UC10等候学生决定。UC12由UC26校验并保存生成产物，系统以实际保存和可用状态作为交付依据。
+
+\reportsubsection{3.6\enspace 需求追踪}{3.6}
+
+\begingroup\small
+\begin{longtable}{@{}P{0.51\dimexpr\linewidth-2\tabcolsep\relax}P{0.49\dimexpr\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{工作台实验一来源} & \textbf{对应用例} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{工作台实验一来源} & \textbf{对应用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+账户与课程空间管理 & UC01 UC02 \\
+资料导入与统一组织 & UC03 UC04 UC25 \\
+资料处理状态与文档内容提取 & UC05 \\
+文档与音视频理解 & UC06 \\
+学习任务与现场恢复 & UC07 UC08 \\
+课程问答与证据引用 & UC09 \\
+自然语言任务与协同执行、操作审批与任务恢复 & UC10 \\
+操作审批与任务恢复 & UC11 \\
+个性化生成与内容要求、资源校验与持续使用 & UC12 UC26 \\
+资源校验与持续使用 & UC13 \\
+练习、卡片与代码实验 & UC14 UC15 UC16 UC27 \\
+课程知识图谱 & UC17 UC18 \\
+安全与隐私、保存、恢复与追溯 & UC24 \\
+子系统范围与协作场景中的计划资源入口 & UC28 \\
+\end{longtable}
+\endgroup
+
+\Needspace{9\baselineskip}
+
+\reportsection{四\enspace 用例规约}{4}
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.1\enspace UC01 登录与维护账户}{4.1}
+
+\casefield{用例名称}{UC01 登录与维护账户}
+
+\casefield{用例简述}{学生建立有效会话，并可维护本人账户资料。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生输入账号凭据并提交。}
+
+\flowstep{2.}{系统校验凭据并建立会话。}
+
+\flowstep{3.}{系统加载学生有权访问的课程。}
+
+\casefield{前置事件流}{学生已有账户。维护本人账户资料前须已登录。}
+
+\casefield{后置事件流}{登录成功后形成有效会话。修改资料成功后，系统保存并展示更新结果。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{已登录的学生可进入账户设置，提交本人资料的变更。系统校验后保存。}
+
+\flowfield{异常事件流}
+
+\flowstep{2b}{凭据无效时，系统提示失败，不建立会话。}
+
+\flowstep{2c}{会话失效时，系统要求重新登录，并保留原有账户资料。}
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.2\enspace UC02 管理课程空间}{4.2}
+
+\casefield{用例名称}{UC02 管理课程空间}
+
+\casefield{用例简述}{建立并维护课程学习边界，使资料和学习活动归属于正确课程。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生打开课程空间列表，选择创建新空间。}
+
+\flowstep{2.}{学生填写课程名称与描述并提交。}
+
+\flowstep{3.}{系统检查输入与账户状态，建立课程空间及其归属。}
+
+\flowstep{4.}{系统进入新空间并加载该课程的资源、会话与学习入口。}
+
+\flowstep{5.}{系统显示保存结果，后续操作使用该课程边界。}
+
+\casefield{前置事件流}{已登录。修改已有空间时满足C1。 学生创建、修改、切换、归档或恢复课程空间。 本次所需信息包括空间名称、描述、目标空间及操作类型。}
+
+\casefield{后置事件流}{空间信息或归档状态已保存。当前课程边界明确。 切换课程不得迁移原会话、画像或制品。归档后的空间须明确显示状态，恢复后可继续学习。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{修改已有空间。系统检查归属，加载名称与描述。学生确认后保存，返回管理结果。}
+
+\flowstep{1b}{切换空间。检查目标可访问后加载其上下文。不得迁移原会话和资料。}
+
+\flowstep{1c}{归档或恢复。显示目标与状态变化，学生确认后更新。取消时原状态不变。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{名称为空、参数无效或目标不可访问。提示具体问题，保留原有上下文。}
+
+\par\noindent 未确认操作不生效，原有资源和会话归属不变。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.3\enspace UC03 导入课程资料}{4.3}
+
+\casefield{用例名称}{UC03 导入课程资料}
+
+\casefield{用例简述}{把本地文件、文本或选定网络内容保存为可管理的课程资源。}
+
+\casefield{参与者}{学生，网络资源服务仅参与网络搜索或网页提取。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生选择导入方式并提供资料或搜索条件。}
+
+\flowstep{2.}{本地文件和文本进入有效性检查。网络搜索先返回标题、摘要与链接，学生再选择候选。网址直接进入来源检查。}
+
+\flowstep{3.}{系统检查类型、大小、正文及目标目录，展示待导入对象和来源。}
+
+\flowstep{4.}{学生确认导入，系统保存原始内容和资源元数据，建立稳定资源标识。}
+
+\flowstep{5.}{系统返回保存结果，并把需要处理的资源标为待解析或待索引。}
+
+\casefield{前置事件流}{满足C1。当前课程可接收新资料。 学生选择上传、粘贴文本、输入网址或在线搜索。 本次所需信息包括文件或文本、网址或搜索词、保存目录、网络候选选择。}
+
+\casefield{后置事件流}{新资源存在于指定课程与目录，来源可辨认。索引可用性单独显示。 搜索不等于导入。保存成功不等于解析、索引成功。网页应保留原始地址。智能体代为导入时还应遵守UC11审批。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{无搜索结果。允许换词或退出，不生成空资源。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{文件为空、过大、格式无效或网页正文不可提取。说明原因，拒绝该项导入。}
+
+\flowstep{4a}{多项导入中部分失败。逐项显示结果，保留已成功项。重试只针对失败项。}
+
+\par\noindent 失败项不冒充成功。未被选中的网络候选不进入课程资料库。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.4\enspace UC04 组织与维护课程资料}{4.4}
+
+\casefield{用例名称}{UC04 组织与维护课程资料}
+
+\casefield{用例简述}{整理、查看或移除已有资料，同时保持有效引用与课程隔离。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生浏览或搜索资源，并打开预览或选择管理动作。}
+
+\flowstep{2.}{系统加载资源的类型、位置和处理状态，检查操作范围。}
+
+\flowstep{3.}{学生创建目录，或提交重命名、移动、复制、下载、删除等具体要求。}
+
+\flowstep{4.}{涉及删除时系统展示影响并取得确认。随后执行所选操作。}
+
+\flowstep{5.}{系统刷新目录及资源信息，维护工作台绑定和检索引用。}
+
+\casefield{前置事件流}{满足C1。目标资料和目录处于可访问状态。 学生在资源列表或目录树选择资料操作。 本次所需信息包括资料标识、目录、名称、操作类型、删除确认。}
+
+\casefield{后置事件流}{目标操作完成，资源及目录状态一致。复制产生新对象。 重命名或移动应保留稳定标识。删除应使相关索引不再参与检索，并在历史来源中标明不可访问。关闭面板不属于删除资料。}
+
+\flowfield{备选事件流}
+
+\flowstep{4a}{学生取消删除时，系统保留原资源。}
+
+\flowfield{异常事件流}
+
+\flowstep{2a}{资源不存在或权限已变更。拒绝操作并刷新列表。}
+
+\flowstep{3a}{名称冲突、目标目录无效或移动造成目录循环。提示调整，不破坏原位置。}
+
+\flowstep{4b}{下载失败时，系统提示学生重试。}
+
+\par\noindent 原内容及引用保持可解释状态，不产生跨课程移动或孤立索引。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.5\enspace UC05 解析资料并建立索引}{4.5}
+
+\casefield{用例名称}{UC05 解析资料并建立索引}
+
+\casefield{用例简述}{将已保存资料处理为可阅读、可定位和可检索的课程证据。}
+
+\casefield{参与者}{学生，检索增强服务。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统接受处理请求并返回可查询的任务状态。}
+
+\flowstep{2.}{系统提取正文和标题结构，保留页码、段落等来源定位。}
+
+\flowstep{3.}{系统按内容划分知识片段，建立关键词索引并按服务可用性建立向量索引。}
+
+\flowstep{4.}{系统保存各阶段结果与成功、部分可用或失败状态。}
+
+\flowstep{5.}{学生查看处理结果，后续问答按实际可用范围检索。}
+
+\casefield{前置事件流}{满足C1。原始资料已保存。 导入后处理任务启动，或学生请求重新解析、重新索引。 本次所需信息包括资源标识、处理范围、重试或重建选项。}
+
+\casefield{后置事件流}{可用知识片段关联原资源，处理状态与实际结果一致。 索引只能在原课程范围建立。重建不得重复累计同一片段。重试不要求重复上传原始资料。}
+
+\flowfield{备选事件流}
+
+\par\noindent 无独立备选路径。\par
+
+\flowfield{异常事件流}
+
+\flowstep{2a}{无法解析。保留原文件，标明失败原因，允许重新提交处理。}
+
+\flowstep{3a}{向量服务不可用。保留已完成的正文和词法索引，标记降级，不伪装为完整索引。}
+
+\flowstep{4a}{重建期间资源被删除或权限失效。停止发布结果，避免失效内容重新进入检索。}
+
+\par\noindent 原始资料不受损。失败阶段可定位，已完成结果可辨认。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.6\enspace UC06 分析音视频资料}{4.6}
+
+\casefield{用例名称}{UC06 分析音视频资料}
+
+\casefield{用例简述}{获得可定位的转写、视频章节与摘要，并保留部分完成结果。}
+
+\casefield{参与者}{学生，音视频分析服务，大模型服务按需参与摘要。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生选定媒体资料并发起分析，系统建立后台任务。}
+
+\flowstep{2.}{系统取得音轨、字幕或转写文本，并保存时间定位。}
+
+\flowstep{3.}{视频任务继续提取可获得的关键帧并划分章节。音频任务整理转写内容。}
+
+\flowstep{4.}{系统根据已有内容生成摘要，区分转写与推断性总结。}
+
+\flowstep{5.}{学生查看章节或转写，跳转对应时段，并按需将内容整理为笔记。}
+
+\casefield{前置事件流}{满足C1。媒体资源可读取。所需能力可用或能明确提示缺失。 学生上传音视频后发起分析，或重试既有分析。 本次所需信息包括媒体资源、分析目标、已有任务标识。}
+
+\casefield{后置事件流}{分析结果与时码关联，可供阅读、问答及后续索引使用。 重试不覆盖有效部分结果。取消不是删除原资料。将转写另存笔记时遵循相应资源保存规则。}
+
+\flowfield{备选事件流}
+
+\par\noindent 处理期间学生取消。停止后续阶段，列出已经保存的结果。离开页面后可重新查询。\par
+
+\flowfield{异常事件流}
+
+\flowstep{2a}{无字幕且转写服务失败。保留原资源，提示可重试阶段。}
+
+\flowstep{3a}{部分阶段失败。保留转写等已完成结果，标为部分可用。}
+
+\par\noindent 原媒体保留，未完成内容不标为完整成功。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.7\enspace UC07 管理学习工作台}{4.7}
+
+\casefield{用例名称}{UC07 管理学习工作台}
+
+\casefield{用例简述}{为一次复习、实验或实践建立可持续使用的任务现场。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生新建工作台，或打开已有工作台的管理入口。}
+
+\flowstep{2.}{系统加载课程范围，学生填写或调整任务名称与描述。}
+
+\flowstep{3.}{学生选择资源并组织资料、笔记、代码或助手面板。}
+
+\flowstep{4.}{学生调整面板位置、尺寸与显示状态，提交保存。}
+
+\flowstep{5.}{系统保存工作台与资源绑定、布局，返回可进入的现场。}
+
+\casefield{前置事件流}{满足C1。被绑定资料属于当前课程且可访问。 学生创建、编辑、绑定资源或删除工作台。 本次所需信息包括任务名称、描述、资源标识、面板类型及布局。}
+
+\casefield{后置事件流}{工作台配置保存。或指定工作台被删除而共享资料不变。 工作台引用资料而非复制全部内容。关闭面板只改变显示状态。工作台生命周期与课程资料生命周期分别管理。}
+
+\flowfield{备选事件流}
+
+\par\noindent 删除分支。学生确认后删除工作台及其布局、绑定。课程共享资料继续保留。\par
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{资源失效或来自其他课程。拒绝该绑定，允许换选资料。}
+
+\flowstep{4a}{输入无效或保存失败。保留待保存内容并提示重试。}
+
+\par\noindent 未保存修改不被描述为已落地。原工作台仍可恢复。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.8\enspace UC08 开展现场学习并保存内容}{4.8}
+
+\casefield{用例名称}{UC08 开展现场学习并保存内容}
+
+\casefield{用例简述}{恢复学习现场，在阅读与记录间连续工作并保存学习产出。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生进入工作台，系统恢复已保存布局、资源绑定和编辑内容。}
+
+\flowstep{2.}{系统展示资料、视频或已有学习资源，并注明失效引用。}
+
+\flowstep{3.}{学生编辑笔记或代码，系统显示修改是否已保存。}
+
+\flowstep{4.}{学生确认保存，系统持久化相应内容并更新保存状态。}
+
+\flowstep{5.}{学生重新打开现场时，系统恢复最近已确认保存的版本。}
+
+\casefield{前置事件流}{满足C1。工作台存在。相关资源在当前权限范围内。 学生进入工作台或在其中编辑笔记、代码和布局。 本次所需信息包括工作台标识、文字、代码或布局修改、选中文本。}
+
+\casefield{后置事件流}{已确认保存的编辑内容和现场状态可重新访问。 打开或阅读资料不代表已掌握概念。页面切换不得将内容保存到其他课程。}
+
+\flowfield{备选事件流}
+
+\par\noindent 学生选区提问时。把选区和资料范围交给UC09，问答是独立用户目标，不据此添加include关系。\par
+
+\flowfield{异常事件流}
+
+\flowstep{2a}{部分资源已删除。保留现场和其他面板，标明缺失资源。}
+
+\flowstep{4a}{网络中断或保存失败。保持未保存提示，允许重试，不覆盖最近有效版本。}
+
+\par\noindent 已有保存版本不丢失，未保存修改的状态清楚。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.9\enspace UC09 进行课程或现场问答}{4.9}
+
+\casefield{用例名称}{UC09 进行课程或现场问答}
+
+\casefield{用例简述}{获得围绕课程或当前任务、带有可核实依据的解释。 包含UC25获取限定范围课程证据。}
+
+\casefield{参与者}{学生，大模型服务，检索增强服务通过UC25参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生选择课程级或现场级问答，提交问题及允许使用的资料范围。}
+
+\flowstep{2.}{系统判断指代和范围，必要时先澄清目标，再调用UC25获取课程证据。}
+
+\flowstep{3.}{系统结合有效历史、本轮证据与经授权的有效画像请求回答，优先遵循本轮明确要求，并区分资料结论和一般性解释。}
+
+\flowstep{4.}{系统向学生展示回答、来源定位及证据不足或降级提示。}
+
+\flowstep{5.}{学生打开引用核查，或在同一会话中继续追问。}
+
+\casefield{前置事件流}{满足C1。当前会话归属明确。已选择或能确认上下文范围。 学生在课程会话或工作台助手提交问题。 本次所需信息包括问题、附件或选区、资料范围、有效历史对话。}
+
+\casefield{后置事件流}{回答与引用保存于正确会话，学生能核查有效来源。 显式指定资料优先于自动上下文。局部助手优先当前任务。资料变化后须检查历史证据有效性。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{问题指代不清。等待学生补充，不擅自扩展读取范围。}
+
+\par\noindent UC25未取得足够证据。可说明缺口并给出有标识的一般说明，不虚构引用。\par
+
+\flowstep{3b}{无可用画像。依据本轮要求与课程证据继续问答。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{模型超时。保留问题和已有证据，提示重试。历史会话不受破坏。}
+
+\par\noindent 不泄露范围外资料，不把未读取内容当作依据。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.10\enspace UC10 执行智能体学习任务}{4.10}
+
+\casefield{用例名称}{UC10 执行智能体学习任务}
+
+\casefield{用例简述}{持续完成需要检索、分析、生成或文件操作的学习目标，并交付实际结果。 UC11在EP1有条件扩展本用例。其他业务能力按任务调用，不建立一律执行的include关系。}
+
+\casefield{参与者}{学生，所需外部服务按任务参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统接收目标并确认任务范围、交付要求及必要参数。}
+
+\flowstep{2.}{系统依据当前资料和执行观察选择下一步。任务涉及调整计划时，向画像与规划子系统请求候选结果，并由学生确认是否采纳。}
+
+\flowstep{3.}{系统校验本步参数与权限。在扩展点EP1检查拟写入动作是否需要UC11审批。}
+
+\flowstep{4.}{系统执行已获授权的步骤，记录结果、证据、错误与已产生资源，再决定继续或结束。}
+
+\flowstep{5.}{系统检查要求的结果是否实际存在，返回完成项、资源引用和未完成事项。}
+
+\casefield{前置事件流}{满足C1。运行范围及可用能力已确定。 学生向智能体提交自然语言任务。 本次所需信息包括用户目标、课程或工作台范围、附件、输出位置和形式。}
+
+\casefield{后置事件流}{已完成结果可打开且有执行轨迹。任务以明确原因结束。 内部专业能力不是外部行为者。不是每次任务都需要生成资源、调用所有能力或请求审批。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{目标不清。请求澄清后继续。未明确前不执行有影响的修改。}
+
+\par\noindent EP1满足审批条件。进入UC11并暂停当前写入。拒绝后停止该动作并说明结果。\par
+
+\flowstep{4a}{学生取消时，系统停止尚未执行的步骤并列明已保存成果。}
+
+\flowfield{异常事件流}
+
+\flowstep{4b}{连续失败、重复无进展或预算到限时，系统终止循环并交付已完成部分，说明停止原因。}
+
+\par\noindent 不把自然语言承诺当成文件交付。部分写入如已发生须如实列明。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.11\enspace UC11 审批智能体写入动作}{4.11}
+
+\casefield{用例名称}{UC11 审批智能体写入动作}
+
+\casefield{用例简述}{决定是否允许某项具体写入，并使中断任务按决定安全恢复。 以extend关系扩展UC10。扩展点EP1为即将执行有副作用动作。条件为本次具体动作尚未获得有效授权。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示具体动作、目标课程及对象，覆盖旧内容时展示覆盖影响。}
+
+\flowstep{2.}{学生检查方案并提交批准或拒绝。}
+
+\flowstep{3.}{批准时系统重新检查权限、目标状态及审批对象是否一致。}
+
+\flowstep{4.}{系统仅执行此次批准的动作，保存执行观察并清除已处理待审批状态。}
+
+\flowstep{5.}{系统恢复UC10后续决策，向学生报告实际执行结果。}
+
+\casefield{前置事件流}{满足C1。任务存在有效的待审批动作且尚未执行该动作。 UC10在EP1发现尚未获得针对性授权的写入或覆盖动作。 本次所需信息包括待审批动作、对象、内容或摘要、目标位置、影响范围、批准或拒绝决定。}
+
+\casefield{后置事件流}{批准的动作最多执行一次，或拒绝决定已生效且无该动作的副作用。 扩展条件一旦满足，本次写入必须等待决定。批准不是全课程永久授权。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{学生拒绝。清除待执行授权，动作不落地。UC10结束或说明取消结果。}
+
+\par\noindent 学生离开页面。保持等待审批，恢复后仍可处理同一动作。\par
+
+\flowstep{3b}{同一决定重复提交时，系统沿用已记录决定和执行结果。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{权限失效、目标变化或动作内容改动时，系统停止执行并要求重新核实和批准。}
+
+\par\noindent 未获有效批准的动作不执行。已保存任务状态可辨认。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.12\enspace UC12 生成个性化学习资源}{4.12}
+
+\casefield{用例名称}{UC12 生成个性化学习资源}
+
+\casefield{用例简述}{把目标与指定资料转成可持续使用的个性化学习资源。 包含UC25获取限定范围课程证据及UC26校验并保存生成资源。}
+
+\casefield{参与者}{学生，大模型服务，检索增强服务通过UC25参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示资源类型及必需参数，学生补充并确认本次生成要求。}
+
+\flowstep{2.}{系统调用UC25获取范围内证据，结合有效画像。本次明确要求优先于历史偏好。}
+
+\flowstep{3.}{系统组织所选类型内容，向模型请求生成，并返回可查询的处理状态。}
+
+\flowstep{4.}{系统调用UC26校验内容与来源，保存有效产物并返回预览及资源标识。}
+
+\flowstep{5.}{学生查看来源和质量提示，将资源打开到工作台或继续使用。}
+
+\casefield{前置事件流}{满足C1。模板和目标明确。保存动作已获本次有效授权。 学生在AI Studio确认生成，或UC10提交已获授权的生成请求。 本次所需信息包括资料范围、资源类型、学习目标、题型、数量、难度或代码语言等类型参数。}
+
+\casefield{后置事件流}{资源符合确认的类型和参数，已实际保存且可定位到来源。 使用画像调整难度或形式时应说明依据。学生提交已展示的具体生成参数可构成本次授权。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{资料不足。标明不足。若无法满足基于指定资料的要求，停止该生成并提示补充。}
+
+\flowstep{2b}{无可用画像。按本次要求及可说明的默认设置生成。}
+
+\flowfield{异常事件流}
+
+\flowstep{1a}{参数缺失或矛盾。指出具体问题，保留输入等待调整。}
+
+\flowstep{3a}{模型失败。记录失败阶段并允许重试。UC26不通过时不得发布为可用资源。}
+
+\par\noindent 原资料及人工修改不受损。无效产物不冒充可用结果。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.13\enspace UC13 管理与导出生成资源}{4.13}
+
+\casefield{用例名称}{UC13 管理与导出生成资源}
+
+\casefield{用例简述}{重新打开、编辑、复用或导出已有学习产物，并保护历史内容。}
+
+\casefield{参与者}{学生，渲染导出服务仅参与需要外部渲染的类型。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统读取资源类型、来源、内容和渲染状态，展示预览。}
+
+\flowstep{2.}{学生选择编辑、另存、重新生成、加入工作台或导出支持格式。}
+
+\flowstep{3.}{编辑保存时系统保留新版本或独立副本，明确已有版本关系。}
+
+\flowstep{4.}{导出时系统检查内容并按需要调用渲染导出服务，返回可下载文件。}
+
+\flowstep{5.}{系统展示实际保存或导出结果，原资源仍可继续打开。}
+
+\casefield{前置事件流}{满足C1。资源已保存。编辑或导出能力对该类型可用。 学生从资源集合或工作台打开已生成资源。 本次所需信息包括产物标识、修改内容、导出格式或新版本要求。}
+
+\casefield{后置事件流}{新版本、工作台引用或导出文件可用，原资源可追溯。 预览可用与导出成功分别记录。保存编辑不重新推断学生知识掌握程度。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{来源已删除。标记不可访问，不伪造新的来源内容。}
+
+\flowstep{2a}{类型不支持所选格式。展示可用格式，不生成错误扩展名文件。}
+
+\flowstep{4b}{学生希望重新生成时，可转入UC12，原件及人工修改继续保留。}
+
+\flowfield{异常事件流}
+
+\flowstep{4a}{渲染失败或超时时，系统保留已保存的结构化内容，允许单独重试导出。}
+
+\par\noindent 导出失败不破坏内容。未保存修改不标为保存成功。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.14\enspace UC14 完成练习并获取反馈}{4.14}
+
+\casefield{用例名称}{UC14 完成练习并获取反馈}
+
+\casefield{用例简述}{完成课程练习并获得答案解析与可追溯的学习反馈。 包含UC27记录学习活动反馈。}
+
+\casefield{参与者}{学生，大模型服务仅在需模型评阅时参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示题目、作答要求及本次作答进度。}
+
+\flowstep{2.}{学生逐题输入答案并确认提交，系统检查答案格式和完整性。}
+
+\flowstep{3.}{系统按题型提供判定、参考答案与解析。不确定的评阅结果应说明限制。}
+
+\flowstep{4.}{系统调用UC27保存本次作答结果，关联题目版本、可核对的知识点及来源。}
+
+\flowstep{5.}{学生查看结果与解析，按需回顾错题或提出新练习要求。}
+
+\casefield{前置事件流}{满足C1。练习题结构可用。作答对象及题目版本明确。 学生打开练习资源并提交作答。 本次所需信息包括练习标识、题目版本、答案和提交确认。}
+
+\casefield{后置事件流}{作答与解析可回查，活动记录可供画像侧按权限接收。 反馈仅用于学习诊断。再次练习是新尝试，同一提交重试不是新尝试。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{尚有未答题。提示未答范围，允许补答或确认按未答处理。}
+
+\par\noindent 网络重试同一提交。返回既有处理结果，不重复累计证据。\par
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{无法可靠评阅。展示参考解析或待确认状态，不编造确定分数。}
+
+\par\noindent 保存失败时明确标记并允许重试。画像处理延迟时仍可查看已保存的作答结果。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.15\enspace UC15 开展记忆卡片复习}{4.15}
+
+\casefield{用例名称}{UC15 开展记忆卡片复习}
+
+\casefield{用例简述}{以主动回忆方式复习卡片，并保留逐次反馈。 包含UC27记录学习活动反馈。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统载入卡片组，展示当前待复习卡片的问题面。}
+
+\flowstep{2.}{学生完成回忆后翻看答案及解释，核查必要来源。}
+
+\flowstep{3.}{学生对本次回忆提交掌握情况或复习反馈。}
+
+\flowstep{4.}{系统调用UC27保存该次反馈，更新相关复习记录。}
+
+\flowstep{5.}{系统显示下一张卡片或本轮结果，学生可退出并以后继续。}
+
+\casefield{前置事件流}{满足C1。卡片组含有效问题面与答案面。 学生打开卡片组开始复习。 本次所需信息包括卡片组、卡片版本、掌握反馈。}
+
+\casefield{后置事件流}{已提交反馈形成可追溯记录，可用于后续复习建议。 卡片展示、阅读时长和明确掌握反馈属于不同证据。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{答案或来源有误。允许转入UC13编辑或标记问题，本轮不伪装已验证。}
+
+\flowstep{3a}{未提交反馈即退出。不把翻面或阅读视为掌握。}
+
+\flowfield{异常事件流}
+
+\flowstep{4a}{保存失败。提示重试。重复发送同一次反馈不得重复计数。}
+
+\par\noindent 未提交卡片不被错误认定为已掌握。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.16\enspace UC16 运行代码实验}{4.16}
+
+\casefield{用例名称}{UC16 运行代码实验}
+
+\casefield{用例简述}{在受限环境验证代码，查看运行与测试结果。 包含UC27记录学习活动反馈。}
+
+\casefield{参与者}{学生，代码执行服务。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示题意、代码、输入输出要求与验收标准。}
+
+\flowstep{2.}{学生编辑代码并选择运行或测试。}
+
+\flowstep{3.}{系统校验请求并提交受限执行环境，显示运行状态。}
+
+\flowstep{4.}{代码执行服务返回输出、编译错误、超时或测试结果，系统展示对应信息。}
+
+\flowstep{5.}{系统调用UC27记录实际运行结果及实验版本，学生据此继续修改。}
+
+\casefield{前置事件流}{满足C1。实验结构有效。代码执行能力已配置。 学生打开代码实验并提交运行。 本次所需信息包括实验标识、代码、语言、输入与测试用例。}
+
+\casefield{后置事件流}{运行结果可查看，反馈绑定本次代码与实验版本。 运行通过只证明该次测试条件下满足要求，不直接等同于概念完全掌握。}
+
+\flowfield{备选事件流}
+
+\par\noindent 学生取消或重试。取消尚可终止的任务。同一执行结果不重复写入学习证据。\par
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{服务不可用。保留编辑内容并提示，不能回报虚构运行成功。}
+
+\flowstep{4a}{编译错误、死循环超时或用例不通过。返回实际错误及已完成结果。}
+
+\par\noindent 主系统、账户与课程文件不受用户代码影响。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.17\enspace UC17 构建与更新课程知识图谱}{4.17}
+
+\casefield{用例名称}{UC17 构建与更新课程知识图谱}
+
+\casefield{用例简述}{从指定课程材料组织有来源的概念与关系。 包含UC25获取限定范围课程证据。}
+
+\casefield{参与者}{学生，大模型服务，检索增强服务通过UC25参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统确认课程与来源范围，建立可查询的构建任务。}
+
+\flowstep{2.}{系统调用UC25取得来源片段，识别概念、别名、关系及证据。}
+
+\flowstep{3.}{系统归并重复或同义概念，检查关系类型、方向和重复情况。}
+
+\flowstep{4.}{系统保存可核对的概念、来源和关系，对证据不足或冲突的关系标记待核查，并向规划侧提供先修关系的核查状态。}
+
+\flowstep{5.}{学生查看构建结果、差异和质量提示，可进入UC18进一步检查。}
+
+\casefield{前置事件流}{满足C1。选择范围明确，资料可处理。 学生选择资料并启动图谱构建或更新。 本次所需信息包括来源资料范围、构建或更新目标。}
+
+\casefield{后置事件流}{图谱在当前课程范围更新，概念和关系有可追踪来源。 概念存在不代表学生已掌握。图谱展示结构与学习状态估计分别处理。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{资料不足或解析未完成。提示补充或处理资料，不构建无依据关系。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{关系矛盾或模型输出无效。保留可核查候选，修复或排除无效项。}
+
+\par\noindent 构建失败。保留原有效图谱及已保存记录，提示失败阶段，不清空旧图谱。\par
+
+\par\noindent 原有效结构不被失败任务破坏，未校验结果不冒充事实。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.18\enspace UC18 探索与维护知识概念}{4.18}
+
+\casefield{用例名称}{UC18 探索与维护知识概念}
+
+\casefield{用例简述}{理解概念关系并核查来源，为复习或进一步学习提供入口。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示课程概念和关系，学生搜索、筛选或选中节点。}
+
+\flowstep{2.}{系统显示概念解释、邻接关系、先修路径及质量状态。}
+
+\flowstep{3.}{学生展开关联资料与证据，返回原文或相关学习资源。}
+
+\flowstep{4.}{学生修改标签或标注重点，系统校验后保存。}
+
+\flowstep{5.}{学生按需从节点发起提问、练习或规划，携带已选概念与范围。}
+
+\casefield{前置事件流}{满足C1。课程已有图谱或能明确展示空状态。 学生进入图谱并搜索或选择某概念。 本次所需信息包括概念、筛选条件、标签或关注范围。}
+
+\casefield{后置事件流}{概念来源可核查，已确认标签保存，后续目标范围明确。 提问、练习和规划是可选择的后续目标，不是每次查看图谱都必须执行的包含行为。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{无匹配概念。显示空结果，允许换词，不生成虚构节点。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{来源失效。保留节点已有记录并标明不可访问。}
+
+\flowstep{4a}{标签保存失败。提示重试，原标签不变。}
+
+\par\noindent 不把搜索失败或节点缺失误判为学习能力不足。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.19\enspace UC24 维护运行能力与备份恢复}{4.19}
+
+\casefield{用例名称}{UC24 维护运行能力与备份恢复}
+
+\casefield{用例简述}{核查支撑工作台的运行能力，并可备份、恢复相互对应的课程资源和业务记录。}
+
+\casefield{参与者}{维护人员。相应外部能力服务按检查目标参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{维护人员选择备份并确认课程业务数据及资源文件范围。}
+
+\flowstep{2.}{系统检查保存位置与可用空间，协调一致的快照边界。}
+
+\flowstep{3.}{系统保存相互对应的业务数据、上传文件及生成资源。}
+
+\flowstep{4.}{系统核对备份清单与完整性，记录快照时间及恢复所需信息。}
+
+\flowstep{5.}{维护人员核查结果，系统只将完整快照登记为可用备份。}
+
+\casefield{前置事件流}{维护人员具有部署管理权限。恢复前已停止冲突写入并有可用备份。 维护人员检查服务、调整配置、发起备份或恢复。 本次所需信息包括服务配置或检查目标、备份范围、快照与恢复目标。}
+
+\casefield{后置事件流}{所选能力检查、配置或备份恢复操作完成且结果可核查。 维护人员是部署职责角色，可由项目负责人兼任。此用例表达实验一的运行需求，可由受控部署工具完成，不据此宣称已有学生端备份页面。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{维护人员发起能力检查或配置时，系统检查服务可用性。配置调整后重新检查并说明影响。}
+
+\flowstep{1b}{数据恢复。停止冲突写入，核对备份，恢复对应数据与文件，检查引用并按需重建索引。核查通过后开放写入。}
+
+\flowfield{异常事件流}
+
+\flowstep{1c}{配置调整失败时，系统保留原有效配置并说明失败原因。}
+
+\flowstep{2a}{目标不可写或快照不完整。报告失败，不登记为可用备份。}
+
+\par\noindent 恢复检查失败。停止切换，保留恢复前有效数据与诊断信息。外部能力不可用时，不停用可独立工作的本地功能。\par
+
+\par\noindent 失败结果明确。未经验证的恢复数据不作为正常业务状态发布。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.20\enspace UC25 获取限定范围课程证据}{4.20}
+
+\casefield{用例名称}{UC25 获取限定范围课程证据}
+
+\casefield{用例简述}{提供只来自授权范围、可定位且状态可辨认的证据集合。 被UC09、UC12、UC17、UC21以include关系包含。由工作台提供。}
+
+\casefield{参与者}{检索增强服务按可用性参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统校验课程与资料归属，规范化本次允许使用的范围。}
+
+\flowstep{2.}{系统优先读取明确指定的资料或选区，并按任务查找相关知识片段。}
+
+\flowstep{3.}{系统按可用性组合关键词与向量检索，筛选相关内容并控制重复与长度。}
+
+\flowstep{4.}{系统检查片段来源是否仍有效，保留资源标识及页段或时间定位。}
+
+\flowstep{5.}{系统将证据、缺口和降级原因交回包含用例，由其决定后续处理。}
+
+\casefield{前置事件流}{调用方已提供账户、课程及目标范围。资料可能不足。 UC09、UC12、UC17或UC21进入证据获取步骤。 本次所需信息包括查询或分析目标、允许资料集、附件或选区、内容预算。}
+
+\casefield{后置事件流}{返回有定位的有效证据，或明确的无证据、降级结果。 无证据也是证据获取过程的有效结果，由调用方处理。include不意味着每次必有命中。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{资料未索引或无命中。返回不足状态，不虚构证据。}
+
+\flowfield{异常事件流}
+
+\flowstep{1a}{请求含越权资料。拒绝对应部分或整个无效请求，不泄露其元数据。}
+
+\flowstep{3a}{向量或重排服务不可用。保留允许的其他检索结果并明确降级。}
+
+\par\noindent 不返回其他课程内容，不把失效片段作为有效来源。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.21\enspace UC26 校验并保存生成资源}{4.21}
+
+\casefield{用例名称}{UC26 校验并保存生成资源}
+
+\casefield{用例简述}{使生成结果具备可用结构、明确归属及真实资源标识。 被UC12以include关系包含。}
+
+\casefield{参与者}{渲染导出服务按资源的预览类型参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统检查类型所需字段、数量、答案一致性及来源范围。}
+
+\flowstep{2.}{系统修复可修复的结构问题，保留质量提示。不可修复则返回失败。}
+
+\flowstep{3.}{系统按类型准备可用预览，检查无法渲染的内容。}
+
+\flowstep{4.}{系统保存有效结构、来源、模板信息及版本，建立课程资源引用。}
+
+\flowstep{5.}{系统返回真实产物标识、可用状态和提示，由UC12向学生交付。}
+
+\casefield{前置事件流}{调用方已获本次保存授权。候选内容及课程范围明确。 UC12取得候选生成内容后进入校验发布步骤。 本次所需信息包括候选资源、类型参数、来源引用、目标位置、已有版本信息。}
+
+\casefield{后置事件流}{生成资源已保存，结构与状态一致。或明确返回未发布原因。 该包含过程始终执行，是否需要外部渲染依类型而定。导出可在UC13另行完成。}
+
+\flowfield{备选事件流}
+
+\par\noindent 无独立备选路径。\par
+
+\flowfield{异常事件流}
+
+\flowstep{1a}{引用越界或关键字段缺失。拒绝发布并返回具体原因。}
+
+\flowstep{3a}{预览依赖失败。内容可保存时标为待渲染或部分可用，不标为完整可用。}
+
+\flowstep{4a}{保存失败。返回失败，不给出虚构文件路径。再次生成不得无提示覆盖人工内容。}
+
+\par\noindent 原有资源与版本不受损，未保存内容不被宣称为交付。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.22\enspace UC27 记录学习活动反馈}{4.22}
+
+\casefield{用例名称}{UC27 记录学习活动反馈}
+
+\casefield{用例简述}{保存练习、卡片或代码实验的实际结果，供学生回查和画像侧接收。 被UC14、UC15、UC16包含。UC29在画像侧接收记录并判断其证据价值。}
+
+\casefield{参与者}{无独立外部参与者，由学习实践用例内部调用。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{校验账户、课程和对象归属，按活动类型核对实际反馈。}
+
+\flowstep{2.}{按事件标识查询已有记录。同一次提交或交付重试使用原标识。}
+
+\flowstep{3.}{保存记录及来源。学生主动重做时以新的标识保存新的尝试。}
+
+\flowstep{4.}{向学生返回保存状态，将已保存记录提供给画像侧UC29，并保留可供重试的来源引用。}
+
+\casefield{前置事件流}{实际活动已发生，当前账户、课程、对象及其版本明确。 UC14、UC15或UC16取得需要保存的实际反馈。 本次所需信息包括事件或提交标识、课程、活动类型、发生时间、对象及版本、实际结果、来源和可核对的概念关联。}
+
+\casefield{后置事件流}{活动事实和来源可回查，同一事件只有一份活动记录。 区分作答结果、明确的卡片自评和代码运行状态。资源打开记录与活动反馈分别保存。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{无法核对关联概念。保留活动事实并标明关联缺失。}
+
+\flowstep{2a}{同一反馈再次送达。返回已有记录。}
+
+\flowstep{4a}{画像侧暂未处理。原结果仍可查看，交付恢复时使用原标识。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{保存失败。明确显示未保存，允许使用原标识重试。}
+
+\par\noindent 保留已有尝试。未落地的反馈显示为待补救或失败。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.23\enspace UC28 打开计划推荐资源}{4.23}
+
+\casefield{用例名称}{UC28 打开计划推荐资源}
+
+\casefield{用例简述}{从计划步骤进入指定课程的资料、练习或工作台。 由UC22中的学生选用入口触发。使用活动由UC08或UC14至UC16承接。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{工作台接收计划入口携带的课程及资源引用。}
+
+\flowstep{2.}{系统核对课程归属、访问权限和资源当前状态。}
+
+\flowstep{3.}{系统打开指定资料、练习或工作台，并保留返回原计划步骤的入口。}
+
+\casefield{前置事件流}{满足C1，对计划关联的课程和目标资源有访问权。 学生在UC22中选择某一步的资源入口。 本次所需信息包括计划课程、目标资源标识及可选的工作台标识。}
+
+\casefield{后置事件流}{学生进入授权目标，可返回来源步骤继续操作。 进入资源可记为浏览活动。计划进度由学生在UC22确认。}
+
+\flowfield{备选事件流}
+
+\par\noindent 无独立备选路径。\par
+
+\flowfield{异常事件流}
+
+\flowstep{2a}{资源失效或不可读。返回当前可说明的原因，保留计划中的其他步骤。}
+
+\flowstep{2b}{请求越权。拒绝访问，避免泄露目标内容。}
+
+\par\noindent 资源跳转失败时保留可返回的计划位置。\par
+
+\Needspace{9\baselineskip}
+
+\reportsection{五\enspace 子系统协作与场景核查}{5}
+
+\begingroup\small
+\begin{longtable}{@{}P{0.45\dimexpr\linewidth-2\tabcolsep\relax}P{0.55\dimexpr\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{两份报告中的用例} & \textbf{传递内容与职责} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{两份报告中的用例} & \textbf{传递内容与职责} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC27 记录学习活动反馈\newline{}\ensuremath{\rightarrow} UC29 接收学习记录并更新画像 & 工作台提供课程、事件标识、实际结果、时间、资源版本、来源及可核对的知识点。UC29接受同一标识的重试，画像处理延迟时原活动仍可回查。 \\
+UC17 构建与更新课程知识图谱、UC18 探索与维护知识概念、UC25 获取限定范围课程证据\newline{}\ensuremath{\rightarrow} UC21 生成个性化学习计划 & 工作台提供可访问的资源引用、可定位资料片段和带核查状态的先修关系。规划侧据此提示先修及资料缺口。 \\
+UC22 跟踪计划步骤并反馈\newline{}\ensuremath{\rightarrow} UC28 打开计划推荐资源 & 学生从计划进入资料、工作台或练习。入口传递课程和资源引用，访问时重新核验。进度由学生在UC22确认。 \\
+UC20 治理画像与长期记忆\newline{}\ensuremath{\rightarrow} UC09 进行课程或现场问答、UC12 生成个性化学习资源 & 问答和生成按权限读取当前有效画像。停用或删除条目退出后续上下文，冻结条目按确认值读取。 \\
+UC10 执行智能体学习任务\newline{}\ensuremath{\rightarrow} UC23 修订与回滚学习计划 & 任务涉及调整计划时请求候选建议，由学生在规划侧比较并确认后生效。 \\
+\end{longtable}
+\endgroup
+
+\reportsubsection{5.1\enspace 场景核查：图的遍历复习}{5.1}
+
+学生导入数据结构讲义，从工作台指定材料并生成广度优先遍历练习。UC12以UC25定位讲义，经UC26保存题目及来源。学生经UC14提交作答，UC27保留结果和题目版本，交给画像侧。规划侧依据画像和图谱提出先复习队列的建议，确认后由UC28打开原讲义和练习。再次作答保留独立尝试。
+
+核查入口指向的讲义已经删除时，学生回到原计划步骤继续查看。核查智能体提交写入但被拒绝时，保存拒绝及执行状态，未授权动作停止。核查画像侧暂时无法接收时，学生仍能查看原作答和解析。
+
+\end{document}

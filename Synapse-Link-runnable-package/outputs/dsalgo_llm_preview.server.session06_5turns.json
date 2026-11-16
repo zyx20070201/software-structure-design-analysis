@@ -1,0 +1,658 @@
+{
+  "generatedAt": "2026-07-17T10:10:15.346003+00:00",
+  "workspace": {
+    "workspaceId": "9b3a858a-ce85-4309-92e1-4766fc386d31",
+    "workspaceName": "💾数据结构与算法",
+    "userId": "24d045fc-9ceb-47f6-aab9-fdfc3b741fbd",
+    "username": "Zhuyexin"
+  },
+  "callLlm": true,
+  "totalLlmCalls": 5,
+  "sessions": [
+    {
+      "session": {
+        "id": "preview-06-1784282827",
+        "title": "Dijkstra、Floyd、Prim、Kruskal 对比答疑",
+        "source": "terminal_chat",
+        "workspaceId": "9b3a858a-ce85-4309-92e1-4766fc386d31",
+        "workbenchId": null,
+        "userId": "24d045fc-9ceb-47f6-aab9-fdfc3b741fbd",
+        "metadataJson": {
+          "mode": "chat",
+          "seedTag": "demo_dsalgo_llm_direct_v1",
+          "terminalPersisted": true,
+          "selectedSources": [
+            {
+              "fileId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+              "mode": "focused",
+              "name": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+              "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md"
+            },
+            {
+              "fileId": "7ebc6370-8c3b-430d-ab60-8aa74574b53c",
+              "mode": "focused",
+              "name": "Graph_Test.cpp",
+              "path": "/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp"
+            },
+            {
+              "fileId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+              "mode": "focused",
+              "name": "图论结构 - 菜鸟教程.md",
+              "path": "/图论结构 - 菜鸟教程.md"
+            }
+          ],
+          "chatFiles": [],
+          "status": "completed",
+          "generator": "scripts/generate-dsalgo-demo-chat-llm.py"
+        }
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "最短路径和最小生成树我都知道是图算法，但 Dijkstra、Floyd、Prim、Kruskal 老混，先帮我分组。",
+          "createdAt": "2026-07-01T20:00:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "最短路径和最小生成树我都知道是图算法，但 Dijkstra、Floyd、Prim、Kruskal 老混，先帮我分组。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "5f24ee4981650dcd1583bc20011c93f9fdb149978e384f1a06215bfe1e56ad7a"
+        },
+        {
+          "role": "assistant",
+          "content": "## 先帮你“分组”记清楚\n\n你现在混的这四个算法，其实先按 **“解决的问题”** 分组最有效：\n\n### 1）最短路径问题\n目标：找“路径长度最小”的路。这里的“长度”通常是边权重之和，边权可以表示距离、代价等 [1]。\n\n- **Dijkstra**\n  - 解决：**单源最短路径**\n  - 含义：从 **一个起点** 到其余各点的最短路径\n- **Floyd**（也常叫 Floyd-Warshall）\n  - 解决：**多源 / 全源最短路径**\n  - 含义：求 **任意两点之间** 的最短路径\n\n---\n\n### 2）最小生成树问题\n目标：在 **连通无向带权图** 中，选出一些边，把所有顶点连起来，并且 **总权值最小**。\n\n- **Prim**\n  - 解决：**最小生成树**\n- **Kruskal**\n  - 解决：**最小生成树**\n\n---\n\n## 一句话总分类表\n\n| 算法 | 类别 | 解决什么 |\n|---|---|---|\n| Dijkstra | 最短路径 | 单源最短路径 |\n| Floyd | 最短路径 | 任意两点最短路径 |\n| Prim | 最小生成树 | 生成一棵总权值最小的树 |\n| Kruskal | 最小生成树 | 生成一棵总权值最小的树 |\n\n---\n\n## 再帮你抓住“本质区别”\n\n这个地方是最容易混的。\n\n### 最短路径：关注“从哪到哪走最省”\n比如地图里：\n\n- 从宿舍到教学楼最短怎么走\n- 从起点 A 到所有点最短怎么走\n- 任意两栋楼之间最短怎么走\n\n这就是“路径问题”。图中的边可以带权重，表示距离、代价等 [1][3]。\n\n---\n\n### 最小生成树：关注“把所有点连起来，总造价最低”\n比如修路问题：\n\n- 有若干村庄（顶点）\n- 路的修建成本不同（边权）\n- 目标是让所有村庄都连通\n- 但不要求“从 A 到 B 的路最短”\n- 只要求“整体修路总成本最小”\n\n这就是最小生成树。\n\n> **关键提醒：**\n> 最短路径 ≠ 最小生成树  \n> 一个图的最小生成树里，某两点之间的路径，**不一定**是原图中的最短路径。\n\n---\n\n## 每个算法再单独贴标签\n\n## 1. Dijkstra\n### 归类\n- **最短路径**\n- **单源最短路径**\n\n### 适合什么图\n- 一般用于 **带权图**\n- 经典前提：**边权非负**\n\n### 你可以这样记\n> “Dijkstra = 从一个源点出发，一圈圈扩展最近的点”\n\n在给你的代码片段里，也能看到它和 Prim 被并列测试：\n\n```cpp\nprintf ( \"=== Prim\\n\" );\ng.prim ( 0 );\n...\nprintf ( \"=== Dijkstra\\n\" );\ng.dijkstra ( 0 );\n```\n\n说明它们虽然都在图算法里，但是两类不同任务 [2]。\n\n---\n\n## 2. Floyd\n### 归类\n- **最短路径**\n- **全源最短路径**\n\n### 适合什么场景\n- 想一次性知道 **任意两点之间** 的最短距离\n- 常用于点数不太大的图\n\n### 你可以这样记\n> “Floyd = 全图任意两点都给你算出来”\n\n---\n\n## 3. Prim\n### 归类\n- **最小生成树**\n\n### 思想特点\n- 从一个起点开始\n- 每次把“离当前生成树最近的点”接进来\n\n### 你可以这样记\n> “Prim = 一点点长树”\n\n在资料代码中，`g.prim(0)` 和 `g.pfs(0, PrimPU<char, int>())` 放在一起，说明它是图中的一个独立核心算法模块 [2]。\n\n---\n\n## 4. Kruskal\n### 归类\n- **最小生成树**\n\n### 思想特点\n- 不从某个点开始“长”\n- 而是把所有边按权值从小到大考虑\n- 能加就加，但 **不能成环**\n- 直到把所有顶点连起来\n\n### 你可以这样记\n> “Kruskal = 按边从小到大选”\n\n---\n\n## 最容易混的两组，帮你对比一下\n\n## Dijkstra vs Prim\n它俩最容易混，因为过程看起来都像“每次选一个最近的”。\n\n| 对比项 | Dijkstra | Prim |\n|---|---|---|\n| 类型 | 最短路径 | 最小生成树 |\n| 目标 | 起点到各点距离最短 | 整棵树总权最小 |\n| 选点依据 | 离源点的当前最短距离 | 离当前生成树最近的边 |\n| 结果 | 一组最短路径 | 一棵树 |\n\n### 核心区别一句话\n- **Dijkstra**：保证“从源点出发”最短\n- **Prim**：保证“整棵树总权”最小\n\n---\n\n## Prim vs Kruskal\n它俩都是最小生成树算法。\n\n| 对比项 | Prim | Kruskal |\n|---|---|---|\n| 类型 | 最小生成树 | 最小生成树 |\n| 思想 | 从点开始扩展树 | 从边开始挑选 |\n| 每步选择 | 连到树外的最小边 | 当前最小且不成环的边 |\n| 更像 | “长树” | “挑边” |\n\n### 核心区别一句话\n- **Prim 看点集扩张**\n- **Kruskal 看边集筛选**\n\n---\n\n## Dijkstra vs Floyd\n它俩都是最短路径。\n\n| 对比项 | Dijkstra | Floyd |\n|---|---|---|\n| 类型 | 最短路径 | 最短路径 |\n| 解决范围 | 一个源点到其他点 | 任意两点到任意两点 |\n| 结果规模 | 一行答案 | 一个距离矩阵 |\n| 常见场景 | 指定起点导航 | 全局最短路查询 |\n\n---\n\n## 你可以直接背的“分组口诀”\n\n### 按问题分\n- **最短路径**：Dijkstra、Floyd\n- **最小生成树**：Prim、Kruskal\n\n### 按范围分\n- **单源最短路**：Dijkstra\n- **全源最短路**：Floyd\n\n### 按生成树策略分\n- **从点扩展**：Prim\n- **按边挑选**：Kruskal\n\n---\n\n## 结合图的基础概念再串一下\n图是由 **顶点** 和 **边** 构成的，边还可以有 **权重**，权重常表示距离或代价 [1][3]。  \n所以：\n\n- 当你关心 **路径代价最小** 时，用最短路径算法\n- 当你关心 **连接所有顶点的总代价最小** 时，用最小生成树算法\n\n这两个问题虽然都发生在“带权图”上，但目标完全不同 [1][3]。\n\n---\n\n## 给你一个最后的速判法\n\n看到题目先问自己：\n\n### 如果题目在问：\n- “从 A 到 B 最短”\n- “从源点到所有点最短”\n- “任意两点最短距离”\n\n👉 这是 **最短路径**\n- 单源：**Dijkstra**\n- 全源：**Floyd**\n\n---\n\n### 如果题目在问：\n- “连接所有顶点”\n- “总建设成本最小”\n- “选若干边使图连通且权值和最小”\n\n👉 这是 **最小生成树**\n- **Prim** 或 **Kruskal**\n\n---\n\n如果你愿意，我下一条可以继续给你做一个 **“四个算法一页脑图版”**，或者专门讲 **为什么 Dijkstra 和 Prim 看起来像，但本质不同**。",
+          "createdAt": "2026-07-01T20:02:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "## 先帮你“分组”记清楚\n\n你现在混的这四个算法，其实先按 **“解决的问题”** 分组最有效：\n\n### 1）最短路径问题\n目标：找“路径长度最小”的路。这里的“长度”通常是边权重之和，边权可以表示距离、代价等 [1]。\n\n- **Dijkstra**\n  - 解决：**单源最短路径**\n  - 含义：从 **一个起点** 到其余各点的最短路径\n- **Floyd**（也常叫 Floyd-Warshall）\n  - 解决：**多源 / 全源最短路径**\n  - 含义：求 **任意两点之间** 的最短路径\n\n---\n\n### 2）最小生成树问题\n目标：在 **连通无向带权图** 中，选出一些边，把所有顶点连起来，并且 **总权值最小**。\n\n- **Prim**\n  - 解决：**最小生成树**\n- **Kruskal**\n  - 解决：**最小生成树**\n\n---\n\n## 一句话总分类表\n\n| 算法 | 类别 | 解决什么 |\n|---|---|---|\n| Dijkstra | 最短路径 | 单源最短路径 |\n| Floyd | 最短路径 | 任意两点最短路径 |\n| Prim | 最小生成树 | 生成一棵总权值最小的树 |\n| Kruskal | 最小生成树 | 生成一棵总权值最小的树 |\n\n---\n\n## 再帮你抓住“本质区别”\n\n这个地方是最容易混的。\n\n### 最短路径：关注“从哪到哪走最省”\n比如地图里：\n\n- 从宿舍到教学楼最短怎么走\n- 从起点 A 到所有点最短怎么走\n- 任意两栋楼之间最短怎么走\n\n这就是“路径问题”。图中的边可以带权重，表示距离、代价等 [1][3]。\n\n---\n\n### 最小生成树：关注“把所有点连起来，总造价最低”\n比如修路问题：\n\n- 有若干村庄（顶点）\n- 路的修建成本不同（边权）\n- 目标是让所有村庄都连通\n- 但不要求“从 A 到 B 的路最短”\n- 只要求“整体修路总成本最小”\n\n这就是最小生成树。\n\n> **关键提醒：**\n> 最短路径 ≠ 最小生成树  \n> 一个图的最小生成树里，某两点之间的路径，**不一定**是原图中的最短路径。\n\n---\n\n## 每个算法再单独贴标签\n\n## 1. Dijkstra\n### 归类\n- **最短路径**\n- **单源最短路径**\n\n### 适合什么图\n- 一般用于 **带权图**\n- 经典前提：**边权非负**\n\n### 你可以这样记\n> “Dijkstra = 从一个源点出发，一圈圈扩展最近的点”\n\n在给你的代码片段里，也能看到它和 Prim 被并列测试：\n\n```cpp\nprintf ( \"=== Prim\\n\" );\ng.prim ( 0 );\n...\nprintf ( \"=== Dijkstra\\n\" );\ng.dijkstra ( 0 );\n```\n\n说明它们虽然都在图算法里，但是两类不同任务 [2]。\n\n---\n\n## 2. Floyd\n### 归类\n- **最短路径**\n- **全源最短路径**\n\n### 适合什么场景\n- 想一次性知道 **任意两点之间** 的最短距离\n- 常用于点数不太大的图\n\n### 你可以这样记\n> “Floyd = 全图任意两点都给你算出来”\n\n---\n\n## 3. Prim\n### 归类\n- **最小生成树**\n\n### 思想特点\n- 从一个起点开始\n- 每次把“离当前生成树最近的点”接进来\n\n### 你可以这样记\n> “Prim = 一点点长树”\n\n在资料代码中，`g.prim(0)` 和 `g.pfs(0, PrimPU<char, int>())` 放在一起，说明它是图中的一个独立核心算法模块 [2]。\n\n---\n\n## 4. Kruskal\n### 归类\n- **最小生成树**\n\n### 思想特点\n- 不从某个点开始“长”\n- 而是把所有边按权值从小到大考虑\n- 能加就加，但 **不能成环**\n- 直到把所有顶点连起来\n\n### 你可以这样记\n> “Kruskal = 按边从小到大选”\n\n---\n\n## 最容易混的两组，帮你对比一下\n\n## Dijkstra vs Prim\n它俩最容易混，因为过程看起来都像“每次选一个最近的”。\n\n| 对比项 | Dijkstra | Prim |\n|---|---|---|\n| 类型 | 最短路径 | 最小生成树 |\n| 目标 | 起点到各点距离最短 | 整棵树总权最小 |\n| 选点依据 | 离源点的当前最短距离 | 离当前生成树最近的边 |\n| 结果 | 一组最短路径 | 一棵树 |\n\n### 核心区别一句话\n- **Dijkstra**：保证“从源点出发”最短\n- **Prim**：保证“整棵树总权”最小\n\n---\n\n## Prim vs Kruskal\n它俩都是最小生成树算法。\n\n| 对比项 | Prim | Kruskal |\n|---|---|---|\n| 类型 | 最小生成树 | 最小生成树 |\n| 思想 | 从点开始扩展树 | 从边开始挑选 |\n| 每步选择 | 连到树外的最小边 | 当前最小且不成环的边 |\n| 更像 | “长树” | “挑边” |\n\n### 核心区别一句话\n- **Prim 看点集扩张**\n- **Kruskal 看边集筛选**\n\n---\n\n## Dijkstra vs Floyd\n它俩都是最短路径。\n\n| 对比项 | Dijkstra | Floyd |\n|---|---|---|\n| 类型 | 最短路径 | 最短路径 |\n| 解决范围 | 一个源点到其他点 | 任意两点到任意两点 |\n| 结果规模 | 一行答案 | 一个距离矩阵 |\n| 常见场景 | 指定起点导航 | 全局最短路查询 |\n\n---\n\n## 你可以直接背的“分组口诀”\n\n### 按问题分\n- **最短路径**：Dijkstra、Floyd\n- **最小生成树**：Prim、Kruskal\n\n### 按范围分\n- **单源最短路**：Dijkstra\n- **全源最短路**：Floyd\n\n### 按生成树策略分\n- **从点扩展**：Prim\n- **按边挑选**：Kruskal\n\n---\n\n## 结合图的基础概念再串一下\n图是由 **顶点** 和 **边** 构成的，边还可以有 **权重**，权重常表示距离或代价 [1][3]。  \n所以：\n\n- 当你关心 **路径代价最小** 时，用最短路径算法\n- 当你关心 **连接所有顶点的总代价最小** 时，用最小生成树算法\n\n这两个问题虽然都发生在“带权图”上，但目标完全不同 [1][3]。\n\n---\n\n## 给你一个最后的速判法\n\n看到题目先问自己：\n\n### 如果题目在问：\n- “从 A 到 B 最短”\n- “从源点到所有点最短”\n- “任意两点最短距离”\n\n👉 这是 **最短路径**\n- 单源：**Dijkstra**\n- 全源：**Floyd**\n\n---\n\n### 如果题目在问：\n- “连接所有顶点”\n- “总建设成本最小”\n- “选若干边使图连通且权值和最小”\n\n👉 这是 **最小生成树**\n- **Prim** 或 **Kruskal**\n\n---\n\n如果你愿意，我下一条可以继续给你做一个 **“四个算法一页脑图版”**，或者专门讲 **为什么 Dijkstra 和 Prim 看起来像，但本质不同**。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 28.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "Graph_Test.cpp",
+                  "summary": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã�",
+                  "content": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/printf ( \"=== BCC\\n\" ); g.bcc ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim\\n\" ); g.prim ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim (PFS)\\n\" ); g.pfs ( 0, PrimPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra\\n\" ); g.dijkstra ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra (PFS)\\n\" ); g.pfs ( 0, DijkPU<char, int>() ); /*DSA*/print ( g ); return 0; }",
+                  "source": "[2] Graph_Test.cpp",
+                  "score": 23.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp",
+                    "fileObjectId": "7ebc6370-8c3b-430d-ab60-8aa74574b53c",
+                    "chunkId": "820a5fa7c18d015c12ab52e0620ccd47",
+                    "chunkIndex": 1,
+                    "locator": {
+                      "lineStart": 81,
+                      "lineEnd": 111,
+                      "headingPath": [],
+                      "chunkIndex": 1,
+                      "charStart": 4155,
+                      "charEnd": 5420
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 18.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true
+            },
+            "promptPreview": "当前专题：最短路径与最小生成树\n\n学生本轮问题：最短路径和最小生成树我都知道是图算法，但 Dijkstra、Floyd、Prim、Kruskal 老混，先帮我分组。\n\n可用资料片段：\n[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = ...\n\n[2] Graph_Test.cpp (/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp)\nchunkId: 820a5fa7c18d015c12ab52e0620ccd47 / chunkIndex: 1\n摘要: //srand( 31415926 ); //�̶����ӣ������ӣ������ã�\n原文片段: //srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); p"
+          },
+          "contentHash": "853f2a34f21eb83b32049e3b343aa13178adba59be55ec9c54b50d13a1574db2"
+        },
+        {
+          "role": "user",
+          "content": "Dijkstra 和 Floyd 都是最短路径，考试怎么判断用哪个？",
+          "createdAt": "2026-07-01T20:07:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "Dijkstra 和 Floyd 都是最短路径，考试怎么判断用哪个？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "90a633babb8a3a17ef2e79acc06e72e4da8372771784f480fa6adc065c803f82"
+        },
+        {
+          "role": "assistant",
+          "content": "## 考试里怎么判断：Dijkstra 还是 Floyd？\n\n你前面已经分清了：它俩都属于**最短路径**。  \n现在进一步记成一句话：\n\n- **Dijkstra**：求 **一个起点** 到其他点的最短路\n- **Floyd**：求 **任意两点之间** 的最短路\n\n资料里对图和路径的定义已经给出：图由顶点和边组成，边上可以有权重，路径就是从一个顶点到另一个顶点经过的顶点序列 [1]；在现实里常对应地图、交通网络、路径规划等问题 [3]。\n\n---\n\n## 一眼判断法\n\n考试题先看它到底在问什么：\n\n### 用 **Dijkstra** 的典型表述\n如果题目是下面这种说法，基本就选 Dijkstra：\n\n- “求 **从顶点 A 出发** 到其余各顶点的最短路径”\n- “已知源点 `s`，求 `s` 到所有点的最短距离”\n- “从某个起点到某个终点最短怎么走”\n- “单源最短路径”\n\n> 关键词：**一个起点 / 源点 / from s**\n\n资料代码里也能看到 `g.dijkstra(0)` 这种调用方式，参数 `0` 就是在指定**源点** [2]。\n\n---\n\n### 用 **Floyd** 的典型表述\n如果题目是下面这种问法，更偏向 Floyd：\n\n- “求 **任意两点之间** 的最短路径”\n- “求图中所有顶点对之间的最短距离”\n- “给出完整最短距离矩阵”\n- “多次查询不同两点之间最短路”\n\n> 关键词：**任意两点 / 所有顶点对 / 全源最短路径**\n\n---\n\n## 最实用的判断标准：看“查询范围”\n\n### 1. 只给了一个起点\n例如：\n\n> 从顶点 0 出发，求到其余各点的最短路径。\n\n这就是 **Dijkstra**。\n\n因为它只关心“一个源点到其他点”。\n\n---\n\n### 2. 要求整个图所有点对的最短路\n例如：\n\n> 求该图中每一对顶点之间的最短距离。\n\n这就是 **Floyd**。\n\n因为它一次性把所有 `i -> j` 都算出来。\n\n---\n\n## 你可以直接背的“考试决策树”\n\n```text\n题目问最短路径\n├─ 只关心一个起点到其他点？→ Dijkstra\n└─ 关心任意两点/所有点对？→ Floyd\n```\n\n---\n\n## 再补一个：为什么它们容易混？\n\n因为它们都在“带权图”上求最短路径，而图的边权可以表示距离、代价等 [1][3]。  \n但它们的**输出规模**不一样：\n\n| 算法 | 输出的东西 |\n|---|---|\n| Dijkstra | 一个源点到各点的最短距离/路径 |\n| Floyd | 所有顶点对之间的最短距离矩阵 |\n\n所以本质区别不在“是不是最短路”，而在“**要算多少个起点**”。\n\n---\n\n## 考试常见题型怎么选\n\n### 题型 1：给定源点\n> 从 A 城市出发，到其他所有城市的最短距离是多少？\n\n选 **Dijkstra**\n\n---\n\n### 题型 2：给定一对起终点，但只问一次\n> 从 A 到 F 的最短路径是多少？\n\n通常也优先想 **Dijkstra**  \n因为本质上仍是“单源”问题：从 A 出发算即可。\n\n---\n\n### 题型 3：要频繁查询不同两点\n> 先预处理图，之后多次回答任意两点最短距离。\n\n选 **Floyd**\n\n因为它把所有点对结果一次算好，后面查表就行。\n\n---\n\n### 题型 4：要求输出最短距离矩阵\n> 写出各顶点之间的最短路径长度表。\n\n这基本就是 **Floyd** 的标准信号。\n\n---\n\n## 一个小提醒：别和 Prim 混\n你这轮问的是 Dijkstra 和 Floyd，但考试里还常被 Prim 干扰。\n\n- **Dijkstra / Floyd**：最短路径\n- **Prim / Kruskal**：最小生成树\n\n如果题目出现的是：\n\n- “从某点到某点最短”\n- “距离最小”\n- “路径代价最小”\n\n才是 Dijkstra/Floyd 这一组。\n\n---\n\n## 最后给你一个速记口诀\n\n> **单源用 Dijkstra，全源用 Floyd。**\n\n如果你愿意，我下一条可以继续给你整理成一个 **“4 个算法考试关键词对照表”**，这样选择题和大题都更不容易混。",
+          "createdAt": "2026-07-01T20:09:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "## 考试里怎么判断：Dijkstra 还是 Floyd？\n\n你前面已经分清了：它俩都属于**最短路径**。  \n现在进一步记成一句话：\n\n- **Dijkstra**：求 **一个起点** 到其他点的最短路\n- **Floyd**：求 **任意两点之间** 的最短路\n\n资料里对图和路径的定义已经给出：图由顶点和边组成，边上可以有权重，路径就是从一个顶点到另一个顶点经过的顶点序列 [1]；在现实里常对应地图、交通网络、路径规划等问题 [3]。\n\n---\n\n## 一眼判断法\n\n考试题先看它到底在问什么：\n\n### 用 **Dijkstra** 的典型表述\n如果题目是下面这种说法，基本就选 Dijkstra：\n\n- “求 **从顶点 A 出发** 到其余各顶点的最短路径”\n- “已知源点 `s`，求 `s` 到所有点的最短距离”\n- “从某个起点到某个终点最短怎么走”\n- “单源最短路径”\n\n> 关键词：**一个起点 / 源点 / from s**\n\n资料代码里也能看到 `g.dijkstra(0)` 这种调用方式，参数 `0` 就是在指定**源点** [2]。\n\n---\n\n### 用 **Floyd** 的典型表述\n如果题目是下面这种问法，更偏向 Floyd：\n\n- “求 **任意两点之间** 的最短路径”\n- “求图中所有顶点对之间的最短距离”\n- “给出完整最短距离矩阵”\n- “多次查询不同两点之间最短路”\n\n> 关键词：**任意两点 / 所有顶点对 / 全源最短路径**\n\n---\n\n## 最实用的判断标准：看“查询范围”\n\n### 1. 只给了一个起点\n例如：\n\n> 从顶点 0 出发，求到其余各点的最短路径。\n\n这就是 **Dijkstra**。\n\n因为它只关心“一个源点到其他点”。\n\n---\n\n### 2. 要求整个图所有点对的最短路\n例如：\n\n> 求该图中每一对顶点之间的最短距离。\n\n这就是 **Floyd**。\n\n因为它一次性把所有 `i -> j` 都算出来。\n\n---\n\n## 你可以直接背的“考试决策树”\n\n```text\n题目问最短路径\n├─ 只关心一个起点到其他点？→ Dijkstra\n└─ 关心任意两点/所有点对？→ Floyd\n```\n\n---\n\n## 再补一个：为什么它们容易混？\n\n因为它们都在“带权图”上求最短路径，而图的边权可以表示距离、代价等 [1][3]。  \n但它们的**输出规模**不一样：\n\n| 算法 | 输出的东西 |\n|---|---|\n| Dijkstra | 一个源点到各点的最短距离/路径 |\n| Floyd | 所有顶点对之间的最短距离矩阵 |\n\n所以本质区别不在“是不是最短路”，而在“**要算多少个起点**”。\n\n---\n\n## 考试常见题型怎么选\n\n### 题型 1：给定源点\n> 从 A 城市出发，到其他所有城市的最短距离是多少？\n\n选 **Dijkstra**\n\n---\n\n### 题型 2：给定一对起终点，但只问一次\n> 从 A 到 F 的最短路径是多少？\n\n通常也优先想 **Dijkstra**  \n因为本质上仍是“单源”问题：从 A 出发算即可。\n\n---\n\n### 题型 3：要频繁查询不同两点\n> 先预处理图，之后多次回答任意两点最短距离。\n\n选 **Floyd**\n\n因为它把所有点对结果一次算好，后面查表就行。\n\n---\n\n### 题型 4：要求输出最短距离矩阵\n> 写出各顶点之间的最短路径长度表。\n\n这基本就是 **Floyd** 的标准信号。\n\n---\n\n## 一个小提醒：别和 Prim 混\n你这轮问的是 Dijkstra 和 Floyd，但考试里还常被 Prim 干扰。\n\n- **Dijkstra / Floyd**：最短路径\n- **Prim / Kruskal**：最小生成树\n\n如果题目出现的是：\n\n- “从某点到某点最短”\n- “距离最小”\n- “路径代价最小”\n\n才是 Dijkstra/Floyd 这一组。\n\n---\n\n## 最后给你一个速记口诀\n\n> **单源用 Dijkstra，全源用 Floyd。**\n\n如果你愿意，我下一条可以继续给你整理成一个 **“4 个算法考试关键词对照表”**，这样选择题和大题都更不容易混。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 28.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "Graph_Test.cpp",
+                  "summary": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã�",
+                  "content": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/printf ( \"=== BCC\\n\" ); g.bcc ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim\\n\" ); g.prim ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim (PFS)\\n\" ); g.pfs ( 0, PrimPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra\\n\" ); g.dijkstra ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra (PFS)\\n\" ); g.pfs ( 0, DijkPU<char, int>() ); /*DSA*/print ( g ); return 0; }",
+                  "source": "[2] Graph_Test.cpp",
+                  "score": 23.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp",
+                    "fileObjectId": "7ebc6370-8c3b-430d-ab60-8aa74574b53c",
+                    "chunkId": "820a5fa7c18d015c12ab52e0620ccd47",
+                    "chunkIndex": 1,
+                    "locator": {
+                      "lineStart": 81,
+                      "lineEnd": 111,
+                      "headingPath": [],
+                      "chunkIndex": 1,
+                      "charStart": 4155,
+                      "charEnd": 5420
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 18.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true
+            },
+            "promptPreview": "当前专题：最短路径与最小生成树\n\n学生本轮问题：Dijkstra 和 Floyd 都是最短路径，考试怎么判断用哪个？\n\n可用资料片段：\n[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = ...\n\n[2] Graph_Test.cpp (/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp)\nchunkId: 820a5fa7c18d015c12ab52e0620ccd47 / chunkIndex: 1\n摘要: //srand( 31415926 ); //�̶����ӣ������ӣ������ã�\n原文片段: //srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /"
+          },
+          "contentHash": "c634e1d8c54d16099031cb25dd4fbede5d94889619d2e33a77dd12c64b7410f4"
+        },
+        {
+          "role": "user",
+          "content": "松弛操作到底是什么？我总觉得这个词很抽象。",
+          "createdAt": "2026-07-01T20:14:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "松弛操作到底是什么？我总觉得这个词很抽象。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "24e9f36da916b30d80f50f83ded0579c2cf4b6370e15cc8d9d95203f943d75b1"
+        },
+        {
+          "role": "assistant",
+          "content": "## “松弛”其实没那么玄：它就是**拿一条边，尝试把当前最短路答案变得更好**\n\n你这个困惑特别常见。  \n“松弛（relaxation）”这个词翻译得确实有点抽象，但你只要把它理解成：\n\n> **用一条边去试着更新某个点的最短距离估计。**\n\n就一下清楚很多了。\n\n---\n\n## 先放一句最核心的话\n\n在带权图里，边的权重表示距离、代价等 [1][3]。  \n假设我们现在已经知道：\n\n- 从源点 `s` 到 `u` 的当前最短距离估计是 `dist[u]`\n- 又有一条边 `u -> v`，边权为 `w(u,v)`\n\n那么我们就可以“顺着这条边走一步”，得到一条到 `v` 的候选路径：\n\n```text\ndist[u] + w(u,v)\n```\n\n如果这个值比当前记录的 `dist[v]` 还小，就更新它：\n\n```text\nif dist[u] + w(u,v) < dist[v]:\n    dist[v] = dist[u] + w(u,v)\n```\n\n这一步，**就叫松弛**。\n\n---\n\n## 为什么叫“松弛”？\n\n可以把 `dist[v]` 想成一个“上界”：\n\n- 一开始我们对很多点的距离并不知道，就先设成很大，比如 `∞`\n- 随着不断发现更短的路，这个“上界”会越来越小、越来越接近真实最短路\n\n所以“松弛”本质上就是：\n\n> **把原来偏大的估计值放松下来，收紧到一个更好的值。**\n\n名字听起来像“放宽”，但实际效果是**把距离估计变小**。\n\n---\n\n## 用一个很小的例子看就懂了\n\n假设图里有这些边（图由顶点和边组成，边可以有权重 [1]）：\n\n```text\nA --2--> B\nA --5--> C\nB --1--> C\n```\n\n我们要求从 `A` 出发的最短路。\n\n### 初始化\n```text\ndist[A] = 0\ndist[B] = ∞\ndist[C] = ∞\n```\n\n---\n\n### 第一次松弛：看边 A->B\n因为到 `A` 的距离已经知道是 0，  \n所以通过 `A->B` 到 `B` 的候选距离是：\n\n```text\n0 + 2 = 2\n```\n\n比 `∞` 小，所以更新：\n\n```text\ndist[B] = 2\n```\n\n---\n\n### 第二次松弛：看边 A->C\n通过 `A->C` 到 `C` 的候选距离是：\n\n```text\n0 + 5 = 5\n```\n\n比 `∞` 小，所以更新：\n\n```text\ndist[C] = 5\n```\n\n---\n\n### 第三次松弛：看边 B->C\n这时 `dist[B] = 2`，  \n通过 `B->C` 到 `C` 的候选距离是：\n\n```text\n2 + 1 = 3\n```\n\n发现：\n\n```text\n3 < 5\n```\n\n所以更新：\n\n```text\ndist[C] = 3\n```\n\n这一步就是最典型的松弛：  \n原来你以为到 `C` 最短是 5，后来发现经过 `B` 只要 3，于是把答案改小。\n\n---\n\n## 所以松弛不是一个完整算法，而是一个“基本动作”\n\n这点特别重要：\n\n- **Dijkstra** 不是“松弛”\n- **Floyd** 也不是“松弛”\n- 而是它们**都在反复做松弛**\n\n也就是说，松弛是最短路径算法里的“原子操作”。\n\n就像：\n\n- 排序里的“交换”\n- 树里的“旋转”\n- 并查集里的“合并”\n\n松弛是最短路算法最核心的小动作。\n\n---\n\n## 在 Dijkstra 里，松弛怎么出现？\n\n你前面已经知道 Dijkstra 是**单源最短路径**。  \n在资料代码里也能看到它是从一个源点调用的：\n\n```cpp\ng.dijkstra(0);\n```\n\n这里的 `0` 就是源点 [2]。\n\n### Dijkstra 的过程里在做什么？\n每次会：\n\n1. 先确定一个“当前最近且还没处理”的顶点 `u`\n2. 然后检查 `u` 的所有邻接点 `v`\n3. 对每条边 `u -> v` 做一次松弛\n\n也就是：\n\n```text\n看从源点到 u 再走到 v，会不会比当前 dist[v] 更短\n```\n\n### 伪代码感受一下\n```python\nfor 每个邻接点 v:\n    if dist[u] + w(u, v) < dist[v]:\n        dist[v] = dist[u] + w(u, v)\n        parent[v] = u\n```\n\n其中：\n\n- `dist[v]`：当前最短距离估计\n- `parent[v] = u`：记录最短路是从谁过来的，方便最后还原路径\n\n---\n\n## 在 Floyd 里，松弛怎么出现？\n\nFloyd 是**任意两点最短路径**。  \n它不再是“从某个源点一步步扩展”，而是对每一对点 `i -> j` 都尝试改进。\n\n它的核心想法是：\n\n> 如果从 `i` 到 `j` 经过中间点 `k` 更短，那就更新。\n\n公式就是：\n\n```text\nif dist[i][k] + dist[k][j] < dist[i][j]:\n    dist[i][j] = dist[i][k] + dist[k][j]\n```\n\n这其实也是松弛，只不过对象从“一条边”变成了“借助中间点 k 的一条候选路径”。\n\n---\n\n## 你可以把两者统一理解\n\n### Dijkstra 的松弛\n- 用一条边 `u -> v`\n- 尝试改进 `dist[v]`\n\n### Floyd 的松弛\n- 用一条“经过 k 的路径” `i -> k -> j`\n- 尝试改进 `dist[i][j]`\n\n它们本质一样：\n\n> **拿一个新候选方案，去压低当前记录的最短距离。**\n\n---\n\n## 生活类比：导航软件不断改报价\n\n想象你在查从宿舍到教学楼的最短路，图的边权就像道路距离 [3]。\n\n一开始系统可能只知道：\n\n- 直接打车去教学楼：20 元\n\n所以先记：\n\n```text\n到教学楼 = 20\n```\n\n后来又发现：\n\n- 宿舍 -> 地铁站：3 元\n- 地铁站 -> 教学楼：5 元\n\n那新候选就是：\n\n```text\n3 + 5 = 8\n```\n\n因为 `8 < 20`，于是更新成：\n\n```text\n到教学楼 = 8\n```\n\n这就是松弛。\n\n---\n\n## 为什么松弛一定要“比较后再更新”？\n\n因为当前 `dist[v]` 不一定是错的，也可能已经是最优的。\n\n如果你不比较，直接改，就可能把好答案改坏。\n\n所以松弛永远是这种结构：\n\n```text\n新路径更短 → 更新\n新路径不更短 → 不动\n```\n\n换句话说，松弛不是“必改”，而是“**尝试改进**”。\n\n---\n\n## 一个你考试里可以直接写的定义\n\n如果老师问“什么是松弛操作”，你可以答：\n\n> 在最短路径算法中，松弛操作是指：  \n> 对一条边 `(u, v)`，若从源点到 `u` 的当前距离估计加上边权 `w(u,v)` 小于当前记录的 `dist[v]`，则用这个更小的值更新 `dist[v]`。  \n> 即：\n> `if dist[u] + w(u,v) < dist[v], then dist[v] = dist[u] + w(u,v)`。\n\n如果要再口语一点：\n\n> **松弛就是尝试通过某条边或某个中间点，看看能不能找到更短的路径。**\n\n---\n\n## 最后帮你消掉一个常见误区\n\n### 误区：松弛 = 找到最短路\n不对。\n\n松弛只是**局部更新一步**。  \n很多次松弛累积起来，才逐渐得到最终最短路。\n\n---\n\n## 你可以这样记忆\n\n### 一句话版\n> **松弛 = 用新路径尝试把旧距离变小。**\n\n### 公式版\n```text\ndist[u] + w(u,v) < dist[v]  →  更新 dist[v]\n```\n\n### 场景版\n> 原来以为到 `v` 要 10，后来发现经过 `u` 只要 7，于是把 10 改成 7。\n\n---\n\n如果你愿意，我下一条可以继续给你画一个 **Dijkstra 中松弛的逐轮示意图**，把“选点 + 松弛”连起来，你就会彻底不抽象了。",
+          "createdAt": "2026-07-01T20:16:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "## “松弛”其实没那么玄：它就是**拿一条边，尝试把当前最短路答案变得更好**\n\n你这个困惑特别常见。  \n“松弛（relaxation）”这个词翻译得确实有点抽象，但你只要把它理解成：\n\n> **用一条边去试着更新某个点的最短距离估计。**\n\n就一下清楚很多了。\n\n---\n\n## 先放一句最核心的话\n\n在带权图里，边的权重表示距离、代价等 [1][3]。  \n假设我们现在已经知道：\n\n- 从源点 `s` 到 `u` 的当前最短距离估计是 `dist[u]`\n- 又有一条边 `u -> v`，边权为 `w(u,v)`\n\n那么我们就可以“顺着这条边走一步”，得到一条到 `v` 的候选路径：\n\n```text\ndist[u] + w(u,v)\n```\n\n如果这个值比当前记录的 `dist[v]` 还小，就更新它：\n\n```text\nif dist[u] + w(u,v) < dist[v]:\n    dist[v] = dist[u] + w(u,v)\n```\n\n这一步，**就叫松弛**。\n\n---\n\n## 为什么叫“松弛”？\n\n可以把 `dist[v]` 想成一个“上界”：\n\n- 一开始我们对很多点的距离并不知道，就先设成很大，比如 `∞`\n- 随着不断发现更短的路，这个“上界”会越来越小、越来越接近真实最短路\n\n所以“松弛”本质上就是：\n\n> **把原来偏大的估计值放松下来，收紧到一个更好的值。**\n\n名字听起来像“放宽”，但实际效果是**把距离估计变小**。\n\n---\n\n## 用一个很小的例子看就懂了\n\n假设图里有这些边（图由顶点和边组成，边可以有权重 [1]）：\n\n```text\nA --2--> B\nA --5--> C\nB --1--> C\n```\n\n我们要求从 `A` 出发的最短路。\n\n### 初始化\n```text\ndist[A] = 0\ndist[B] = ∞\ndist[C] = ∞\n```\n\n---\n\n### 第一次松弛：看边 A->B\n因为到 `A` 的距离已经知道是 0，  \n所以通过 `A->B` 到 `B` 的候选距离是：\n\n```text\n0 + 2 = 2\n```\n\n比 `∞` 小，所以更新：\n\n```text\ndist[B] = 2\n```\n\n---\n\n### 第二次松弛：看边 A->C\n通过 `A->C` 到 `C` 的候选距离是：\n\n```text\n0 + 5 = 5\n```\n\n比 `∞` 小，所以更新：\n\n```text\ndist[C] = 5\n```\n\n---\n\n### 第三次松弛：看边 B->C\n这时 `dist[B] = 2`，  \n通过 `B->C` 到 `C` 的候选距离是：\n\n```text\n2 + 1 = 3\n```\n\n发现：\n\n```text\n3 < 5\n```\n\n所以更新：\n\n```text\ndist[C] = 3\n```\n\n这一步就是最典型的松弛：  \n原来你以为到 `C` 最短是 5，后来发现经过 `B` 只要 3，于是把答案改小。\n\n---\n\n## 所以松弛不是一个完整算法，而是一个“基本动作”\n\n这点特别重要：\n\n- **Dijkstra** 不是“松弛”\n- **Floyd** 也不是“松弛”\n- 而是它们**都在反复做松弛**\n\n也就是说，松弛是最短路径算法里的“原子操作”。\n\n就像：\n\n- 排序里的“交换”\n- 树里的“旋转”\n- 并查集里的“合并”\n\n松弛是最短路算法最核心的小动作。\n\n---\n\n## 在 Dijkstra 里，松弛怎么出现？\n\n你前面已经知道 Dijkstra 是**单源最短路径**。  \n在资料代码里也能看到它是从一个源点调用的：\n\n```cpp\ng.dijkstra(0);\n```\n\n这里的 `0` 就是源点 [2]。\n\n### Dijkstra 的过程里在做什么？\n每次会：\n\n1. 先确定一个“当前最近且还没处理”的顶点 `u`\n2. 然后检查 `u` 的所有邻接点 `v`\n3. 对每条边 `u -> v` 做一次松弛\n\n也就是：\n\n```text\n看从源点到 u 再走到 v，会不会比当前 dist[v] 更短\n```\n\n### 伪代码感受一下\n```python\nfor 每个邻接点 v:\n    if dist[u] + w(u, v) < dist[v]:\n        dist[v] = dist[u] + w(u, v)\n        parent[v] = u\n```\n\n其中：\n\n- `dist[v]`：当前最短距离估计\n- `parent[v] = u`：记录最短路是从谁过来的，方便最后还原路径\n\n---\n\n## 在 Floyd 里，松弛怎么出现？\n\nFloyd 是**任意两点最短路径**。  \n它不再是“从某个源点一步步扩展”，而是对每一对点 `i -> j` 都尝试改进。\n\n它的核心想法是：\n\n> 如果从 `i` 到 `j` 经过中间点 `k` 更短，那就更新。\n\n公式就是：\n\n```text\nif dist[i][k] + dist[k][j] < dist[i][j]:\n    dist[i][j] = dist[i][k] + dist[k][j]\n```\n\n这其实也是松弛，只不过对象从“一条边”变成了“借助中间点 k 的一条候选路径”。\n\n---\n\n## 你可以把两者统一理解\n\n### Dijkstra 的松弛\n- 用一条边 `u -> v`\n- 尝试改进 `dist[v]`\n\n### Floyd 的松弛\n- 用一条“经过 k 的路径” `i -> k -> j`\n- 尝试改进 `dist[i][j]`\n\n它们本质一样：\n\n> **拿一个新候选方案，去压低当前记录的最短距离。**\n\n---\n\n## 生活类比：导航软件不断改报价\n\n想象你在查从宿舍到教学楼的最短路，图的边权就像道路距离 [3]。\n\n一开始系统可能只知道：\n\n- 直接打车去教学楼：20 元\n\n所以先记：\n\n```text\n到教学楼 = 20\n```\n\n后来又发现：\n\n- 宿舍 -> 地铁站：3 元\n- 地铁站 -> 教学楼：5 元\n\n那新候选就是：\n\n```text\n3 + 5 = 8\n```\n\n因为 `8 < 20`，于是更新成：\n\n```text\n到教学楼 = 8\n```\n\n这就是松弛。\n\n---\n\n## 为什么松弛一定要“比较后再更新”？\n\n因为当前 `dist[v]` 不一定是错的，也可能已经是最优的。\n\n如果你不比较，直接改，就可能把好答案改坏。\n\n所以松弛永远是这种结构：\n\n```text\n新路径更短 → 更新\n新路径不更短 → 不动\n```\n\n换句话说，松弛不是“必改”，而是“**尝试改进**”。\n\n---\n\n## 一个你考试里可以直接写的定义\n\n如果老师问“什么是松弛操作”，你可以答：\n\n> 在最短路径算法中，松弛操作是指：  \n> 对一条边 `(u, v)`，若从源点到 `u` 的当前距离估计加上边权 `w(u,v)` 小于当前记录的 `dist[v]`，则用这个更小的值更新 `dist[v]`。  \n> 即：\n> `if dist[u] + w(u,v) < dist[v], then dist[v] = dist[u] + w(u,v)`。\n\n如果要再口语一点：\n\n> **松弛就是尝试通过某条边或某个中间点，看看能不能找到更短的路径。**\n\n---\n\n## 最后帮你消掉一个常见误区\n\n### 误区：松弛 = 找到最短路\n不对。\n\n松弛只是**局部更新一步**。  \n很多次松弛累积起来，才逐渐得到最终最短路。\n\n---\n\n## 你可以这样记忆\n\n### 一句话版\n> **松弛 = 用新路径尝试把旧距离变小。**\n\n### 公式版\n```text\ndist[u] + w(u,v) < dist[v]  →  更新 dist[v]\n```\n\n### 场景版\n> 原来以为到 `v` 要 10，后来发现经过 `u` 只要 7，于是把 10 改成 7。\n\n---\n\n如果你愿意，我下一条可以继续给你画一个 **Dijkstra 中松弛的逐轮示意图**，把“选点 + 松弛”连起来，你就会彻底不抽象了。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 28.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "Graph_Test.cpp",
+                  "summary": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã�",
+                  "content": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/printf ( \"=== BCC\\n\" ); g.bcc ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim\\n\" ); g.prim ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim (PFS)\\n\" ); g.pfs ( 0, PrimPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra\\n\" ); g.dijkstra ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra (PFS)\\n\" ); g.pfs ( 0, DijkPU<char, int>() ); /*DSA*/print ( g ); return 0; }",
+                  "source": "[2] Graph_Test.cpp",
+                  "score": 23.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp",
+                    "fileObjectId": "7ebc6370-8c3b-430d-ab60-8aa74574b53c",
+                    "chunkId": "820a5fa7c18d015c12ab52e0620ccd47",
+                    "chunkIndex": 1,
+                    "locator": {
+                      "lineStart": 81,
+                      "lineEnd": 111,
+                      "headingPath": [],
+                      "chunkIndex": 1,
+                      "charStart": 4155,
+                      "charEnd": 5420
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 18.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true
+            },
+            "promptPreview": "当前专题：最短路径与最小生成树\n\n学生本轮问题：松弛操作到底是什么？我总觉得这个词很抽象。\n\n可用资料片段：\n[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = ...\n\n[2] Graph_Test.cpp (/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp)\nchunkId: 820a5fa7c18d015c12ab52e0620ccd47 / chunkIndex: 1\n摘要: //srand( 31415926 ); //�̶����ӣ������ӣ������ã�\n原文片段: //srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/printf "
+          },
+          "contentHash": "9e7330d1c8be02ef7da720a32cc3e1f2ec70f78436d5879bd46564400827180c"
+        },
+        {
+          "role": "user",
+          "content": "Dijkstra 为什么不能有负权边？",
+          "createdAt": "2026-07-01T20:21:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "Dijkstra 为什么不能有负权边？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "a59f275d7d5a22b070a4cb944b6b695850835cc69af4a5fc4f099bb5bfab3919"
+        },
+        {
+          "role": "assistant",
+          "content": "## Dijkstra 为什么不能有负权边？\n\n这个问题抓得很准。你前面已经理解了“松弛”，那现在就差最后一步：\n\n> **Dijkstra 之所以要求边权非负，是因为它有一个核心前提：一旦某个点被“确定”为当前最近，它的最短距离就不会再被后面更小的路径改写。**\n\n而**负权边会破坏这个前提**。\n\n图里的边权本来就是表示距离、代价等数值 [1][3]。  \n如果边权出现负数，就意味着“走一条边之后，总代价反而减少了很多”，这会让“先确定的最短路”变得不可靠。\n\n---\n\n## 先说结论\n\n### Dijkstra 可以处理：\n- **有向图 / 无向图**\n- **带权图**\n- **但要求所有边权都非负**\n\n### Dijkstra 不能保证正确的情况：\n- **存在负权边**\n- 更不用说**负权回路**了\n\n在资料代码里，`g.dijkstra(0)` 也是作为一个单源最短路算法单独调用的 [2]，它默认建立在这个经典前提之上。\n\n---\n\n## Dijkstra 的“贪心依据”是什么？\n\nDijkstra 每一步都会做这样的事：\n\n1. 从还没确定的顶点里，选一个当前 `dist` 最小的点 `u`\n2. 认为：\n   > “从源点到 `u` 的最短距离已经最终确定了”\n3. 再去用 `u` 松弛它的邻接边\n\n这个“选出来就定案”的动作，是 Dijkstra 高效的关键。  \n**但这个动作只有在边权非负时才安全。**\n\n---\n\n## 为什么非负边时是安全的？\n\n因为如果所有边权都 `>= 0`，那么：\n\n- 你以后想绕路再回到 `u`\n- 路径长度只会 **不变或变大**\n- 不可能突然因为后面某条边是负数，把 `u` 的距离再压得更小\n\n也就是说：\n\n> **已经最小的那个点，不会被未来路径“反超”。**\n\n这就是 Dijkstra 的贪心正确性基础。\n\n---\n\n## 负权边怎么破坏这个逻辑？\n\n我们直接看一个最小反例。\n\n### 例子\n从源点 `S` 出发：\n\n```text\nS -> A  = 2\nS -> B  = 5\nB -> A  = -10\n```\n\n这是一个带权有向图，边权表示代价 [1][3]。\n\n---\n\n### 按 Dijkstra 的思路看\n\n初始化：\n\n```text\ndist[S] = 0\ndist[A] = 2\ndist[B] = 5\n```\n\n此时 Dijkstra 会选谁？\n\n- `A = 2`\n- `B = 5`\n\n所以先选 **A**，并认为：\n\n> 到 A 的最短距离已经确定为 2\n\n---\n\n### 但真实最短路呢？\n\n其实可以走：\n\n```text\nS -> B -> A\n```\n\n总代价是：\n\n```text\n5 + (-10) = -5\n```\n\n这比 2 还小。\n\n也就是说：\n\n- Dijkstra 太早把 `A` 定死成 2\n- 后面经过 `B` 的负权边，才发现其实可以到 `A = -5`\n- 但这已经推翻了前面的“定案”\n\n---\n\n## 本质原因：负权边会让“后到的路径”更短\n\n你可以这样理解：\n\n### 没有负权边时\n后续路径只会“加一些非负代价”，  \n所以一个当前最小的点，不可能被未来更短的路径推翻。\n\n### 有负权边时\n后续路径可能先绕远一点，再通过负权边“大幅减价”，  \n于是：\n\n- 现在看起来不是最优的路径\n- 以后反而可能变成更优\n\n这就直接打脸 Dijkstra 的贪心策略。\n\n---\n\n## 和你前面学的“松弛”连起来看\n\n你已经知道松弛是：\n\n```text\nif dist[u] + w(u,v) < dist[v]:\n    dist[v] = dist[u] + w(u,v)\n```\n\nDijkstra 的关键不只是会松弛，  \n而是它假设：\n\n> **某个点一旦被取出作为当前最小值，它以后不需要再被重新修正。**\n\n负权边的问题就在于：\n\n- 后面某个点还没处理\n- 但它通过一条负权边\n- 居然可以把“已经处理过的点”再改小\n\n这就和 Dijkstra 的处理顺序冲突了。\n\n---\n\n## 再看一个直观类比\n\n把边权理解成道路代价 [3]：\n\n- 正常道路：走一步花 3 元、5 元\n- 负权边：相当于“走这条路还能返现 10 元”\n\n那会发生什么？\n\n你本来以为：\n\n- 先到 A 要 2 元，已经很便宜了\n\n结果后来发现：\n\n- 先花 5 元到 B\n- 再走一条“返现 10 元”的边到 A\n- 最终只要 `-5` 元\n\n这说明“当前最便宜”并不一定真的是最终最便宜。\n\n---\n\n## 所以不是“Dijkstra 不会算负数”，而是“贪心依据失效”\n\n这个区分很重要。\n\n### 不是说：\n- 只要边权里有负数，程序就没法做加法\n\n### 而是说：\n- **Dijkstra 的正确性证明依赖“非负边权”**\n- 一旦有负边，这个证明不成立\n- 算法可能算错\n\n---\n\n## 那 Floyd 呢？为什么它常说可以处理负权边？\n\n因为 Floyd 的思路不是 Dijkstra 这种“选一个点就定案”的贪心法。\n\nFloyd 是不断尝试：\n\n```text\ndist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])\n```\n\n它是在系统地检查“经过中间点会不会更短”，  \n不依赖“某个点先确定后永不修改”这个前提。\n\n所以：\n\n- **Floyd 可以处理负权边**\n- 但**不能有负权回路**，否则最短路会没有意义（可以无限变小）\n\n---\n\n## 负权边 和 负权回路 还要分清\n\n### 1）负权边\n例如：\n\n```text\nA -> B = -3\n```\n\n只是某一条边权为负。\n\n- Dijkstra：不适用\n- Floyd：通常可以处理\n\n---\n\n### 2）负权回路\n例如：\n\n```text\nA -> B = 1\nB -> C = -3\nC -> A = 1\n```\n\n一圈总代价：\n\n```text\n1 + (-3) + 1 = -1\n```\n\n那你就可以绕这个环无限多次，让路径越来越小。\n\n这种情况下：\n\n> 最短路径根本不存在，因为你总能再绕一圈变得更小。\n\n---\n\n## 考试里怎么答最稳？\n\n如果老师问“为什么 Dijkstra 不能有负权边”，你可以这样写：\n\n> Dijkstra 算法每一步都从未确定的顶点中选出当前距离最小的顶点，并认为该顶点的最短路径已经确定。  \n> 这一贪心策略成立的前提是所有边权非负。因为若存在负权边，则后续可能通过某条负权边找到一条更短路径，从而使已经确定的顶点距离被再次减小，破坏算法正确性。  \n> 因此 Dijkstra 不适用于含负权边的图。\n\n---\n\n## 你可以直接记的短版\n\n### 一句话版\n> **负权边会让“已经确定的最短路”后来又变得更短，所以 Dijkstra 的贪心失效。**\n\n### 关键词版\n- Dijkstra：**贪心**\n- 前提：**边权非负**\n- 负权边后果：**已确定顶点可能被再次改小**\n\n---\n\n## 最后给你一个对比表\n\n| 算法 | 能否处理负权边 | 原因 |\n|---|---:|---|\n| Dijkstra | 不能 | “当前最小即最终最小”的贪心前提被破坏 |\n| Floyd | 可以（无负环时） | 不靠贪心定案，而是反复更新所有点对距离 |\n\n---\n\n如果你愿意，我下一条我可以继续给你画一个 **“Dijkstra 出错的全过程表格”**，把每轮 `dist` 怎么变、错在第几步，完整列出来。",
+          "createdAt": "2026-07-01T20:23:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "## Dijkstra 为什么不能有负权边？\n\n这个问题抓得很准。你前面已经理解了“松弛”，那现在就差最后一步：\n\n> **Dijkstra 之所以要求边权非负，是因为它有一个核心前提：一旦某个点被“确定”为当前最近，它的最短距离就不会再被后面更小的路径改写。**\n\n而**负权边会破坏这个前提**。\n\n图里的边权本来就是表示距离、代价等数值 [1][3]。  \n如果边权出现负数，就意味着“走一条边之后，总代价反而减少了很多”，这会让“先确定的最短路”变得不可靠。\n\n---\n\n## 先说结论\n\n### Dijkstra 可以处理：\n- **有向图 / 无向图**\n- **带权图**\n- **但要求所有边权都非负**\n\n### Dijkstra 不能保证正确的情况：\n- **存在负权边**\n- 更不用说**负权回路**了\n\n在资料代码里，`g.dijkstra(0)` 也是作为一个单源最短路算法单独调用的 [2]，它默认建立在这个经典前提之上。\n\n---\n\n## Dijkstra 的“贪心依据”是什么？\n\nDijkstra 每一步都会做这样的事：\n\n1. 从还没确定的顶点里，选一个当前 `dist` 最小的点 `u`\n2. 认为：\n   > “从源点到 `u` 的最短距离已经最终确定了”\n3. 再去用 `u` 松弛它的邻接边\n\n这个“选出来就定案”的动作，是 Dijkstra 高效的关键。  \n**但这个动作只有在边权非负时才安全。**\n\n---\n\n## 为什么非负边时是安全的？\n\n因为如果所有边权都 `>= 0`，那么：\n\n- 你以后想绕路再回到 `u`\n- 路径长度只会 **不变或变大**\n- 不可能突然因为后面某条边是负数，把 `u` 的距离再压得更小\n\n也就是说：\n\n> **已经最小的那个点，不会被未来路径“反超”。**\n\n这就是 Dijkstra 的贪心正确性基础。\n\n---\n\n## 负权边怎么破坏这个逻辑？\n\n我们直接看一个最小反例。\n\n### 例子\n从源点 `S` 出发：\n\n```text\nS -> A  = 2\nS -> B  = 5\nB -> A  = -10\n```\n\n这是一个带权有向图，边权表示代价 [1][3]。\n\n---\n\n### 按 Dijkstra 的思路看\n\n初始化：\n\n```text\ndist[S] = 0\ndist[A] = 2\ndist[B] = 5\n```\n\n此时 Dijkstra 会选谁？\n\n- `A = 2`\n- `B = 5`\n\n所以先选 **A**，并认为：\n\n> 到 A 的最短距离已经确定为 2\n\n---\n\n### 但真实最短路呢？\n\n其实可以走：\n\n```text\nS -> B -> A\n```\n\n总代价是：\n\n```text\n5 + (-10) = -5\n```\n\n这比 2 还小。\n\n也就是说：\n\n- Dijkstra 太早把 `A` 定死成 2\n- 后面经过 `B` 的负权边，才发现其实可以到 `A = -5`\n- 但这已经推翻了前面的“定案”\n\n---\n\n## 本质原因：负权边会让“后到的路径”更短\n\n你可以这样理解：\n\n### 没有负权边时\n后续路径只会“加一些非负代价”，  \n所以一个当前最小的点，不可能被未来更短的路径推翻。\n\n### 有负权边时\n后续路径可能先绕远一点，再通过负权边“大幅减价”，  \n于是：\n\n- 现在看起来不是最优的路径\n- 以后反而可能变成更优\n\n这就直接打脸 Dijkstra 的贪心策略。\n\n---\n\n## 和你前面学的“松弛”连起来看\n\n你已经知道松弛是：\n\n```text\nif dist[u] + w(u,v) < dist[v]:\n    dist[v] = dist[u] + w(u,v)\n```\n\nDijkstra 的关键不只是会松弛，  \n而是它假设：\n\n> **某个点一旦被取出作为当前最小值，它以后不需要再被重新修正。**\n\n负权边的问题就在于：\n\n- 后面某个点还没处理\n- 但它通过一条负权边\n- 居然可以把“已经处理过的点”再改小\n\n这就和 Dijkstra 的处理顺序冲突了。\n\n---\n\n## 再看一个直观类比\n\n把边权理解成道路代价 [3]：\n\n- 正常道路：走一步花 3 元、5 元\n- 负权边：相当于“走这条路还能返现 10 元”\n\n那会发生什么？\n\n你本来以为：\n\n- 先到 A 要 2 元，已经很便宜了\n\n结果后来发现：\n\n- 先花 5 元到 B\n- 再走一条“返现 10 元”的边到 A\n- 最终只要 `-5` 元\n\n这说明“当前最便宜”并不一定真的是最终最便宜。\n\n---\n\n## 所以不是“Dijkstra 不会算负数”，而是“贪心依据失效”\n\n这个区分很重要。\n\n### 不是说：\n- 只要边权里有负数，程序就没法做加法\n\n### 而是说：\n- **Dijkstra 的正确性证明依赖“非负边权”**\n- 一旦有负边，这个证明不成立\n- 算法可能算错\n\n---\n\n## 那 Floyd 呢？为什么它常说可以处理负权边？\n\n因为 Floyd 的思路不是 Dijkstra 这种“选一个点就定案”的贪心法。\n\nFloyd 是不断尝试：\n\n```text\ndist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])\n```\n\n它是在系统地检查“经过中间点会不会更短”，  \n不依赖“某个点先确定后永不修改”这个前提。\n\n所以：\n\n- **Floyd 可以处理负权边**\n- 但**不能有负权回路**，否则最短路会没有意义（可以无限变小）\n\n---\n\n## 负权边 和 负权回路 还要分清\n\n### 1）负权边\n例如：\n\n```text\nA -> B = -3\n```\n\n只是某一条边权为负。\n\n- Dijkstra：不适用\n- Floyd：通常可以处理\n\n---\n\n### 2）负权回路\n例如：\n\n```text\nA -> B = 1\nB -> C = -3\nC -> A = 1\n```\n\n一圈总代价：\n\n```text\n1 + (-3) + 1 = -1\n```\n\n那你就可以绕这个环无限多次，让路径越来越小。\n\n这种情况下：\n\n> 最短路径根本不存在，因为你总能再绕一圈变得更小。\n\n---\n\n## 考试里怎么答最稳？\n\n如果老师问“为什么 Dijkstra 不能有负权边”，你可以这样写：\n\n> Dijkstra 算法每一步都从未确定的顶点中选出当前距离最小的顶点，并认为该顶点的最短路径已经确定。  \n> 这一贪心策略成立的前提是所有边权非负。因为若存在负权边，则后续可能通过某条负权边找到一条更短路径，从而使已经确定的顶点距离被再次减小，破坏算法正确性。  \n> 因此 Dijkstra 不适用于含负权边的图。\n\n---\n\n## 你可以直接记的短版\n\n### 一句话版\n> **负权边会让“已经确定的最短路”后来又变得更短，所以 Dijkstra 的贪心失效。**\n\n### 关键词版\n- Dijkstra：**贪心**\n- 前提：**边权非负**\n- 负权边后果：**已确定顶点可能被再次改小**\n\n---\n\n## 最后给你一个对比表\n\n| 算法 | 能否处理负权边 | 原因 |\n|---|---:|---|\n| Dijkstra | 不能 | “当前最小即最终最小”的贪心前提被破坏 |\n| Floyd | 可以（无负环时） | 不靠贪心定案，而是反复更新所有点对距离 |\n\n---\n\n如果你愿意，我下一条我可以继续给你画一个 **“Dijkstra 出错的全过程表格”**，把每轮 `dist` 怎么变、错在第几步，完整列出来。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 28.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "Graph_Test.cpp",
+                  "summary": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã�",
+                  "content": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/printf ( \"=== BCC\\n\" ); g.bcc ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim\\n\" ); g.prim ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim (PFS)\\n\" ); g.pfs ( 0, PrimPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra\\n\" ); g.dijkstra ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra (PFS)\\n\" ); g.pfs ( 0, DijkPU<char, int>() ); /*DSA*/print ( g ); return 0; }",
+                  "source": "[2] Graph_Test.cpp",
+                  "score": 23.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp",
+                    "fileObjectId": "7ebc6370-8c3b-430d-ab60-8aa74574b53c",
+                    "chunkId": "820a5fa7c18d015c12ab52e0620ccd47",
+                    "chunkIndex": 1,
+                    "locator": {
+                      "lineStart": 81,
+                      "lineEnd": 111,
+                      "headingPath": [],
+                      "chunkIndex": 1,
+                      "charStart": 4155,
+                      "charEnd": 5420
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 18.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true
+            },
+            "promptPreview": "当前专题：最短路径与最小生成树\n\n学生本轮问题：Dijkstra 为什么不能有负权边？\n\n可用资料片段：\n[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = ...\n\n[2] Graph_Test.cpp (/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp)\nchunkId: 820a5fa7c18d015c12ab52e0620ccd47 / chunkIndex: 1\n摘要: //srand( 31415926 ); //�̶����ӣ������ӣ������ã�\n原文片段: //srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/printf ( "
+          },
+          "contentHash": "9077694cb790a33d547dd195ca4aa9f1da6b818dbcbc4040ede149ee268c5358"
+        },
+        {
+          "role": "user",
+          "content": "Floyd 的三层循环顺序怎么记？为什么 k 在最外层？",
+          "createdAt": "2026-07-01T20:28:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "Floyd 的三层循环顺序怎么记？为什么 k 在最外层？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "88b8d4ec2f1b2fdcc6487e1dff20c0e2d67edad3b0de1ec66fbabe435385527e"
+        },
+        {
+          "role": "assistant",
+          "content": "## Floyd 的三层循环怎么记？\n\n你这里卡住的点很典型：**不是不会写公式，而是记不住为什么一定要 `k` 在最外层**。  \n这其实和 Floyd 的“状态定义”直接相关。\n\n---\n\n## 先记最终写法\n\nFloyd 的经典三层循环是：\n\n```cpp\nfor (int k = 0; k < n; k++)        // 允许作为中间点的顶点集合扩大到 {0..k}\n    for (int i = 0; i < n; i++)    // 起点\n        for (int j = 0; j < n; j++)// 终点\n            dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);\n```\n\n### 最好背成一句话：\n> **先枚举中间点 `k`，再枚举起点 `i` 和终点 `j`。**\n\n---\n\n## 为什么 `k` 必须在最外层？\n\n### 核心原因：Floyd 是按“允许使用哪些中间点”一层一层扩展的\n\n图里路径是顶点序列，边权表示距离/代价 [1][3]。  \nFloyd 的思想不是“从某个源点出发扩展”，而是：\n\n> 对任意两点 `i` 到 `j`，考虑是否通过某个中间点 `k` 会更短。\n\n它的动态规划状态通常定义成：\n\n```text\ndist[k][i][j] = 只允许使用编号 0..k 的顶点作为中间点时，\n                从 i 到 j 的最短路径长度\n```\n\n但实现时会把第一维 `k` 压掉，只保留二维 `dist[i][j]`。\n\n于是每一轮 `k` 的含义就变成：\n\n> **当前这一轮，正在尝试“开放顶点 k 作为中间点”。**\n\n所以循环顺序必须是：\n\n1. 先固定“这轮开放哪个中间点” → `k`\n2. 再去检查所有点对 `(i, j)` 能不能因此变短\n\n这就是为什么 `k` 要在最外层。\n\n---\n\n## 你可以这样理解公式\n\n转移公式：\n\n```text\ndist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])\n```\n\n意思是：\n\n- 原来 `i -> j` 已经有一个最短距离\n- 现在试试看：如果**允许经过 `k`**\n- 那么路径可以拆成：\n\n```text\ni -> k   和   k -> j\n```\n\n如果这两段加起来更短，就更新。\n\n注意这里不是随便乱试，而是有层次的：\n\n- 第 0 轮：只允许顶点 0 做中间点\n- 第 1 轮：允许顶点 0、1 做中间点\n- 第 2 轮：允许顶点 0、1、2 做中间点\n- …\n\n所以 `k` 本质上是“阶段编号”。\n\n---\n\n## 一个最重要的记忆点：`k` 不是普通下标，它是“阶段”\n\n这句话特别关键：\n\n> 在 Floyd 里，`i` 和 `j` 是“路径两端”，`k` 是“当前新增可用的中间点”。\n\n所以三层循环里：\n\n- `i`：从哪出发\n- `j`：到哪结束\n- `k`：这一轮允许借谁中转\n\n既然 `k` 控制的是“这一轮的规则”，那它当然应该放最外层。\n\n---\n\n## 如果把 `k` 放里面，会出什么问题？\n\n如果你写成这样：\n\n```cpp\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        for (int k = 0; k < n; k++)\n            dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);\n```\n\n看起来也像是在枚举所有 `k`，但它**破坏了动态规划分阶段的含义**。\n\n### 为什么会破坏？\n因为 Floyd 依赖的是：\n\n> 当你在处理“允许用 `0..k` 作为中间点”的结果时，  \n> 右边的 `dist[i][k]` 和 `dist[k][j]` 必须已经是“只允许用 `0..k-1` 作为中间点”算好的值。\n\n也就是说，**第 `k` 轮必须建立在第 `k-1` 轮完整结束之后**。  \n这就像“按年级升学”：\n\n- 先学完一年级内容\n- 再学二年级内容\n- 不能一边学二年级，一边回头把一年级内容改来改去\n\n如果 `k` 放内层，你在更新某个 `dist[i][j]` 时，使用到的 `dist[i][k]`、`dist[k][j]` 可能已经混进了本轮甚至更后面的信息，阶段边界没了。\n\n---\n\n## 用动态规划的角度再说一遍\n\n### 状态定义\n令：\n\n```text\nD^(k)[i][j]\n```\n\n表示只允许经过顶点集合 `{1,2,...,k}` 作为中间点时，`i` 到 `j` 的最短路。\n\n### 转移\n对于第 `k` 轮，有两种情况：\n\n1. 最短路 **不经过** `k`\n   ```text\n   D^(k-1)[i][j]\n   ```\n2. 最短路 **经过** `k`\n   ```text\n   D^(k-1)[i][k] + D^(k-1)[k][j]\n   ```\n\n所以：\n\n```text\nD^(k)[i][j] = min(D^(k-1)[i][j], D^(k-1)[i][k] + D^(k-1)[k][j])\n```\n\n看出来了吧？  \n右边全都是 **上一阶段 `k-1`** 的结果。\n\n因此：\n\n- 必须先把“上一阶段所有 `(i,j)`”都准备好\n- 才能进入“当前阶段 `k`”\n\n这就决定了 **`k` 必须最外层**。\n\n---\n\n## 一个通俗类比：逐步开放中转站\n\n把图想成城市交通网络，顶点是城市，边权是距离 [1][3]。\n\nFloyd 在做的事像这样：\n\n- 第 0 轮：只允许“城市 0”作为中转站\n- 第 1 轮：允许“城市 0、1”作为中转站\n- 第 2 轮：允许“城市 0、1、2”作为中转站\n\n每开放一个新城市 `k`，你就重新检查：\n\n> 所有城市对 `(i, j)`，如果通过 `k` 中转，会不会更短？\n\n所以处理顺序自然是：\n\n1. 先决定“这轮开放哪个中转站” → `k`\n2. 再扫描所有起终点对 → `i, j`\n\n---\n\n## `i` 和 `j` 的先后为什么无所谓？\n\n这个也顺手回答了。\n\n在 `k` 固定的前提下，我们只是遍历所有点对 `(i, j)`：\n\n- 先 `i` 后 `j`\n- 或先 `j` 后 `i`\n\n都可以，本质没区别。\n\n所以常见写法有两种：\n\n```cpp\nfor (k)\n    for (i)\n        for (j)\n```\n\n或者\n\n```cpp\nfor (k)\n    for (j)\n        for (i)\n```\n\n都行。\n\n### 真正不能动的是：\n- **`k` 不能离开最外层**\n\n---\n\n## 一句话记忆法\n\n### 口诀版\n> **Floyd：外 `k` 内 `i j`，先放中转，再扫点对。**\n\n### 含义版\n> `k` 表示“允许新增的中间点”，  \n> `i, j` 表示“要更新的起点和终点”。\n\n---\n\n## 和 Dijkstra 顺便区分一下\n\n你前面一直在问最短路径，这里顺手帮你压一遍：\n\n- **Dijkstra**：单源最短路，围绕一个源点不断松弛 [2]\n- **Floyd**：多源/全源最短路，直接对所有点对做动态规划\n\n所以 Dijkstra 会强调：\n\n- 选当前最近点\n- 再松弛邻边\n\n而 Floyd 会强调：\n\n- 枚举中间点 `k`\n- 更新所有 `i -> j`\n\n这也是它们循环结构看起来完全不同的根本原因。\n\n---\n\n## 考试里如果问“为什么 `k` 在最外层”，你可以这样答\n\n> Floyd 算法采用动态规划思想。设 `dist[i][j]` 表示当前允许若干顶点作为中间点时，从 `i` 到 `j` 的最短路径长度。算法按中间点集合逐步扩展：第 `k` 轮表示允许顶点 `k` 作为新的中间点，并对所有点对 `(i, j)` 执行转移  \n> `dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`。  \n> 因此 `k` 表示阶段，必须放在最外层，保证第 `k` 轮更新建立在前 `k-1` 轮结果之上。\n\n---\n\n## 你最后直接这样背就够了\n\n```cpp\nfor (k)      // 先决定新增哪个中间点\n    for (i)  // 再枚举起点\n        for (j)  // 再枚举终点\n            更新 dist[i][j]\n```\n\n### 最短记忆：\n> **Floyd 是“枚举中转点”的算法，所以 `k` 必须最外层。**\n\n如果你愿意，我下一条可以继续给你画一个 **3 个点的 Floyd 更新过程表**，你会更直观看到“第 `k` 轮到底在干嘛”。",
+          "createdAt": "2026-07-01T20:30:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "## Floyd 的三层循环怎么记？\n\n你这里卡住的点很典型：**不是不会写公式，而是记不住为什么一定要 `k` 在最外层**。  \n这其实和 Floyd 的“状态定义”直接相关。\n\n---\n\n## 先记最终写法\n\nFloyd 的经典三层循环是：\n\n```cpp\nfor (int k = 0; k < n; k++)        // 允许作为中间点的顶点集合扩大到 {0..k}\n    for (int i = 0; i < n; i++)    // 起点\n        for (int j = 0; j < n; j++)// 终点\n            dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);\n```\n\n### 最好背成一句话：\n> **先枚举中间点 `k`，再枚举起点 `i` 和终点 `j`。**\n\n---\n\n## 为什么 `k` 必须在最外层？\n\n### 核心原因：Floyd 是按“允许使用哪些中间点”一层一层扩展的\n\n图里路径是顶点序列，边权表示距离/代价 [1][3]。  \nFloyd 的思想不是“从某个源点出发扩展”，而是：\n\n> 对任意两点 `i` 到 `j`，考虑是否通过某个中间点 `k` 会更短。\n\n它的动态规划状态通常定义成：\n\n```text\ndist[k][i][j] = 只允许使用编号 0..k 的顶点作为中间点时，\n                从 i 到 j 的最短路径长度\n```\n\n但实现时会把第一维 `k` 压掉，只保留二维 `dist[i][j]`。\n\n于是每一轮 `k` 的含义就变成：\n\n> **当前这一轮，正在尝试“开放顶点 k 作为中间点”。**\n\n所以循环顺序必须是：\n\n1. 先固定“这轮开放哪个中间点” → `k`\n2. 再去检查所有点对 `(i, j)` 能不能因此变短\n\n这就是为什么 `k` 要在最外层。\n\n---\n\n## 你可以这样理解公式\n\n转移公式：\n\n```text\ndist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])\n```\n\n意思是：\n\n- 原来 `i -> j` 已经有一个最短距离\n- 现在试试看：如果**允许经过 `k`**\n- 那么路径可以拆成：\n\n```text\ni -> k   和   k -> j\n```\n\n如果这两段加起来更短，就更新。\n\n注意这里不是随便乱试，而是有层次的：\n\n- 第 0 轮：只允许顶点 0 做中间点\n- 第 1 轮：允许顶点 0、1 做中间点\n- 第 2 轮：允许顶点 0、1、2 做中间点\n- …\n\n所以 `k` 本质上是“阶段编号”。\n\n---\n\n## 一个最重要的记忆点：`k` 不是普通下标，它是“阶段”\n\n这句话特别关键：\n\n> 在 Floyd 里，`i` 和 `j` 是“路径两端”，`k` 是“当前新增可用的中间点”。\n\n所以三层循环里：\n\n- `i`：从哪出发\n- `j`：到哪结束\n- `k`：这一轮允许借谁中转\n\n既然 `k` 控制的是“这一轮的规则”，那它当然应该放最外层。\n\n---\n\n## 如果把 `k` 放里面，会出什么问题？\n\n如果你写成这样：\n\n```cpp\nfor (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        for (int k = 0; k < n; k++)\n            dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j]);\n```\n\n看起来也像是在枚举所有 `k`，但它**破坏了动态规划分阶段的含义**。\n\n### 为什么会破坏？\n因为 Floyd 依赖的是：\n\n> 当你在处理“允许用 `0..k` 作为中间点”的结果时，  \n> 右边的 `dist[i][k]` 和 `dist[k][j]` 必须已经是“只允许用 `0..k-1` 作为中间点”算好的值。\n\n也就是说，**第 `k` 轮必须建立在第 `k-1` 轮完整结束之后**。  \n这就像“按年级升学”：\n\n- 先学完一年级内容\n- 再学二年级内容\n- 不能一边学二年级，一边回头把一年级内容改来改去\n\n如果 `k` 放内层，你在更新某个 `dist[i][j]` 时，使用到的 `dist[i][k]`、`dist[k][j]` 可能已经混进了本轮甚至更后面的信息，阶段边界没了。\n\n---\n\n## 用动态规划的角度再说一遍\n\n### 状态定义\n令：\n\n```text\nD^(k)[i][j]\n```\n\n表示只允许经过顶点集合 `{1,2,...,k}` 作为中间点时，`i` 到 `j` 的最短路。\n\n### 转移\n对于第 `k` 轮，有两种情况：\n\n1. 最短路 **不经过** `k`\n   ```text\n   D^(k-1)[i][j]\n   ```\n2. 最短路 **经过** `k`\n   ```text\n   D^(k-1)[i][k] + D^(k-1)[k][j]\n   ```\n\n所以：\n\n```text\nD^(k)[i][j] = min(D^(k-1)[i][j], D^(k-1)[i][k] + D^(k-1)[k][j])\n```\n\n看出来了吧？  \n右边全都是 **上一阶段 `k-1`** 的结果。\n\n因此：\n\n- 必须先把“上一阶段所有 `(i,j)`”都准备好\n- 才能进入“当前阶段 `k`”\n\n这就决定了 **`k` 必须最外层**。\n\n---\n\n## 一个通俗类比：逐步开放中转站\n\n把图想成城市交通网络，顶点是城市，边权是距离 [1][3]。\n\nFloyd 在做的事像这样：\n\n- 第 0 轮：只允许“城市 0”作为中转站\n- 第 1 轮：允许“城市 0、1”作为中转站\n- 第 2 轮：允许“城市 0、1、2”作为中转站\n\n每开放一个新城市 `k`，你就重新检查：\n\n> 所有城市对 `(i, j)`，如果通过 `k` 中转，会不会更短？\n\n所以处理顺序自然是：\n\n1. 先决定“这轮开放哪个中转站” → `k`\n2. 再扫描所有起终点对 → `i, j`\n\n---\n\n## `i` 和 `j` 的先后为什么无所谓？\n\n这个也顺手回答了。\n\n在 `k` 固定的前提下，我们只是遍历所有点对 `(i, j)`：\n\n- 先 `i` 后 `j`\n- 或先 `j` 后 `i`\n\n都可以，本质没区别。\n\n所以常见写法有两种：\n\n```cpp\nfor (k)\n    for (i)\n        for (j)\n```\n\n或者\n\n```cpp\nfor (k)\n    for (j)\n        for (i)\n```\n\n都行。\n\n### 真正不能动的是：\n- **`k` 不能离开最外层**\n\n---\n\n## 一句话记忆法\n\n### 口诀版\n> **Floyd：外 `k` 内 `i j`，先放中转，再扫点对。**\n\n### 含义版\n> `k` 表示“允许新增的中间点”，  \n> `i, j` 表示“要更新的起点和终点”。\n\n---\n\n## 和 Dijkstra 顺便区分一下\n\n你前面一直在问最短路径，这里顺手帮你压一遍：\n\n- **Dijkstra**：单源最短路，围绕一个源点不断松弛 [2]\n- **Floyd**：多源/全源最短路，直接对所有点对做动态规划\n\n所以 Dijkstra 会强调：\n\n- 选当前最近点\n- 再松弛邻边\n\n而 Floyd 会强调：\n\n- 枚举中间点 `k`\n- 更新所有 `i -> j`\n\n这也是它们循环结构看起来完全不同的根本原因。\n\n---\n\n## 考试里如果问“为什么 `k` 在最外层”，你可以这样答\n\n> Floyd 算法采用动态规划思想。设 `dist[i][j]` 表示当前允许若干顶点作为中间点时，从 `i` 到 `j` 的最短路径长度。算法按中间点集合逐步扩展：第 `k` 轮表示允许顶点 `k` 作为新的中间点，并对所有点对 `(i, j)` 执行转移  \n> `dist[i][j] = min(dist[i][j], dist[i][k] + dist[k][j])`。  \n> 因此 `k` 表示阶段，必须放在最外层，保证第 `k` 轮更新建立在前 `k-1` 轮结果之上。\n\n---\n\n## 你最后直接这样背就够了\n\n```cpp\nfor (k)      // 先决定新增哪个中间点\n    for (i)  // 再枚举起点\n        for (j)  // 再枚举终点\n            更新 dist[i][j]\n```\n\n### 最短记忆：\n> **Floyd 是“枚举中转点”的算法，所以 `k` 必须最外层。**\n\n如果你愿意，我下一条可以继续给你画一个 **3 个点的 Floyd 更新过程表**，你会更直观看到“第 `k` 轮到底在干嘛”。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 28.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "Graph_Test.cpp",
+                  "summary": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã�",
+                  "content": "//srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/printf ( \"=== BCC\\n\" ); g.bcc ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim\\n\" ); g.prim ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Prim (PFS)\\n\" ); g.pfs ( 0, PrimPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra\\n\" ); g.dijkstra ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== Dijkstra (PFS)\\n\" ); g.pfs ( 0, DijkPU<char, int>() ); /*DSA*/print ( g ); return 0; }",
+                  "source": "[2] Graph_Test.cpp",
+                  "score": 23.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp",
+                    "fileObjectId": "7ebc6370-8c3b-430d-ab60-8aa74574b53c",
+                    "chunkId": "820a5fa7c18d015c12ab52e0620ccd47",
+                    "chunkIndex": 1,
+                    "locator": {
+                      "lineStart": 81,
+                      "lineEnd": 111,
+                      "headingPath": [],
+                      "chunkIndex": 1,
+                      "charStart": 4155,
+                      "charEnd": 5420
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 18.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true
+            },
+            "promptPreview": "当前专题：最短路径与最小生成树\n\n学生本轮问题：Floyd 的三层循环顺序怎么记？为什么 k 在最外层？\n\n可用资料片段：\n[1] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = ...\n\n[2] Graph_Test.cpp (/03_数据结构实践课作业/07_图的遍历与最短路径/graph/Graph_Test.cpp)\nchunkId: 820a5fa7c18d015c12ab52e0620ccd47 / chunkIndex: 1\n摘要: //srand( 31415926 ); //�̶����ӣ������ӣ������ã�\n原文片段: //srand( 31415926 ); //�̶����ӣ������ӣ������ã� GraphMatrix<char, int> g; if ( !strcmp ( \"-random\", argv[1] ) ) randomGraph<char, int> ( g, atoi ( argv[2] ), atoi ( argv[3] ) ); //�������ַ���ţ���Ϊ����Ȩ�� else if ( !strcmp ( \"-import\", argv[1] ) ) importGraph ( g ); //�������У��ļ��ض����е���ͼ else return -1; /*DSA*/printf ( \"\\n\" ); print ( g ); /*DSA*/printf ( \"=== BFS\\n\" ); g.bfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== BFS (PFS)\\n\" ); g.pfs ( 0, BfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS\\n\" ); g.dfs ( 0 ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== DFS (PFS)\\n\" ); g.pfs ( 0, DfsPU<char, int>() ); /*DSA*/print ( g ); /*DSA*/printf ( \"=== TopoSort\\n\" ); Stack<char>* ts = g.tSort ( 0 ); /*DSA*/ print ( ts ); print ( g ); delete ts; /*DSA*/"
+          },
+          "contentHash": "a31545b5b4b1c34980849d3ff539266a4bfbcfed3d893a98b720851e5ac25340"
+        }
+      ]
+    }
+  ]
+}

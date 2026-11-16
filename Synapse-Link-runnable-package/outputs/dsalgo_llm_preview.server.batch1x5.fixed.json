@@ -1,0 +1,1368 @@
+{
+  "generatedAt": "2026-07-17T07:33:58.726682+00:00",
+  "workspace": {
+    "workspaceId": "9b3a858a-ce85-4309-92e1-4766fc386d31",
+    "workspaceName": "数据结构与算法",
+    "userId": "24d045fc-9ceb-47f6-aab9-fdfc3b741fbd",
+    "username": "Zhuyexin"
+  },
+  "callLlm": true,
+  "totalLlmCalls": 1,
+  "sessions": [
+    {
+      "session": {
+        "id": "preview-01-1784273315",
+        "title": "复杂度和递归推导连续答疑",
+        "source": "terminal_chat",
+        "workspaceId": "9b3a858a-ce85-4309-92e1-4766fc386d31",
+        "workbenchId": null,
+        "userId": "24d045fc-9ceb-47f6-aab9-fdfc3b741fbd",
+        "metadataJson": {
+          "mode": "chat",
+          "seedTag": "demo_dsalgo_llm_direct_v1",
+          "terminalPersisted": true,
+          "selectedSources": [
+            {
+              "fileId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+              "mode": "focused",
+              "name": "递归(Recursion).md",
+              "path": "/递归(Recursion).md"
+            },
+            {
+              "fileId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+              "mode": "focused",
+              "name": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+              "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md"
+            },
+            {
+              "fileId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+              "mode": "focused",
+              "name": "图论结构 - 菜鸟教程.md",
+              "path": "/图论结构 - 菜鸟教程.md"
+            },
+            {
+              "fileId": "95f63018-4627-48af-81ce-f847405f6a19",
+              "mode": "focused",
+              "name": "几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md",
+              "path": "/几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md"
+            }
+          ],
+          "chatFiles": [],
+          "status": "completed",
+          "generator": "scripts/generate-dsalgo-demo-chat-llm.py"
+        }
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "结合资料先帮我把复杂度分析这一章搭一个框架吧。我知道 Big-O 是看增长趋势，但一看代码就不知道从哪下手。",
+          "createdAt": "2026-07-01T20:00:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "结合资料先帮我把复杂度分析这一章搭一个框架吧。我知道 Big-O 是看增长趋势，但一看代码就不知道从哪下手。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "3a6c53cfdd0c573efb4cb4ece4588a5070ac71227c340177d01078d9ed6bb8c9"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "createdAt": "2026-07-01T20:02:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：结合资料先帮我把复杂度分析这一章搭一个框架吧。我知道 Big-O 是看增长趋势，但一看代码就不知道从哪下手。\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（"
+          },
+          "contentHash": "27f37238a84dcc20cc33a9ffb6ac177c3372a1322b8f1bcc9f131dfd1e462cf8"
+        },
+        {
+          "role": "user",
+          "content": "如果有两个循环不是嵌套的，比如先循环 n 次，再循环 n^2 次，是不是加起来 O(n+n^2)，最后就是 O(n^2)？",
+          "createdAt": "2026-07-01T20:07:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "如果有两个循环不是嵌套的，比如先循环 n 次，再循环 n^2 次，是不是加起来 O(n+n^2)，最后就是 O(n^2)？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "43b6aa7557a8df09436e6af4cbcddfbfd0b1ae2d07210380408d92a004bd3c5c"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "createdAt": "2026-07-01T20:09:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：如果有两个循环不是嵌套的，比如先循环 n 次，再循环 n^2 次，是不是加起来 O(n+n^2)，最后就是 O(n^2)？\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有"
+          },
+          "contentHash": "204a9aa65a536340ab401b9cdb4e9f03f520634298d82b7f9a04f4457e332251"
+        },
+        {
+          "role": "user",
+          "content": "两层循环一定是 O(n^2) 吗？我看到有些里面是 `j *= 2`，有些是 `j < i`，我会混。",
+          "createdAt": "2026-07-01T20:14:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "两层循环一定是 O(n^2) 吗？我看到有些里面是 `j *= 2`，有些是 `j < i`，我会混。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "8efc1c8f9149dcc5841a429ce5f996f930abb3a2b6140651747006036d244a0a"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "createdAt": "2026-07-01T20:16:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：两层循环一定是 O(n^2) 吗？我看到有些里面是 `j *= 2`，有些是 `j < i`，我会混。\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Wei"
+          },
+          "contentHash": "7edd9e1848ab9cd581a4318c6697a01d8f617fa4c57097d851e8471bec752b72"
+        },
+        {
+          "role": "user",
+          "content": "递归复杂度我最不稳。比如 `T(n)=T(n/2)+O(1)`，为什么是 logn？",
+          "createdAt": "2026-07-01T20:21:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "递归复杂度我最不稳。比如 `T(n)=T(n/2)+O(1)`，为什么是 logn？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "8de9a3854287a604f1c85e0b0e35f9f8c30e6cd908c4907e774b56b47597b3fe"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "createdAt": "2026-07-01T20:23:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 37.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：递归复杂度我最不稳。比如 `T(n)=T(n/2)+O(1)`，为什么是 logn？\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数"
+          },
+          "contentHash": "0449298520302088afb3c20a770d92ae544870d7376472e7a6cca30eb86fc8af"
+        },
+        {
+          "role": "user",
+          "content": "那归并排序为什么是 O(nlogn)，它不是也一直减半吗？",
+          "createdAt": "2026-07-01T20:28:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "那归并排序为什么是 O(nlogn)，它不是也一直减半吗？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "73de2270270e4c4d95b6614572fc6ce4e801c613ba91d74125d3e18dee5f0573"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "createdAt": "2026-07-01T20:30:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md",
+                  "summary": "1. 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）",
+                  "content": "由于本帖只是阐述几种排序方法的原理、如何区分以及编写几种排序的简单代码，所以直接给定数组是 a[ ]={6,2,8,5,1}，需要把以上5个数字按升序排列 1. 选择排序法 （如果不想看解释分析，直接往后拉看代码） 实质： 第一轮：通过对比数组中前一个元素和后一个元素的大小，先找到数组中最小的数字，并且记录它的下标。如果标记的下标不是第一个元素的下标，则交换两个元素。 第二轮：从第二个元素开始（因为第一个元素已经是第一轮排好的“有序”元素），对比数组中前一个元素和后一个元素的大小，遍历寻找数组中第二小的数字，并记录它的下标。如果标记的下标不是第二个元素的下标，则交换两个元素。 第三轮：从第三个元素开始（因为第一和第二个元素已经是第一、二轮排好的“有序”元素），对比数组中前一个元素和后一个元素的大小，遍历寻找数组中第三小的数字，并记录它的下标。如果标记的下标不是第三个元素的下标，则交换两个元素。 第四轮：从第四个元素开始（因为第一、第二、第三个元素已经是第一、二、三轮排好的“有序”元素），对比数组中前一个元素和后一个元素的大小，遍历寻找数组中第四小的数字，并记录它的下标。如果标记的下标不是第四个元素的下标，则交换两个元素。 第五轮：没有第五轮（因为一共就五个数，排好四个数，自然就全部排好了，再多排一轮浪费了） 形象排序： 原始数据： |6 2 8 5 1 第一轮： 1 |2 8 5 6 第二轮： 1 2 |8 5 6 第三轮： 1 2 5 |8 6 第四轮： 1 2 5 6 |8 具体解释： 先假设第一个数字6为最小的数字，那么记录它的下标（index=0） 第一轮中： 第一次：先比较6和2（即标记的数和后面一个元素比较），发现2更小，则记录2的下标（index=1） 第二次：比较2和8（标记的数和后面一个元素比较），发现还是2小，则下标还是2的下标不变（index=1） 第三次：比较2和5（标记的数和更后面的数比较），发现还是2小，则下标还是2的下标不变（index=1） 第四次：比较2和1（标记的数和更后面的数比较），发现1比2小，则标记改为1的下标（index=4） 最后：index并不等于第一个元素的下标（0），则交换第一个元素和被标记的元素 第一个元素已经有序，则从第二个元素开始（并且把标记index初始化为1，代表第二个元素2） 第二轮中： 第一次：先比较2和8，还是2小，则下标还是2的下标不变（index=1） 第二次：比较2和5，还是2小，则下标还是2的下标不变（index=1） 第三次：比较2和6，还是2小，则下标还是2的下标不变（index=1） 最后：index等于第二个元素的下标（1），则不用交换第二个元素和被标记的元素 第一、二个元素（1和2）已经有序，则从第三个元素开始（并且把标记index初始化为2，代表第三个元素8） 第三轮中： 第一次：先比较8和5，发现5比8小，则标记改为5的下标（index=3） 第二次：比较5和6，还是5小，则下标还是5的下标不变（index=3） 最后：index并不等于第三个元素的下标（2），则交换第三个元素和被标记的元素 第一、二、三个元素（1和2和5）已经有序，则从第四个元素开始（并且把标记index初始化为3，代表第四个元素8） 第四轮中： 第一次：先比较8和6，发现6比8小，则标记改为6的下标（index=4） 最后：index并不等于第四个元素的下标（3），则交换第四个元素和被标记的元素 代码1（每轮都输出，看怎么变化）： #include <iostream> using namespace std; void swap(int &a,int &b);//声明一个交换函数 int main() { int a[]={6,2,8,5,1}; for(int i=0;i<5;++i) cout<<a[i];//打印原数组 cout<<endl<<endl;//空一行 for(int i=0;i<4;++i)//只要进行4轮比较就可以了 { int index=i;//运行到第几轮就初始化index为第几个元素的下标 for(int j=i+1;j<5;++j)//从被标记的后一个数开始遍历 if(a[index]>a[j])//找到最小元素的下标 index=j; if...",
+                  "source": "[1] 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md",
+                  "score": 44.4,
+                  "metadata": {
+                    "path": "/几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md",
+                    "fileObjectId": "95f63018-4627-48af-81ce-f847405f6a19",
+                    "chunkId": "0857674400f3217d0f67b7f55b8734f8",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）",
+                        "1. 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 964,
+                      "charEnd": 10877
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md",
+                  "summary": "几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）",
+                  "content": "Source type: website URL: https://blog.csdn.net/Sherry_Yue/article/details/83507413?ops_request_misc=&request_id=&biz_id=102&utm_term=%E6%8E%92%E5%BA%8F&utm_medium=distribute.wap_search_result.none-task-blog-2~all~sobaiduweb~default-3-.wap_first_rank_v2_rank_v29&spm=1018.2118.3001.4187 Pages indexed: 1",
+                  "source": "[2] 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md",
+                  "score": 39.6,
+                  "metadata": {
+                    "path": "/几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md",
+                    "fileObjectId": "95f63018-4627-48af-81ce-f847405f6a19",
+                    "chunkId": "8cd065617052b9dc81d193abe090467b",
+                    "chunkIndex": 1,
+                    "locator": {
+                      "lineStart": 2,
+                      "lineEnd": 4,
+                      "headingPath": [
+                        "几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）"
+                      ],
+                      "paragraphIndex": 1,
+                      "chunkIndex": 1,
+                      "charStart": 32,
+                      "charEnd": 335
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[3] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：那归并排序为什么是 O(nlogn)，它不是也一直减半吗？\n\n可用资料片段：\n[1] 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md (/几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md)\nchunkId: 0857674400f3217d0f67b7f55b8734f8 / chunkIndex: 6\n摘要: 1. 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）\n原文片段: 由于本帖只是阐述几种排序方法的原理、如何区分以及编写几种排序的简单代码，所以直接给定数组是 a[ ]={6,2,8,5,1}，需要把以上5个数字按升序排列 1. 选择排序法 （如果不想看解释分析，直接往后拉看代码） 实质： 第一轮：通过对比数组中前一个元素和后一个元素的大小，先找到数组中最小的数字，并且记录它的下标。如果标记的下标不是第一个元素的下标，则交换两个元素。 第二轮：从第二个元素开始（因为第一个元素已经是第一轮排好的“有序”元素），对比数组中前一个元素和后一个元素的大小，遍历寻找数组中第二小的数字，并记录它的下标。如果标记的下标不是第二个元素的下标，则交换两个元素。 第三轮：从第三个元素开始（因为第一和第二个元素已经是第一、二轮排好的“有序”元素），对比数组中前一个元素和后一个元素的大小，遍历寻找数组中第三小的数字，并记录它的下标。如果标记的下标不是第三个元素的下标，则交换两个元素。 第四轮：从第四个元素开始（因为第一、第二、第三个元素已经是第一、二、三轮排好的“有序”元素），对比数组中前一个元素和后一个元素的大小，遍历寻找数组中第四小的数字，并记录它的下标。如果标记的下标不是第四个元素的下标，则交换两个元素。 第五轮：没有第五轮（因为一共就五个数，排好四个数，自然就全部排好了，再多排一轮浪费了） 形象排序： 原始数据： |6 2 8 5 1 第一轮： 1 |2 8 5 6 第二轮： 1 2 |8 5 6 第三轮： 1 2 5 |8 6 第四轮： 1 2 5 6 |8 具体解释： 先假设第一个数字6为最小的数字，那么记录它的下标（index=0） 第一轮中： 第一次：先比较6和2（即标记的数和后面一个元素比较），发现2更小，则记录2的下标（index=1） 第二次：比较2和8（标记的数和后面一个元素比较），发现还是2小，则下标还是2的下标不变（index=1） 第三次：比较2和5（标记的数和更后面的数比较），发现还是2小，则下标还是2的下标不变（index=1） 第四次：比较2和1（标记的数和更后面的数比较），发现1比2小，则标记改为1的下标（index=4） 最后：index并不等于第一个元素的下标（0），则交换第一个元素和被标记的元素 第一个元素已经有序，则从第二个元素开始（并且把标记index初始化为1，代表第二个元素2） 第二轮中： 第一次：先比较2和8，还是2小，则下标还是2的下标不变（index=1） 第二次：比较2和5，还是2小，则下标还是2的下标不变（index=1） 第三次：比较2和6，还是2小，则下标还是2的下标不变（index=1） 最后：index等于第二个元素的下标（1），则不用交换第二个元素和被标记的元素 第一、二个元素（1和2）已经有序，则从第三个元素开始（并且把标记index初始化为2，代表第三个元素8） 第三轮中：...\n\n[2] 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md (/几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）.md)\nchunkId: 8cd065617052b9dc81d193abe090467b / chunkIndex: 1\n摘要: 几种排序方法详解（选择排序、冒泡排序、插入排序、快速排序）\n原文片段: Source type: website URL: https://blog.csdn.net/Sherry_Yue/article/details/83507413?ops_request_misc=&request_id=&biz_id=102&utm_term=%E6%8E%92%E5%BA%8F&utm_medium=distribute.wap_search_result.none-task-blog-2~all~sobaiduweb~default-3-.wap_first_rank_v2_rank_v29&spm=1018.2118.3001.4187 Pages indexed: 1\n\n[3] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的"
+          },
+          "contentHash": "1d749c631c479e65a8485d28d8a39e06e7253435ef942eb554a8a64cccaa5c48"
+        },
+        {
+          "role": "user",
+          "content": "我容易把递归树画乱。有没有一个固定模板，看到递归式就填空？",
+          "createdAt": "2026-07-01T20:35:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "我容易把递归树画乱。有没有一个固定模板，看到递归式就填空？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "f62887bf3e64924c7165350f19e6f92e12acf038214c8bcf16d099f4f181ebef"
+        },
+        {
+          "role": "assistant",
+          "content": "可以，有一个**“递归树填空模板”**，你以后看到递归式先别急着画，按这个顺序填就不容易乱。\n\n## 一、先记住统一模板\n\n适用于很多形如\n\n\\[\nT(n)=aT\\left(\\frac{n}{b}\\right)+f(n)\n\\]\n\n的递归式。\n\n你只要按 5 个空去填：\n\n1. **每个结点会分成几个子问题？**  \n   填：`a`\n2. **每个子问题规模缩小成多少？**  \n   填：`n/b`\n3. **当前层每个结点的非递归代价是多少？**  \n   填：`f(当前规模)`\n4. **第 i 层有多少个结点？**  \n   填：`a^i`\n5. **第 i 层每个结点规模是多少？**  \n   填：`n/b^i`\n\n于是：\n\n- **第 i 层总成本**：\n  \\[\n  a^i \\cdot f\\left(\\frac{n}{b^i}\\right)\n  \\]\n- **树高**（直到规模缩到 1）：\n  \\[\n  h \\approx \\log_b n\n  \\]\n- **总成本**：\n  \\[\n  T(n)=\\sum_{i=0}^{h} a^i f\\left(\\frac{n}{b^i}\\right)\n  \\]\n\n这就是固定模板。\n\n---\n\n## 二、画图时固定排版\n\n你可以每次都照这个格式写：\n\n```text\n递归式：T(n) = aT(n/b) + f(n)\n\n第0层：1个结点，规模 n，层成本 = f(n)\n第1层：a个结点，规模 n/b，层成本 = a·f(n/b)\n第2层：a^2个结点，规模 n/b^2，层成本 = a^2·f(n/b^2)\n...\n第i层：a^i个结点，规模 n/b^i，层成本 = a^i·f(n/b^i)\n...\n叶子层：a^h个结点，规模 1，h = log_b n\n```\n\n你会发现，递归树其实不是“画”，本质上是**列表格**。\n\n---\n\n## 三、给你三个常见题，直接套模板\n\n### 1）T(n)=T(n-1)+O(1)\n\n这个和资料里“求 1+2+...+n”那个递归是一类，资料给出的就是\n\\(T(n)=T(n-1)+O(1)\\)，时间复杂度为 \\(O(n)\\) [1]。\n\n这种不是均匀除法型，但也能套“层数 × 每层代价”思路：\n\n- 每层只有 **1 个子问题**\n- 规模每次变成 `n-1`\n- 每层额外代价 `O(1)`\n- 一共大约 `n` 层\n\n所以：\n\n\\[\nT(n)=O(1)+O(1)+\\cdots+O(1)=O(n)\n\\]\n\n递归树其实就是一条链：\n\n```text\nn\n└── n-1\n    └── n-2\n        └── ...\n            └── 1\n```\n\n这个和资料里强调的递归调用会不断消耗栈空间也一致，所以空间复杂度也是递归深度决定的，常见为 \\(O(n)\\) [1]。\n\n---\n\n### 2）T(n)=2T(n/2)+O(1)\n\n填空：\n\n- `a=2`\n- `b=2`\n- `f(n)=O(1)`\n\n第 i 层：\n\n- 结点数：\\(2^i\\)\n- 每个结点代价：\\(O(1)\\)\n- 层成本：\\(O(2^i)\\)\n\n树高：\n\\[\n\\log_2 n\n\\]\n\n叶子数：\n\\[\n2^{\\log_2 n}=n\n\\]\n\n所以总和大致是：\n\n\\[\n1+2+4+\\cdots+n=O(n)\n\\]\n\n---\n\n### 3）T(n)=2T(n/2)+O(n)\n\n填空：\n\n- `a=2`\n- `b=2`\n- `f(n)=O(n)`\n\n第 i 层：\n\n- 结点数：\\(2^i\\)\n- 每个结点规模：\\(n/2^i\\)\n- 每个结点代价：\\(O(n/2^i)\\)\n- 层成本：\n  \\[\n  2^i \\cdot O(n/2^i)=O(n)\n  \\]\n\n每一层都是 \\(O(n)\\)，层数约 \\(\\log n\\)，所以：\n\n\\[\nT(n)=O(n\\log n)\n\\]\n\n这类是最适合用“递归树填空法”的。\n\n---\n\n## 四、你最容易乱的点，其实就两个\n\n### 1. 把“结点个数”和“每个结点代价”混了\n\n一定分开写：\n\n- 第 i 层有多少结点？\n- 每个结点规模多大？\n- 所以每个结点代价多少？\n- 再乘起来得到层成本\n\n这是最关键的一步。\n\n### 2. 忘了先找“树高”\n\n常见停止条件：规模缩到 1。\n\n如果每次除以 `b`，那就解：\n\n\\[\n\\frac{n}{b^h}=1 \\Rightarrow h=\\log_b n\n\\]\n\n如果每次减 1，那树高就是 \\(n\\)。\n\n---\n\n## 五、我建议你考试时直接写这个“万能草稿”\n\n```text\n1. 写出子问题个数 a\n2. 写出子问题规模 n/b 或 n-1\n3. 写出每个结点非递归代价 f(·)\n4. 写第 i 层：\n   - 结点数 = ...\n   - 单结点代价 = ...\n   - 层总代价 = ...\n5. 写树高 h = ...\n6. 求总和\n```\n\n---\n\n## 六、再补一句和递归本质的联系\n\n资料里讲递归的基本思想就是：**把大问题拆成规模更小的同类型问题，直到规模小到可以直接求解，再逐步返回** [1]。递归树只是把这个“拆解过程”可视化了。所以你不用追求图画得漂亮，只要把“拆几份、每份多大、每层花多少”写清楚，复杂度就能推出。\n\n如果你愿意，我下一条可以直接给你做一个 **“递归树空白模板 + 3 道你填空”** 的小练习。",
+          "createdAt": "2026-07-01T20:37:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "可以，有一个**“递归树填空模板”**，你以后看到递归式先别急着画，按这个顺序填就不容易乱。\n\n## 一、先记住统一模板\n\n适用于很多形如\n\n\\[\nT(n)=aT\\left(\\frac{n}{b}\\right)+f(n)\n\\]\n\n的递归式。\n\n你只要按 5 个空去填：\n\n1. **每个结点会分成几个子问题？**  \n   填：`a`\n2. **每个子问题规模缩小成多少？**  \n   填：`n/b`\n3. **当前层每个结点的非递归代价是多少？**  \n   填：`f(当前规模)`\n4. **第 i 层有多少个结点？**  \n   填：`a^i`\n5. **第 i 层每个结点规模是多少？**  \n   填：`n/b^i`\n\n于是：\n\n- **第 i 层总成本**：\n  \\[\n  a^i \\cdot f\\left(\\frac{n}{b^i}\\right)\n  \\]\n- **树高**（直到规模缩到 1）：\n  \\[\n  h \\approx \\log_b n\n  \\]\n- **总成本**：\n  \\[\n  T(n)=\\sum_{i=0}^{h} a^i f\\left(\\frac{n}{b^i}\\right)\n  \\]\n\n这就是固定模板。\n\n---\n\n## 二、画图时固定排版\n\n你可以每次都照这个格式写：\n\n```text\n递归式：T(n) = aT(n/b) + f(n)\n\n第0层：1个结点，规模 n，层成本 = f(n)\n第1层：a个结点，规模 n/b，层成本 = a·f(n/b)\n第2层：a^2个结点，规模 n/b^2，层成本 = a^2·f(n/b^2)\n...\n第i层：a^i个结点，规模 n/b^i，层成本 = a^i·f(n/b^i)\n...\n叶子层：a^h个结点，规模 1，h = log_b n\n```\n\n你会发现，递归树其实不是“画”，本质上是**列表格**。\n\n---\n\n## 三、给你三个常见题，直接套模板\n\n### 1）T(n)=T(n-1)+O(1)\n\n这个和资料里“求 1+2+...+n”那个递归是一类，资料给出的就是\n\\(T(n)=T(n-1)+O(1)\\)，时间复杂度为 \\(O(n)\\) [1]。\n\n这种不是均匀除法型，但也能套“层数 × 每层代价”思路：\n\n- 每层只有 **1 个子问题**\n- 规模每次变成 `n-1`\n- 每层额外代价 `O(1)`\n- 一共大约 `n` 层\n\n所以：\n\n\\[\nT(n)=O(1)+O(1)+\\cdots+O(1)=O(n)\n\\]\n\n递归树其实就是一条链：\n\n```text\nn\n└── n-1\n    └── n-2\n        └── ...\n            └── 1\n```\n\n这个和资料里强调的递归调用会不断消耗栈空间也一致，所以空间复杂度也是递归深度决定的，常见为 \\(O(n)\\) [1]。\n\n---\n\n### 2）T(n)=2T(n/2)+O(1)\n\n填空：\n\n- `a=2`\n- `b=2`\n- `f(n)=O(1)`\n\n第 i 层：\n\n- 结点数：\\(2^i\\)\n- 每个结点代价：\\(O(1)\\)\n- 层成本：\\(O(2^i)\\)\n\n树高：\n\\[\n\\log_2 n\n\\]\n\n叶子数：\n\\[\n2^{\\log_2 n}=n\n\\]\n\n所以总和大致是：\n\n\\[\n1+2+4+\\cdots+n=O(n)\n\\]\n\n---\n\n### 3）T(n)=2T(n/2)+O(n)\n\n填空：\n\n- `a=2`\n- `b=2`\n- `f(n)=O(n)`\n\n第 i 层：\n\n- 结点数：\\(2^i\\)\n- 每个结点规模：\\(n/2^i\\)\n- 每个结点代价：\\(O(n/2^i)\\)\n- 层成本：\n  \\[\n  2^i \\cdot O(n/2^i)=O(n)\n  \\]\n\n每一层都是 \\(O(n)\\)，层数约 \\(\\log n\\)，所以：\n\n\\[\nT(n)=O(n\\log n)\n\\]\n\n这类是最适合用“递归树填空法”的。\n\n---\n\n## 四、你最容易乱的点，其实就两个\n\n### 1. 把“结点个数”和“每个结点代价”混了\n\n一定分开写：\n\n- 第 i 层有多少结点？\n- 每个结点规模多大？\n- 所以每个结点代价多少？\n- 再乘起来得到层成本\n\n这是最关键的一步。\n\n### 2. 忘了先找“树高”\n\n常见停止条件：规模缩到 1。\n\n如果每次除以 `b`，那就解：\n\n\\[\n\\frac{n}{b^h}=1 \\Rightarrow h=\\log_b n\n\\]\n\n如果每次减 1，那树高就是 \\(n\\)。\n\n---\n\n## 五、我建议你考试时直接写这个“万能草稿”\n\n```text\n1. 写出子问题个数 a\n2. 写出子问题规模 n/b 或 n-1\n3. 写出每个结点非递归代价 f(·)\n4. 写第 i 层：\n   - 结点数 = ...\n   - 单结点代价 = ...\n   - 层总代价 = ...\n5. 写树高 h = ...\n6. 求总和\n```\n\n---\n\n## 六、再补一句和递归本质的联系\n\n资料里讲递归的基本思想就是：**把大问题拆成规模更小的同类型问题，直到规模小到可以直接求解，再逐步返回** [1]。递归树只是把这个“拆解过程”可视化了。所以你不用追求图画得漂亮，只要把“拆几份、每份多大、每层花多少”写清楚，复杂度就能推出。\n\n如果你愿意，我下一条可以直接给你做一个 **“递归树空白模板 + 3 道你填空”** 的小练习。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：我容易把递归树画乱。有没有一个固定模板，看到递归式就填空？\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向"
+          },
+          "contentHash": "5d13cad1a4669f4dbe99bf80e7786d6110f261d9f595196241991857392a708f"
+        },
+        {
+          "role": "user",
+          "content": "复杂度里面最好、最坏、平均情况怎么写？比如顺序查找。",
+          "createdAt": "2026-07-01T20:42:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "复杂度里面最好、最坏、平均情况怎么写？比如顺序查找。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "e696a36814337ddcdf719f68a37b6e03869ed1a27f203a93978569b1d3101e03"
+        },
+        {
+          "role": "assistant",
+          "content": "对，这个是复杂度里非常常见、也非常容易写混的一块。我顺着你刚才问的“固定模板”继续讲，这次把**最好、最坏、平均情况**整理成一个可直接套用的写法。\n\n## 一、三种情况分别是什么意思\n\n设输入规模为 \\(n\\)。同一个算法在不同输入下，执行次数可能不同，所以会有：\n\n- **最好情况（Best Case）**：最顺利时要花多少时间\n- **最坏情况（Worst Case）**：最倒霉时要花多少时间\n- **平均情况（Average Case）**：按某种输入分布，平均要花多少时间\n\n平时默认写复杂度，如果题目没特别说明，**通常写最坏时间复杂度**。\n\n---\n\n## 二、顺序查找怎么写\n\n先看顺序查找（线性查找）：从前往后一个个比，直到找到目标或扫描完。\n\n### 1）最好情况\n\n目标正好在第 1 个位置。\n\n- 比较次数：1\n- 时间复杂度：\n  \\[\n  O(1)\n  \\]\n\n### 2）最坏情况\n\n两种典型最坏输入：\n\n- 目标在最后一个位置\n- 目标根本不存在\n\n这时都要比较 \\(n\\) 次。\n\n- 比较次数：\\(n\\)\n- 时间复杂度：\n  \\[\n  O(n)\n  \\]\n\n### 3）平均情况\n\n如果假设目标**一定存在**，并且等概率地出现在任意一个位置：\n\n- 第 1 个位置：比较 1 次\n- 第 2 个位置：比较 2 次\n- ...\n- 第 n 个位置：比较 n 次\n\n平均比较次数：\n\n\\[\n\\frac{1+2+\\cdots+n}{n}=\\frac{n+1}{2}\n\\]\n\n所以平均时间复杂度：\n\n\\[\nO(n)\n\\]\n\n这和资料里递归求和时出现的 `1+2+...+n` 很像，资料也提到这类求和规模可以看成线性增长 [1]。\n\n---\n\n## 三、如果“查找失败”也算进平均情况呢？\n\n这时要看题目怎么设定概率。\n\n因为平均复杂度**不是固定答案**，它依赖于：\n\n- 元素是否一定存在\n- 存在和不存在的概率各是多少\n- 若存在，是否等概率出现在每个位置\n\n例如：\n\n- 目标有 50% 概率存在，50% 概率不存在\n- 若存在，等概率出现在 1 到 n 位置\n\n那么平均比较次数会是：\n\n\\[\n0.5 \\cdot \\frac{n+1}{2} + 0.5 \\cdot n\n\\]\n\n它仍然是 \\(\\Theta(n)\\)，所以平均时间复杂度还是：\n\n\\[\nO(n)\n\\]\n\n所以你写平均情况时，**最好顺手写一句假设条件**。\n\n---\n\n## 四、考试/作业里推荐这样写\n\n### 写法模板\n\n**顺序查找的时间复杂度：**\n\n- 最好情况：目标在第一个位置，只需 1 次比较，故为 \\(O(1)\\)\n- 最坏情况：目标在最后一个位置或不存在，需要比较 \\(n\\) 次，故为 \\(O(n)\\)\n- 平均情况：若目标等概率出现在任意位置，则平均比较次数为\n  \\[\n  \\frac{1+2+\\cdots+n}{n}=\\frac{n+1}{2}\n  \\]\n  因此平均时间复杂度为 \\(O(n)\\)\n\n---\n\n## 五、你要注意一个常见坑\n\n### 平均次数是 \\((n+1)/2\\)，但复杂度仍写 O(n)\n\n因为复杂度要忽略常数因子和低阶项。\n\n也就是说：\n\n\\[\n\\frac{n+1}{2} \\Rightarrow O(n)\n\\]\n\n这和你后面问的“忽略常数、低阶项”是同一个原则。\n\n---\n\n## 六、和递归复杂度的联系\n\n你最近一直在问复杂度和递归，其实两类题的思想是一致的：\n\n- **顺序查找**：数“比较了多少次”\n- **递归分析**：数“每层做了多少工作，一共多少层”\n\n资料里提到递归如果没有明确边界条件会不断消耗栈空间 [1]，所以递归题除了时间，往往还要顺手看**递归深度对应的空间复杂度**；但顺序查找一般没有递归调用，空间通常就是 \\(O(1)\\)。\n\n---\n\n## 七、给你一个一句话判断法\n\n以后看到“最好/最坏/平均”时，你就问自己：\n\n1. **最早什么时候停？** → 最好情况  \n2. **最晚什么时候停？** → 最坏情况  \n3. **平均要扫到哪里？** → 平均情况\n\n对于顺序查找：\n\n- 最早停：第 1 个 → \\(O(1)\\)\n- 最晚停：第 n 个或失败 → \\(O(n)\\)\n- 平均停：中间某处，均摊下来还是线性 → \\(O(n)\\)\n\n如果你愿意，我下一条可以继续给你整理成一个 **“常见算法的最好/最坏/平均复杂度对照表”**，比如顺序查找、二分查找、冒泡、插入。",
+          "createdAt": "2026-07-01T20:44:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "对，这个是复杂度里非常常见、也非常容易写混的一块。我顺着你刚才问的“固定模板”继续讲，这次把**最好、最坏、平均情况**整理成一个可直接套用的写法。\n\n## 一、三种情况分别是什么意思\n\n设输入规模为 \\(n\\)。同一个算法在不同输入下，执行次数可能不同，所以会有：\n\n- **最好情况（Best Case）**：最顺利时要花多少时间\n- **最坏情况（Worst Case）**：最倒霉时要花多少时间\n- **平均情况（Average Case）**：按某种输入分布，平均要花多少时间\n\n平时默认写复杂度，如果题目没特别说明，**通常写最坏时间复杂度**。\n\n---\n\n## 二、顺序查找怎么写\n\n先看顺序查找（线性查找）：从前往后一个个比，直到找到目标或扫描完。\n\n### 1）最好情况\n\n目标正好在第 1 个位置。\n\n- 比较次数：1\n- 时间复杂度：\n  \\[\n  O(1)\n  \\]\n\n### 2）最坏情况\n\n两种典型最坏输入：\n\n- 目标在最后一个位置\n- 目标根本不存在\n\n这时都要比较 \\(n\\) 次。\n\n- 比较次数：\\(n\\)\n- 时间复杂度：\n  \\[\n  O(n)\n  \\]\n\n### 3）平均情况\n\n如果假设目标**一定存在**，并且等概率地出现在任意一个位置：\n\n- 第 1 个位置：比较 1 次\n- 第 2 个位置：比较 2 次\n- ...\n- 第 n 个位置：比较 n 次\n\n平均比较次数：\n\n\\[\n\\frac{1+2+\\cdots+n}{n}=\\frac{n+1}{2}\n\\]\n\n所以平均时间复杂度：\n\n\\[\nO(n)\n\\]\n\n这和资料里递归求和时出现的 `1+2+...+n` 很像，资料也提到这类求和规模可以看成线性增长 [1]。\n\n---\n\n## 三、如果“查找失败”也算进平均情况呢？\n\n这时要看题目怎么设定概率。\n\n因为平均复杂度**不是固定答案**，它依赖于：\n\n- 元素是否一定存在\n- 存在和不存在的概率各是多少\n- 若存在，是否等概率出现在每个位置\n\n例如：\n\n- 目标有 50% 概率存在，50% 概率不存在\n- 若存在，等概率出现在 1 到 n 位置\n\n那么平均比较次数会是：\n\n\\[\n0.5 \\cdot \\frac{n+1}{2} + 0.5 \\cdot n\n\\]\n\n它仍然是 \\(\\Theta(n)\\)，所以平均时间复杂度还是：\n\n\\[\nO(n)\n\\]\n\n所以你写平均情况时，**最好顺手写一句假设条件**。\n\n---\n\n## 四、考试/作业里推荐这样写\n\n### 写法模板\n\n**顺序查找的时间复杂度：**\n\n- 最好情况：目标在第一个位置，只需 1 次比较，故为 \\(O(1)\\)\n- 最坏情况：目标在最后一个位置或不存在，需要比较 \\(n\\) 次，故为 \\(O(n)\\)\n- 平均情况：若目标等概率出现在任意位置，则平均比较次数为\n  \\[\n  \\frac{1+2+\\cdots+n}{n}=\\frac{n+1}{2}\n  \\]\n  因此平均时间复杂度为 \\(O(n)\\)\n\n---\n\n## 五、你要注意一个常见坑\n\n### 平均次数是 \\((n+1)/2\\)，但复杂度仍写 O(n)\n\n因为复杂度要忽略常数因子和低阶项。\n\n也就是说：\n\n\\[\n\\frac{n+1}{2} \\Rightarrow O(n)\n\\]\n\n这和你后面问的“忽略常数、低阶项”是同一个原则。\n\n---\n\n## 六、和递归复杂度的联系\n\n你最近一直在问复杂度和递归，其实两类题的思想是一致的：\n\n- **顺序查找**：数“比较了多少次”\n- **递归分析**：数“每层做了多少工作，一共多少层”\n\n资料里提到递归如果没有明确边界条件会不断消耗栈空间 [1]，所以递归题除了时间，往往还要顺手看**递归深度对应的空间复杂度**；但顺序查找一般没有递归调用，空间通常就是 \\(O(1)\\)。\n\n---\n\n## 七、给你一个一句话判断法\n\n以后看到“最好/最坏/平均”时，你就问自己：\n\n1. **最早什么时候停？** → 最好情况  \n2. **最晚什么时候停？** → 最坏情况  \n3. **平均要扫到哪里？** → 平均情况\n\n对于顺序查找：\n\n- 最早停：第 1 个 → \\(O(1)\\)\n- 最晚停：第 n 个或失败 → \\(O(n)\\)\n- 平均停：中间某处，均摊下来还是线性 → \\(O(n)\\)\n\n如果你愿意，我下一条可以继续给你整理成一个 **“常见算法的最好/最坏/平均复杂度对照表”**，比如顺序查找、二分查找、冒泡、插入。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 35.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 23.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：复杂度里面最好、最坏、平均情况怎么写？比如顺序查找。\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例"
+          },
+          "contentHash": "b862fb1a75dfcd8e1bdf2655b6a996a1497aa956ca03c057788566c3d8d77432"
+        },
+        {
+          "role": "user",
+          "content": "给我 5 道复杂度判断小题，我先看答案和理由，别太偏竞赛。",
+          "createdAt": "2026-07-01T20:49:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "给我 5 道复杂度判断小题，我先看答案和理由，别太偏竞赛。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "70294345a6f24e0a3af4080fed2d9daacafaeed267d36d3dc80499a80ab5a10f"
+        },
+        {
+          "role": "assistant",
+          "content": "可以，我直接给你 5 道**偏基础、非竞赛风格**的小题，而且按你说的：**先给答案和理由**。你可以先看我怎么判断，再自己尝试复述一遍。\n\n## 1. 单层循环累加\n\n```cpp\nint sum = 0;\nfor (int i = 0; i < n; i++) {\n    sum += i;\n}\n```\n\n**答案：**时间复杂度 \\(O(n)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n- 循环执行 `n` 次\n- 每次循环内部只有常数次操作\n- 总时间是 `n × O(1) = O(n)`\n- 只用了少量额外变量，不随 `n` 增长，所以空间是 \\(O(1)\\)\n\n这和资料中“求 1+2+...+n”用非递归线性做法的时间复杂度一致，都是线性增长 [1]。\n\n---\n\n## 2. 双重循环，内层跑满\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        cout << i << \",\" << j << endl;\n    }\n}\n```\n\n**答案：**时间复杂度 \\(O(n^2)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n- 外层执行 `n` 次\n- 对于每次外层，内层都执行 `n` 次\n- 总操作次数约为 \\(n \\cdot n = n^2\\)\n\n---\n\n## 3. 双重循环，但内层只跑到 i\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j <= i; j++) {\n        sum++;\n    }\n}\n```\n\n**答案：**时间复杂度 \\(O(n^2)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n总执行次数是：\n\n\\[\n1+2+3+\\cdots+n = \\frac{n(n+1)}{2}\n\\]\n\n忽略常数和低阶项后：\n\n\\[\nO(n^2)\n\\]\n\n这里你也能顺手联系资料中的递归求和模型，`1+2+...+n` 本身就是你分析复杂度时非常常见的累加形式 [1]。\n\n---\n\n## 4. 每次规模减 1 的递归\n\n```cpp\nint f(int n) {\n    if (n == 1) return 1;\n    return f(n - 1) + 1;\n}\n```\n\n**答案：**时间复杂度 \\(O(n)\\)，空间复杂度 \\(O(n)\\)\n\n**理由：**\n\n递归式可写成：\n\n\\[\nT(n)=T(n-1)+O(1)\n\\]\n\n资料里明确给过这类形式，结论是时间复杂度 \\(O(n)\\)，并且递归调用会持续消耗栈空间，所以空间复杂度也是 \\(O(n)\\) [1]。\n\n---\n\n## 5. 每次规模减半的循环\n\n```cpp\nint count = 0;\nwhile (n > 1) {\n    n = n / 2;\n    count++;\n}\n```\n\n**答案：**时间复杂度 \\(O(\\log n)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n每次把 `n` 变成 `n/2`：\n\n- 第 1 次后：\\(n/2\\)\n- 第 2 次后：\\(n/4\\)\n- 第 k 次后：\\(n/2^k\\)\n\n当规模降到 1 左右时停止：\n\n\\[\n\\frac{n}{2^k}=1 \\Rightarrow k=\\log_2 n\n\\]\n\n所以循环次数是对数级别。\n\n---\n\n## 一页总结表\n\n| 题号 | 关键特征 | 时间复杂度 | 空间复杂度 |\n|---|---|---:|---:|\n| 1 | 单层循环跑 n 次 | \\(O(n)\\) | \\(O(1)\\) |\n| 2 | 两层循环都跑满 | \\(O(n^2)\\) | \\(O(1)\\) |\n| 3 | 累加成 `1+2+...+n` | \\(O(n^2)\\) | \\(O(1)\\) |\n| 4 | 递归式 `T(n)=T(n-1)+O(1)` | \\(O(n)\\) | \\(O(n)\\) |\n| 5 | 每次减半 | \\(O(\\log n)\\) | \\(O(1)\\) |\n\n---\n\n## 你做这类题时的判断顺序\n\n你现在可以按这个顺序看：\n\n1. **循环跑几次？**\n2. **是不是嵌套相乘？**\n3. **是不是 `1+2+...+n` 这种累加？**\n4. **是不是每次减半？**\n5. **如果是递归，有没有 `T(n)=T(n-1)+O(1)` 这种熟型？**\n\n---\n\n## 给你一个小提醒\n\n虽然这轮资料还带了图的内容，比如图由顶点和边组成，可表示复杂关系 [2][3]，但你这几问的核心其实都还停留在**复杂度基本功**：数循环次数、看递归层数、会把求和式化简。这些打稳了，后面分析图遍历复杂度（比如和顶点数、边数有关）才不会乱。\n\n如果你愿意，我下一条可以继续给你出 **5 道不带答案的小测**，你自己先做，我再逐题批改。",
+          "createdAt": "2026-07-01T20:51:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "可以，我直接给你 5 道**偏基础、非竞赛风格**的小题，而且按你说的：**先给答案和理由**。你可以先看我怎么判断，再自己尝试复述一遍。\n\n## 1. 单层循环累加\n\n```cpp\nint sum = 0;\nfor (int i = 0; i < n; i++) {\n    sum += i;\n}\n```\n\n**答案：**时间复杂度 \\(O(n)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n- 循环执行 `n` 次\n- 每次循环内部只有常数次操作\n- 总时间是 `n × O(1) = O(n)`\n- 只用了少量额外变量，不随 `n` 增长，所以空间是 \\(O(1)\\)\n\n这和资料中“求 1+2+...+n”用非递归线性做法的时间复杂度一致，都是线性增长 [1]。\n\n---\n\n## 2. 双重循环，内层跑满\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        cout << i << \",\" << j << endl;\n    }\n}\n```\n\n**答案：**时间复杂度 \\(O(n^2)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n- 外层执行 `n` 次\n- 对于每次外层，内层都执行 `n` 次\n- 总操作次数约为 \\(n \\cdot n = n^2\\)\n\n---\n\n## 3. 双重循环，但内层只跑到 i\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j <= i; j++) {\n        sum++;\n    }\n}\n```\n\n**答案：**时间复杂度 \\(O(n^2)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n总执行次数是：\n\n\\[\n1+2+3+\\cdots+n = \\frac{n(n+1)}{2}\n\\]\n\n忽略常数和低阶项后：\n\n\\[\nO(n^2)\n\\]\n\n这里你也能顺手联系资料中的递归求和模型，`1+2+...+n` 本身就是你分析复杂度时非常常见的累加形式 [1]。\n\n---\n\n## 4. 每次规模减 1 的递归\n\n```cpp\nint f(int n) {\n    if (n == 1) return 1;\n    return f(n - 1) + 1;\n}\n```\n\n**答案：**时间复杂度 \\(O(n)\\)，空间复杂度 \\(O(n)\\)\n\n**理由：**\n\n递归式可写成：\n\n\\[\nT(n)=T(n-1)+O(1)\n\\]\n\n资料里明确给过这类形式，结论是时间复杂度 \\(O(n)\\)，并且递归调用会持续消耗栈空间，所以空间复杂度也是 \\(O(n)\\) [1]。\n\n---\n\n## 5. 每次规模减半的循环\n\n```cpp\nint count = 0;\nwhile (n > 1) {\n    n = n / 2;\n    count++;\n}\n```\n\n**答案：**时间复杂度 \\(O(\\log n)\\)，空间复杂度 \\(O(1)\\)\n\n**理由：**\n\n每次把 `n` 变成 `n/2`：\n\n- 第 1 次后：\\(n/2\\)\n- 第 2 次后：\\(n/4\\)\n- 第 k 次后：\\(n/2^k\\)\n\n当规模降到 1 左右时停止：\n\n\\[\n\\frac{n}{2^k}=1 \\Rightarrow k=\\log_2 n\n\\]\n\n所以循环次数是对数级别。\n\n---\n\n## 一页总结表\n\n| 题号 | 关键特征 | 时间复杂度 | 空间复杂度 |\n|---|---|---:|---:|\n| 1 | 单层循环跑 n 次 | \\(O(n)\\) | \\(O(1)\\) |\n| 2 | 两层循环都跑满 | \\(O(n^2)\\) | \\(O(1)\\) |\n| 3 | 累加成 `1+2+...+n` | \\(O(n^2)\\) | \\(O(1)\\) |\n| 4 | 递归式 `T(n)=T(n-1)+O(1)` | \\(O(n)\\) | \\(O(n)\\) |\n| 5 | 每次减半 | \\(O(\\log n)\\) | \\(O(1)\\) |\n\n---\n\n## 你做这类题时的判断顺序\n\n你现在可以按这个顺序看：\n\n1. **循环跑几次？**\n2. **是不是嵌套相乘？**\n3. **是不是 `1+2+...+n` 这种累加？**\n4. **是不是每次减半？**\n5. **如果是递归，有没有 `T(n)=T(n-1)+O(1)` 这种熟型？**\n\n---\n\n## 给你一个小提醒\n\n虽然这轮资料还带了图的内容，比如图由顶点和边组成，可表示复杂关系 [2][3]，但你这几问的核心其实都还停留在**复杂度基本功**：数循环次数、看递归层数、会把求和式化简。这些打稳了，后面分析图遍历复杂度（比如和顶点数、边数有关）才不会乱。\n\n如果你愿意，我下一条可以继续给你出 **5 道不带答案的小测**，你自己先做，我再逐题批改。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：给我 5 道复杂度判断小题，我先看答案和理由，别太偏竞赛。\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向"
+          },
+          "contentHash": "0f4636734e743312f6d6e4c974f1e92f3f829b2e5d9d006d919d0085c7b75db7"
+        },
+        {
+          "role": "user",
+          "content": "我这样理解对吗：复杂度就是忽略常数和低阶项，但不能忽略不同变量，比如 O(n+m) 不能随便写 O(n)。",
+          "createdAt": "2026-07-01T20:56:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "我这样理解对吗：复杂度就是忽略常数和低阶项，但不能忽略不同变量，比如 O(n+m) 不能随便写 O(n)。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "6ce2ea4820a73e8cc88c55b1151ea7fb382261c064293d95b81a463d0bbd5b14"
+        },
+        {
+          "role": "assistant",
+          "content": "对，你这个理解**大方向是对的**，而且已经比很多同学更接近“会分析”的状态了。我帮你把它修正成一个更严谨、考试能直接写的版本。\n\n## 你的理解，简化成一句标准表述\n\n**时间复杂度分析中，通常忽略常数因子、低阶项；但如果算法依赖多个彼此独立的输入规模，就不能随意把不同变量合并。**\n\n所以：\n\n- \\(O(3n+5) = O(n)\\) ✔\n- \\(O(n^2+n)=O(n^2)\\) ✔\n- \\(O(n+m)\\) **不能随便写成** \\(O(n)\\) ✔\n\n---\n\n## 一、为什么常数和低阶项可以忽略？\n\n因为复杂度关注的是**规模足够大时的增长趋势**。\n\n例如：\n\n\\[\nT(n)=2n+100\n\\]\n\n当 \\(n\\) 很大时，主导增长的是 `n` 这一项，所以写成：\n\n\\[\nO(n)\n\\]\n\n同理：\n\n\\[\nT(n)=n^2+10n+100 \\Rightarrow O(n^2)\n\\]\n\n这和你前面做的那些小题是一致的，比如 `1+2+...+n = n(n+1)/2`，最后写复杂度时只保留主导项 [1]。\n\n---\n\n## 二、为什么 O(n+m) 不能随便写 O(n)？\n\n因为这两个变量可能是**独立变化**的。\n\n比如一个算法：\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    // O(1)\n}\nfor (int j = 0; j < m; j++) {\n    // O(1)\n}\n```\n\n总时间是：\n\n\\[\nO(n+m)\n\\]\n\n这时不能直接写成 \\(O(n)\\)，因为：\n\n- 如果 `n=10`，`m=1000000`，那主要耗时来自 `m`\n- 如果 `m` 和 `n` 没有已知关系，你不能假装 `m` 不存在\n\n所以只有在**明确知道关系**时，才能改写。\n\n例如：\n\n- 若已知 \\(m \\le n\\)，那么\n  \\[\n  O(n+m)=O(n)\n  \\]\n- 若已知 \\(m=n\\)，那么\n  \\[\n  O(n+m)=O(2n)=O(n)\n  \\]\n\n但如果没有这些前提，就要老老实实保留成 \\(O(n+m)\\)。\n\n---\n\n## 三、这点在图算法里尤其重要\n\n你这轮资料虽然主要是递归，但也带到了图的基本概念：图由顶点集合 \\(V\\) 和边集合 \\(E\\) 组成 [2]，顶点和边是两个不同维度的规模参数 [2][3]。\n\n所以图算法常写：\n\n\\[\nO(|V|+|E|)\n\\]\n\n这里就**绝不能随便写成** \\(O(|V|)\\) 或 \\(O(|E|)\\)，因为：\n\n- 有的图顶点很多、边很少\n- 有的图顶点不多、边非常多\n\n它们是两个独立量。\n\n这正好能帮助你加深对“多个变量不能乱并”的理解。\n\n---\n\n## 四、什么时候可以合并，什么时候不可以？\n\n我给你列个判断表。\n\n| 表达式 | 能否化简 | 原因 |\n|---|---|---|\n| \\(O(2n+3)\\) | 可化为 \\(O(n)\\) | 忽略常数和低阶项 |\n| \\(O(n^2+n)\\) | 可化为 \\(O(n^2)\\) | 主导项是 \\(n^2\\) |\n| \\(O(n+n)\\) | 可化为 \\(O(n)\\) | 同类变量可合并 |\n| \\(O(n+2m)\\) | 一般写 \\(O(n+m)\\) | 常数可省，但变量保留 |\n| \\(O(n+m)\\) | 不能随便写 \\(O(n)\\) | `n,m` 可能独立变化 |\n| \\(O(nm+n)\\) | 可写 \\(O(nm+n)\\)，若已知 \\(m\\ge1\\) 可进一步看成 \\(O(nm)\\) | 需看变量关系 |\n\n---\n\n## 五、你这句话再升级一下会更完整\n\n你可以记成：\n\n> 复杂度分析时，忽略常数因子和低阶项；对同一变量只保留最高阶项；若存在多个独立变量，则应分别保留，除非题目给出了它们之间的关系。\n\n这个说法就比较规范了。\n\n---\n\n## 六、再补一个你以后常见的坑\n\n### 坑：把“先后执行”误看成“相乘”\n\n```cpp\nfor (int i = 0; i < n; i++) {}\nfor (int j = 0; j < m; j++) {}\n```\n\n这是：\n\n\\[\nO(n+m)\n\\]\n\n不是 \\(O(nm)\\)。\n\n### 坑：把“嵌套执行”误看成“相加”\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < m; j++) {}\n}\n```\n\n这是：\n\n\\[\nO(nm)\n\\]\n\n不是 \\(O(n+m)\\)。\n\n---\n\n## 七、和递归题也能连起来\n\n资料里给过 `T(n)=T(n-1)+O(1)`，最后写成 \\(O(n)\\) [1]。这里你也在做同样的事：\n\n- 先把总工作量展开\n- 再抓主导增长项\n- 最后写成渐进复杂度\n\n所以你现在已经不只是“会背 O 记号”，而是在开始理解**什么时候能省、什么时候不能省**了。这一步很关键。\n\n如果你愿意，我下一条可以把这部分整理成一个 **“复杂度化简规则清单”**，一页就能背完。",
+          "createdAt": "2026-07-01T20:58:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "对，你这个理解**大方向是对的**，而且已经比很多同学更接近“会分析”的状态了。我帮你把它修正成一个更严谨、考试能直接写的版本。\n\n## 你的理解，简化成一句标准表述\n\n**时间复杂度分析中，通常忽略常数因子、低阶项；但如果算法依赖多个彼此独立的输入规模，就不能随意把不同变量合并。**\n\n所以：\n\n- \\(O(3n+5) = O(n)\\) ✔\n- \\(O(n^2+n)=O(n^2)\\) ✔\n- \\(O(n+m)\\) **不能随便写成** \\(O(n)\\) ✔\n\n---\n\n## 一、为什么常数和低阶项可以忽略？\n\n因为复杂度关注的是**规模足够大时的增长趋势**。\n\n例如：\n\n\\[\nT(n)=2n+100\n\\]\n\n当 \\(n\\) 很大时，主导增长的是 `n` 这一项，所以写成：\n\n\\[\nO(n)\n\\]\n\n同理：\n\n\\[\nT(n)=n^2+10n+100 \\Rightarrow O(n^2)\n\\]\n\n这和你前面做的那些小题是一致的，比如 `1+2+...+n = n(n+1)/2`，最后写复杂度时只保留主导项 [1]。\n\n---\n\n## 二、为什么 O(n+m) 不能随便写 O(n)？\n\n因为这两个变量可能是**独立变化**的。\n\n比如一个算法：\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    // O(1)\n}\nfor (int j = 0; j < m; j++) {\n    // O(1)\n}\n```\n\n总时间是：\n\n\\[\nO(n+m)\n\\]\n\n这时不能直接写成 \\(O(n)\\)，因为：\n\n- 如果 `n=10`，`m=1000000`，那主要耗时来自 `m`\n- 如果 `m` 和 `n` 没有已知关系，你不能假装 `m` 不存在\n\n所以只有在**明确知道关系**时，才能改写。\n\n例如：\n\n- 若已知 \\(m \\le n\\)，那么\n  \\[\n  O(n+m)=O(n)\n  \\]\n- 若已知 \\(m=n\\)，那么\n  \\[\n  O(n+m)=O(2n)=O(n)\n  \\]\n\n但如果没有这些前提，就要老老实实保留成 \\(O(n+m)\\)。\n\n---\n\n## 三、这点在图算法里尤其重要\n\n你这轮资料虽然主要是递归，但也带到了图的基本概念：图由顶点集合 \\(V\\) 和边集合 \\(E\\) 组成 [2]，顶点和边是两个不同维度的规模参数 [2][3]。\n\n所以图算法常写：\n\n\\[\nO(|V|+|E|)\n\\]\n\n这里就**绝不能随便写成** \\(O(|V|)\\) 或 \\(O(|E|)\\)，因为：\n\n- 有的图顶点很多、边很少\n- 有的图顶点不多、边非常多\n\n它们是两个独立量。\n\n这正好能帮助你加深对“多个变量不能乱并”的理解。\n\n---\n\n## 四、什么时候可以合并，什么时候不可以？\n\n我给你列个判断表。\n\n| 表达式 | 能否化简 | 原因 |\n|---|---|---|\n| \\(O(2n+3)\\) | 可化为 \\(O(n)\\) | 忽略常数和低阶项 |\n| \\(O(n^2+n)\\) | 可化为 \\(O(n^2)\\) | 主导项是 \\(n^2\\) |\n| \\(O(n+n)\\) | 可化为 \\(O(n)\\) | 同类变量可合并 |\n| \\(O(n+2m)\\) | 一般写 \\(O(n+m)\\) | 常数可省，但变量保留 |\n| \\(O(n+m)\\) | 不能随便写 \\(O(n)\\) | `n,m` 可能独立变化 |\n| \\(O(nm+n)\\) | 可写 \\(O(nm+n)\\)，若已知 \\(m\\ge1\\) 可进一步看成 \\(O(nm)\\) | 需看变量关系 |\n\n---\n\n## 五、你这句话再升级一下会更完整\n\n你可以记成：\n\n> 复杂度分析时，忽略常数因子和低阶项；对同一变量只保留最高阶项；若存在多个独立变量，则应分别保留，除非题目给出了它们之间的关系。\n\n这个说法就比较规范了。\n\n---\n\n## 六、再补一个你以后常见的坑\n\n### 坑：把“先后执行”误看成“相乘”\n\n```cpp\nfor (int i = 0; i < n; i++) {}\nfor (int j = 0; j < m; j++) {}\n```\n\n这是：\n\n\\[\nO(n+m)\n\\]\n\n不是 \\(O(nm)\\)。\n\n### 坑：把“嵌套执行”误看成“相加”\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    for (int j = 0; j < m; j++) {}\n}\n```\n\n这是：\n\n\\[\nO(nm)\n\\]\n\n不是 \\(O(n+m)\\)。\n\n---\n\n## 七、和递归题也能连起来\n\n资料里给过 `T(n)=T(n-1)+O(1)`，最后写成 \\(O(n)\\) [1]。这里你也在做同样的事：\n\n- 先把总工作量展开\n- 再抓主导增长项\n- 最后写成渐进复杂度\n\n所以你现在已经不只是“会背 O 记号”，而是在开始理解**什么时候能省、什么时候不能省**了。这一步很关键。\n\n如果你愿意，我下一条可以把这部分整理成一个 **“复杂度化简规则清单”**，一页就能背完。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 37.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：我这样理解对吗：复杂度就是忽略常数和低阶项，但不能忽略不同变量，比如 O(n+m) 不能随便写 O(n)。\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（W"
+          },
+          "contentHash": "726d8a6a7c570e079f018e12d26bce0982444bfc31272ada767d4d300db63d30"
+        },
+        {
+          "role": "user",
+          "content": "根据我这轮问的问题，帮我总结一下复杂度这块我真正薄弱在哪里，明天应该怎么复习。",
+          "createdAt": "2026-07-01T21:03:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "根据我这轮问的问题，帮我总结一下复杂度这块我真正薄弱在哪里，明天应该怎么复习。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "4da645fcffdcbf8b0c24c28dc25f88c21cdfec450614add953659c530727020d"
+        },
+        {
+          "role": "assistant",
+          "content": "可以，我结合你这几轮的追问，给你做一个**针对你自己的诊断**。不是泛泛总结，而是看你到底卡在哪。\n\n# 一、你真正的薄弱点，不是“不会算”，而是“规则还没组织成体系”\n\n从你这几问看：\n\n- 你会意识到递归树容易画乱\n- 你会问最好/最坏/平均怎么区分\n- 你会注意到 \\(O(n+m)\\) 不能乱写成 \\(O(n)\\)\n\n这说明你**不是完全不会**，而是处于一种很典型的阶段：\n\n> 零散会一些，但还没有形成稳定的分析流程。\n\n也就是说，你现在的问题不是“知识点没见过”，而是：\n\n## 1）递归复杂度的步骤感不稳\n\n你会乱，主要乱在：\n\n- 不知道先写什么\n- 容易把“结点个数”“每个结点代价”“层总成本”混在一起\n- 看到递归式时，没有立刻套到固定框架上\n\n资料里讲递归本质是：把大问题不断拆成更小的同类型问题，直到遇到明确的边界条件，再逐步返回 [1]。你对这个思想能理解，但在**复杂度表达**上还没完全机械化。\n\n### 你的具体表现\n\n- 会觉得“递归树画乱”\n- 说明你还没把它转化成“第 i 层填空表格”\n\n这属于**分析步骤不固定**，不是理解力问题。\n\n---\n\n## 2）复杂度分类概念有印象，但表达不够规范\n\n你问“最好、最坏、平均情况怎么写”，说明你知道它们不是一回事；但还不熟练：\n\n- 什么叫最好：最早停止\n- 什么叫最坏：最晚停止\n- 什么叫平均：要写清概率假设\n\n这说明你在“概念层面懂一点”，但还没达到**拿到题能规范写答案**的程度。\n\n---\n\n## 3）你对“复杂度化简规则”最敏感，但也最容易过度直觉化\n\n你说：\n\n> 忽略常数和低阶项，但不能忽略不同变量，比如 O(n+m) 不能随便写 O(n)\n\n这句话本身是对的，说明你已经抓到了复杂度里一个很重要的原则。\n\n但这也暴露出你的薄弱点：\n\n- 你现在是在靠“感觉判断”\n- 还没有形成一套正式规则：什么时候能合并，什么时候不能，什么时候要保留多个变量\n\n而这个问题在后面学图时会很明显，因为图天然有顶点和边两个规模量，图的定义就是 \\(G=(V,E)\\) [2]，所以图算法复杂度经常写成和两个变量都有关的形式，而不能乱省 [2][3]。\n\n也就是说，你现在的这个薄弱点如果不补，后面会影响图、树、递归、查找、排序很多章节。\n\n---\n\n# 二、你的能力画像：你其实已经到了“该整理框架”的阶段\n\n我判断你不是基础差，而是处在这个阶段：\n\n- 会做一些题\n- 也会发现自己哪里不踏实\n- 但脑子里没有一张统一地图\n\n这其实是好事，因为说明你已经开始有“复杂度意识”了。\n\n你现在最需要的不是刷很多偏题，而是：\n\n1. **把基础规则串起来**\n2. **把分析步骤固定下来**\n3. **通过少量典型题反复练**\n\n---\n\n# 三、明天你该怎么复习：给你一个 60～90 分钟计划\n\n我给你一个很实用的安排。\n\n## 第一阶段：20 分钟，整理“复杂度规则表”\n\n你明天先不要做题，先拿纸写一页总结，内容只写这 4 类：\n\n### A. 循环类\n\n- 单层循环跑 `n` 次 → \\(O(n)\\)\n- 双层嵌套都跑满 → \\(O(n^2)\\)\n- `1+2+...+n` 型累加 → \\(O(n^2)\\)\n- 每次减半 → \\(O(\\log n)\\)\n\n### B. 递归类\n\n- `T(n)=T(n-1)+O(1)` → \\(O(n)\\) [1]\n- 递归深度 = 空间复杂度的常见来源 [1]\n- 递归必须有明确边界条件，否则会一直消耗栈空间 [1]\n\n### C. 最好/最坏/平均\n\n拿顺序查找做模板：\n\n- 最好：第一个找到 → \\(O(1)\\)\n- 最坏：最后一个或不存在 → \\(O(n)\\)\n- 平均：平均比较次数是线性的 → \\(O(n)\\)\n\n### D. 化简规则\n\n- 忽略常数因子\n- 忽略低阶项\n- 同一变量保留最高阶项\n- 多个独立变量要保留\n- 先后执行相加，嵌套执行相乘\n\n这一步的目标是：**把“零散知道”变成“写得出来”**。\n\n---\n\n## 第二阶段：20～30 分钟，专练“看代码说复杂度”\n\n你只做最基础的 8～10 小题，题型限定在：\n\n- 单循环\n- 双循环\n- 三角形循环（`1+2+...+n`）\n- 每次减半\n- `T(n)=T(n-1)+O(1)` 递归\n\n每道题你都必须按这个格式回答：\n\n```text\n1. 一共执行了什么结构？\n2. 执行次数是多少？\n3. 化简后复杂度是多少？\n4. 若是递归，空间复杂度是多少？\n```\n\n目标不是做难题，而是把表达练熟。\n\n---\n\n## 第三阶段：20 分钟，专练“递归树模板”\n\n你明天就练 3 个经典式子：\n\n1. \\(T(n)=T(n-1)+O(1)\\)\n2. \\(T(n)=2T(n/2)+O(1)\\)\n3. \\(T(n)=2T(n/2)+O(n)\\)\n\n每道都只写这 5 行：\n\n```text\n第 i 层结点数：\n第 i 层每个结点规模：\n第 i 层单结点代价：\n第 i 层总成本：\n树高：\n```\n\n写 3 遍以后，你的“画乱”问题基本会明显减轻。\n\n---\n\n## 第四阶段：10～15 分钟，复盘错因\n\n把自己容易犯的错写成清单，最好控制在 5 条以内。比如：\n\n- 把先后循环看成乘法\n- 把嵌套循环看成加法\n- 忘记写平均情况的前提假设\n- 把 \\(O(n+m)\\) 乱化成 \\(O(n)\\)\n- 递归只看时间，不看栈空间\n\n这一步特别重要，因为你的问题很像“概念都见过，但错误会反复出现”。\n\n---\n\n# 四、你明天复习时最该抓的 3 个核心目标\n\n## 目标 1：看到代码能立刻判断是“加法结构”还是“乘法结构”\n\n这是复杂度基本功中的基本功。\n\n- 顺序执行 → 加\n- 嵌套执行 → 乘\n\n## 目标 2：看到递归式能立刻写出层数和每层成本\n\n别追求图画得美，追求“填空稳定”。\n\n## 目标 3：写答案时更规范\n\n特别是：\n\n- 最好/最坏/平均要说清场景\n- 平均复杂度要说清假设\n- 多变量复杂度不要乱省\n\n---\n\n# 五、我对你当前状态的结论\n\n如果一句话总结：\n\n> 你现在最大的短板不是知识空白，而是复杂度分析还没有形成“固定流程 + 标准表达”。\n\n这意味着你**很适合短时间提分**，因为这类问题不是靠长期积累，而是靠把方法练顺。\n\n资料中对递归已经给了几个很基础但很重要的支点：递归要有边界条件，否则会持续消耗栈空间；像 `T(n)=T(n-1)+O(1)` 这种形式可以得到线性时间 [1]。你现在要做的，就是把这些“点”连成“线”。\n\n---\n\n# 六、给你一个明天复习后的自测标准\n\n明天复习完，你检查自己能不能做到这 4 件事：\n\n1. 看到顺序查找，能马上说出最好/最坏/平均\n2. 看到 `1+2+...+n`，能立刻写出 \\(O(n^2)\\)\n3. 看到 `T(n)=T(n-1)+O(1)`，能立刻写出时间 \\(O(n)\\)、空间 \\(O(n)\\) [1]\n4. 看到 `O(n+m)`，知道默认不能乱并，尤其想到图里顶点和边是两个独立规模量 [2][3]\n\n如果这 4 条你都能稳定说出来，那你这块就算真正打稳了。\n\n如果你愿意，我下一条可以直接按你的薄弱点，给你做一份**“明天 30 分钟复杂度复习小卷”**，题量不大但非常针对。",
+          "createdAt": "2026-07-01T21:05:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "可以，我结合你这几轮的追问，给你做一个**针对你自己的诊断**。不是泛泛总结，而是看你到底卡在哪。\n\n# 一、你真正的薄弱点，不是“不会算”，而是“规则还没组织成体系”\n\n从你这几问看：\n\n- 你会意识到递归树容易画乱\n- 你会问最好/最坏/平均怎么区分\n- 你会注意到 \\(O(n+m)\\) 不能乱写成 \\(O(n)\\)\n\n这说明你**不是完全不会**，而是处于一种很典型的阶段：\n\n> 零散会一些，但还没有形成稳定的分析流程。\n\n也就是说，你现在的问题不是“知识点没见过”，而是：\n\n## 1）递归复杂度的步骤感不稳\n\n你会乱，主要乱在：\n\n- 不知道先写什么\n- 容易把“结点个数”“每个结点代价”“层总成本”混在一起\n- 看到递归式时，没有立刻套到固定框架上\n\n资料里讲递归本质是：把大问题不断拆成更小的同类型问题，直到遇到明确的边界条件，再逐步返回 [1]。你对这个思想能理解，但在**复杂度表达**上还没完全机械化。\n\n### 你的具体表现\n\n- 会觉得“递归树画乱”\n- 说明你还没把它转化成“第 i 层填空表格”\n\n这属于**分析步骤不固定**，不是理解力问题。\n\n---\n\n## 2）复杂度分类概念有印象，但表达不够规范\n\n你问“最好、最坏、平均情况怎么写”，说明你知道它们不是一回事；但还不熟练：\n\n- 什么叫最好：最早停止\n- 什么叫最坏：最晚停止\n- 什么叫平均：要写清概率假设\n\n这说明你在“概念层面懂一点”，但还没达到**拿到题能规范写答案**的程度。\n\n---\n\n## 3）你对“复杂度化简规则”最敏感，但也最容易过度直觉化\n\n你说：\n\n> 忽略常数和低阶项，但不能忽略不同变量，比如 O(n+m) 不能随便写 O(n)\n\n这句话本身是对的，说明你已经抓到了复杂度里一个很重要的原则。\n\n但这也暴露出你的薄弱点：\n\n- 你现在是在靠“感觉判断”\n- 还没有形成一套正式规则：什么时候能合并，什么时候不能，什么时候要保留多个变量\n\n而这个问题在后面学图时会很明显，因为图天然有顶点和边两个规模量，图的定义就是 \\(G=(V,E)\\) [2]，所以图算法复杂度经常写成和两个变量都有关的形式，而不能乱省 [2][3]。\n\n也就是说，你现在的这个薄弱点如果不补，后面会影响图、树、递归、查找、排序很多章节。\n\n---\n\n# 二、你的能力画像：你其实已经到了“该整理框架”的阶段\n\n我判断你不是基础差，而是处在这个阶段：\n\n- 会做一些题\n- 也会发现自己哪里不踏实\n- 但脑子里没有一张统一地图\n\n这其实是好事，因为说明你已经开始有“复杂度意识”了。\n\n你现在最需要的不是刷很多偏题，而是：\n\n1. **把基础规则串起来**\n2. **把分析步骤固定下来**\n3. **通过少量典型题反复练**\n\n---\n\n# 三、明天你该怎么复习：给你一个 60～90 分钟计划\n\n我给你一个很实用的安排。\n\n## 第一阶段：20 分钟，整理“复杂度规则表”\n\n你明天先不要做题，先拿纸写一页总结，内容只写这 4 类：\n\n### A. 循环类\n\n- 单层循环跑 `n` 次 → \\(O(n)\\)\n- 双层嵌套都跑满 → \\(O(n^2)\\)\n- `1+2+...+n` 型累加 → \\(O(n^2)\\)\n- 每次减半 → \\(O(\\log n)\\)\n\n### B. 递归类\n\n- `T(n)=T(n-1)+O(1)` → \\(O(n)\\) [1]\n- 递归深度 = 空间复杂度的常见来源 [1]\n- 递归必须有明确边界条件，否则会一直消耗栈空间 [1]\n\n### C. 最好/最坏/平均\n\n拿顺序查找做模板：\n\n- 最好：第一个找到 → \\(O(1)\\)\n- 最坏：最后一个或不存在 → \\(O(n)\\)\n- 平均：平均比较次数是线性的 → \\(O(n)\\)\n\n### D. 化简规则\n\n- 忽略常数因子\n- 忽略低阶项\n- 同一变量保留最高阶项\n- 多个独立变量要保留\n- 先后执行相加，嵌套执行相乘\n\n这一步的目标是：**把“零散知道”变成“写得出来”**。\n\n---\n\n## 第二阶段：20～30 分钟，专练“看代码说复杂度”\n\n你只做最基础的 8～10 小题，题型限定在：\n\n- 单循环\n- 双循环\n- 三角形循环（`1+2+...+n`）\n- 每次减半\n- `T(n)=T(n-1)+O(1)` 递归\n\n每道题你都必须按这个格式回答：\n\n```text\n1. 一共执行了什么结构？\n2. 执行次数是多少？\n3. 化简后复杂度是多少？\n4. 若是递归，空间复杂度是多少？\n```\n\n目标不是做难题，而是把表达练熟。\n\n---\n\n## 第三阶段：20 分钟，专练“递归树模板”\n\n你明天就练 3 个经典式子：\n\n1. \\(T(n)=T(n-1)+O(1)\\)\n2. \\(T(n)=2T(n/2)+O(1)\\)\n3. \\(T(n)=2T(n/2)+O(n)\\)\n\n每道都只写这 5 行：\n\n```text\n第 i 层结点数：\n第 i 层每个结点规模：\n第 i 层单结点代价：\n第 i 层总成本：\n树高：\n```\n\n写 3 遍以后，你的“画乱”问题基本会明显减轻。\n\n---\n\n## 第四阶段：10～15 分钟，复盘错因\n\n把自己容易犯的错写成清单，最好控制在 5 条以内。比如：\n\n- 把先后循环看成乘法\n- 把嵌套循环看成加法\n- 忘记写平均情况的前提假设\n- 把 \\(O(n+m)\\) 乱化成 \\(O(n)\\)\n- 递归只看时间，不看栈空间\n\n这一步特别重要，因为你的问题很像“概念都见过，但错误会反复出现”。\n\n---\n\n# 四、你明天复习时最该抓的 3 个核心目标\n\n## 目标 1：看到代码能立刻判断是“加法结构”还是“乘法结构”\n\n这是复杂度基本功中的基本功。\n\n- 顺序执行 → 加\n- 嵌套执行 → 乘\n\n## 目标 2：看到递归式能立刻写出层数和每层成本\n\n别追求图画得美，追求“填空稳定”。\n\n## 目标 3：写答案时更规范\n\n特别是：\n\n- 最好/最坏/平均要说清场景\n- 平均复杂度要说清假设\n- 多变量复杂度不要乱省\n\n---\n\n# 五、我对你当前状态的结论\n\n如果一句话总结：\n\n> 你现在最大的短板不是知识空白，而是复杂度分析还没有形成“固定流程 + 标准表达”。\n\n这意味着你**很适合短时间提分**，因为这类问题不是靠长期积累，而是靠把方法练顺。\n\n资料中对递归已经给了几个很基础但很重要的支点：递归要有边界条件，否则会持续消耗栈空间；像 `T(n)=T(n-1)+O(1)` 这种形式可以得到线性时间 [1]。你现在要做的，就是把这些“点”连成“线”。\n\n---\n\n# 六、给你一个明天复习后的自测标准\n\n明天复习完，你检查自己能不能做到这 4 件事：\n\n1. 看到顺序查找，能马上说出最好/最坏/平均\n2. 看到 `1+2+...+n`，能立刻写出 \\(O(n^2)\\)\n3. 看到 `T(n)=T(n-1)+O(1)`，能立刻写出时间 \\(O(n)\\)、空间 \\(O(n)\\) [1]\n4. 看到 `O(n+m)`，知道默认不能乱并，尤其想到图里顶点和边是两个独立规模量 [2][3]\n\n如果这 4 条你都能稳定说出来，那你这块就算真正打稳了。\n\n如果你愿意，我下一条可以直接按你的薄弱点，给你做一份**“明天 30 分钟复杂度复习小卷”**，题量不大但非常针对。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "递归(Recursion).md",
+                  "summary": "1. 递归(Recursion)",
+                  "content": "目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多的重复计算, 这是一种“自顶向下”的调用过程 斐波那契数优化1 – 记忆化 用数组存放计算过的结果，避免重复计算 时间复杂度: O(n)，空间复杂度: O(n) 斐波那契数优化2 去除递归调用 时间复杂度: O(n), 空间复杂度: O(n) 斐波那契数优化3 由于每次运算只需要用到数组中的 2 个元素，所以可以使用滚动数组来优化 时间复杂度: O(n)，空间复杂度: O(1) 斐波那契数优化4 – 位运算取代模运算 乘、除、模运算效率较低，建议用其他方式取代 斐波那契数优化5 时间复杂度: O(n), 空间复杂度: O(1) 算法 – 上楼梯（跳台阶） 问题 楼梯有 n 阶台阶，上楼可以一步上 1 阶，也可以一步上 2 阶，走完 n 阶台阶共有多少种不同的走法？ 思路 假设 n 阶台阶有 f(n) 种走法，第 1 步有 2 种走法 (1) 如果上 1 阶，那就还剩 n – 1 阶，共 f(n – 1) 种走法 (2) 如果上 2 阶，那就还剩 n – 2 阶，共 f(n – 2) 种走法 所以 f(n) = f(n – 1) + f(n – 2) 代码 跟斐波那契数列几乎一样，因此优化思路也是一致的 算法 – 汉诺塔（Hanoi） 问题 编程实现把 A 的 n 个盘子移动到 C(盘子编号是[1, n]) 每次只能移动1个盘子 大盘子只能放在小盘子下面 情景1 – 1个盘子 情景2...",
+                  "source": "[1] 递归(Recursion).md",
+                  "score": 36.4,
+                  "metadata": {
+                    "path": "/递归(Recursion).md",
+                    "fileObjectId": "306ad9db-12af-42dd-a2b1-1e6082fe4d35",
+                    "chunkId": "519f9e70ce4c7d9b19053db3ebc154b3",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "递归(Recursion)",
+                        "1. 递归(Recursion)"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 922,
+                      "charEnd": 3788
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "summary": "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                  "content": "第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表示距离、代价等 无向图示例（社交网络）： 有向图示例（网页链接）： A --- B A → B | / | ↑ ↓ | / | D ← C C --- D 无向图：边没有箭头 有向图：边有方向 A-B 表示 A和B互为好友 A→B 表示 A链接到B 16.2 图的两种存储方式 计算机中存储图，主要有两种经典方式：邻接矩阵和邻接表。 16.2.1 邻接矩阵（Adjacency Matrix） 用一个 |V|×|V| 的二维数组 matrix 表示图。matrix[i][j] = 1（或权重值）表示从顶点 i 到顶点 j 有一条边；matrix[i][j] = 0 表示无边。 class GraphMatrix: \"\"\"基于邻接矩阵的图表示\"\"\" def __init__(self, num_vertices: int, directed: bool = False): self.n = num_vertices self.directed = directed # 创建 n×n 的零矩阵 self.matrix = [[0] * num_vertices for _ in range(num_vertices)] def add_edge(self, u: int, v: int, weight: int = 1): \"\"\"添加边 u → v\"\"\" self.matrix[u][v] = weight if not self.directed: self.matrix[v][u] = weight # 无向图：双向 def has_edge(self, u: int, v: int) -> bool: \"\"\"查询边是否存在 —— O(1)\"\"\" return self.matrix[u][v] != 0 def get_neighbors(self, u: int) -> list: \"\"\"获取所有邻居 —— O(V)\"\"\" neighbors = [] for v in range(self.n): if self.matrix[u][v] != 0: neighbors.append(v) return neighbors def degree(self, u: int) -> int: \"\"\"顶点的度\"\"\" return s...",
+                  "source": "[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                  "score": 30.4,
+                  "metadata": {
+                    "path": "/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md",
+                    "fileObjectId": "1f48e856-7aa2-4904-8aee-b3c90ad6e77e",
+                    "chunkId": "d169cc07cf0d8370f0c15f0a3e1cfe16",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 14,
+                      "lineEnd": 14,
+                      "headingPath": [
+                        "图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱",
+                        "1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 321,
+                      "charEnd": 28797
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "图论结构 - 菜鸟教程.md",
+                  "summary": "1. 图论结构 | 菜鸟教程",
+                  "content": "图论结构 在计算机科学中，图被广泛用于模拟社交网络（用户是点，好友关系是线）、网页链接（网页是点，超链接是线）、通信网络乃至路径规划等问题。 图就像是一张社交网络关系图： 节点（顶点）：社交网络中的每个人 边：人与人之间的关系（好友、关注等） 权重：关系的强度（亲密度、互动频率等） 想象一下你所在城市的交通网络：各个地点（如家、学校、商场）是点，连接这些地点的道路是线。图（Graph）就是这种点和线关系的数学抽象，它是用于表示实体间复杂关系的一种数据结构。 现实生活中的案例： 地图：城市是节点，道路是边，距离是权重 电路：元件是节点，导线是边，电阻是权重 互联网：网站是节点，链接是边，流量是权重 交通网络：车站是节点，线路是边，票价是权重 场景 其他结构 图结构 社交关系 难以表达复杂关系 自然表达多对多关系 路径规划 需要复杂的数据结构 直观表示网络和路径 依赖关系 难以表示循环依赖 轻松处理复杂依赖 网络分析 无法表达网络拓扑 完美描述网络结构 图的基本术语 术语 定义 生活比喻 符号表示 顶点（Vertex） 图中的基本单元 社交网络中的人 V, u, v 边（Edge） 连接两个顶点的线 两人之间的关系 E, (u,v) 度（Degree） 顶点连接的边数 一个人的好友数量 deg(v) 路径（Path） 顶点的序列 从A到B的路线 v₁→v₂→…→vₙ 环（Cycle） 起点和终点相同的路径 从家出发最终回家 v₁→v₂→…→v₁ 连通图 任意两点间都有路径 所有人都能互相联系 权重（Weight） 边的数值属性 两城市间的距离 w(u,v) 图的分类 分类标准 类型 特点 应用场景 方向性 无向图 边没有方向 好友关系、道路网络 有向图 边有方向 关注关系、工作流程 权重 无权图 所有边权重相同 社交网络关系 有权图 边有不同权重 地图距离、网络流量 连通性 连通图 任意两点可达 交通网络 非连通图 存在孤立点 社交群体 环 无环图 没有环路 任务依赖、家族树 有环图 包含环路 道路网络 图的表示方法 邻接矩阵 特性 描述 时间复杂度 空间复杂度 存储方式 二维矩阵 检查边存在 matrix[i][j] != 0 O(1) 添加边 matrix[i][j] = weight O(1) 删除边 matrix[i][j] = 0 O(1) 遍历邻接点 扫描一行/列 O(V) 空间占用 V×V矩阵 O(V²) 邻接表 特性 描述 时间复杂度 空间复杂度 存储方式 数组+链表 检查边存在 在链表中查找 O(deg(v)) 添加边 在链表中添加 O(1) 删除边 在链表中删除 O(deg(v)) 遍历邻接点 遍历链表 O(deg(v)) 空间占用 顶点数组+边链表 O(V+E) 图的基本概念 一个图 G 由两个集合构成： 顶点集 V (Vertex Set): 图中所有点的集合。 边集 E (Edge Set): 连接这些点的线的集合。一条边由其连接的两个顶点 (u, v) 表示。 实例 # 一个简单的图示例：用字典表示社交网络好友关系 # 顶点： Alice, Bob, Charlie, Diana # 边： 表示他们之间的好友关系 social_graph = { 'Alice': ['Bob', 'Charlie'], # Alice 是 Bob 和 Charlie 的好友 'Bob': ['Alice', 'Charlie', 'Diana'], 'Charlie': ['Alice', 'Bob'], 'Diana': ['Bob'] } print(f\"顶点（用户）: {list(social_graph.keys())}\") print(f\"Alice 的好友（边）: {social_graph['Alice']}\") 输出： 顶点（用户）: ['Alice', 'Bob', 'Charlie', 'Diana'] Alice 的好友（边）: ['Bob', 'Charlie'] 图的分类与重要概念 图可以根据其边的特性分为多种类型，理解这些是掌握图论的基础。 无向图 vs 有向图 类型 边（Edge）的特点 生活类比 示例 无向图 边没有方向，(A, B) 表示 A 和 B 互相连接。 双向友谊：如果 Alice 是...",
+                  "source": "[3] 图论结构 - 菜鸟教程.md",
+                  "score": 22.4,
+                  "metadata": {
+                    "path": "/图论结构 - 菜鸟教程.md",
+                    "fileObjectId": "3f41d4cf-1ecd-4bd9-8624-00c6c1953850",
+                    "chunkId": "c193276492b3bd4a01d6a793abf48fc7",
+                    "chunkIndex": 6,
+                    "locator": {
+                      "lineStart": 13,
+                      "lineEnd": 13,
+                      "headingPath": [
+                        "图论结构 | 菜鸟教程",
+                        "1. 图论结构 | 菜鸟教程"
+                      ],
+                      "paragraphIndex": 6,
+                      "chunkIndex": 6,
+                      "charStart": 289,
+                      "charEnd": 5084
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 5,
+              "answerCount": 5,
+              "errors": [
+                "turns 1-5: Invalid \\escape: line 1 column 160 (char 159)"
+              ]
+            },
+            "promptPreview": "当前专题：复杂度分析与递归基础\n\n学生本轮问题：根据我这轮问的问题，帮我总结一下复杂度这块我真正薄弱在哪里，明天应该怎么复习。\n\n可用资料片段：\n[1] 递归(Recursion).md (/递归(Recursion).md)\nchunkId: 519f9e70ce4c7d9b19053db3ebc154b3 / chunkIndex: 6\n摘要: 1. 递归(Recursion)\n原文片段: 目录 递归（Recursion） 实例分析 递归的基本思想 递归的使用规则 算法 – 斐波那契数列 fib函数的调用过程 斐波那契数优化1 – 记忆化 斐波那契数优化2 斐波那契数优化3 斐波那契数优化4 – 位运算取代模运算 斐波那契数优化5 算法 – 上楼梯（跳台阶） 问题 思路 代码 算法 – 汉诺塔（Hanoi） 问题 情景1 – 1个盘子 情景2 – 2个盘子 情景3 – 3个盘子 汉诺塔 – 递归思路 汉诺塔 – 实现 递归转非递归 递归转非递归方法 尾调用（Tail Call） 尾调用优化（Tail Call Optimization） 尾调用优化前的汇编代码（C++） 尾调用优化后的汇编代码（C++） 尾递归示例 递归（Recursion） 递归: 函数(方法)直接或间接调用自身 函数的调用过程 函数的递归调用过程 如果递归调用没有终止, 将会一直消耗栈空间, 最终导致栈内存溢出(Stack Overflow), 所以必需要有一个明确的结束递归的条件, 也叫作边界条件、递归基 实例分析 求 1+2+3+...+(n-1)+n 的和 (n>0) 实例1: 总消耗时间 T(n)= T(n−1)+O(1), 因此: 时间复杂度:O(n), 空间复杂度:O(n) 实例2: 时间复杂度: O(n), 空间复杂度: O(1) 实例3: 时间复杂度: O(1), 空间复杂度: O(1) 注意: 使用递归不是为了求得最优解, 是为了简化解决问题的思路, 代码会更加简洁; 递归求出来的很有可能不是最优解, 也有可能是最优解 递归的基本思想 拆解问题 把规模大的问题变成规模较小的同类型问题 规模较小的问题又不断变成规模更小的问题 规模小到一定程度可以直接得出它的解求解 由最小规模问题的解得出较大规模问题的解 由较大规模问题的解不断得出规模更大问题的解 最后得出原来问题的解 递归的使用规则 (1)明确函数的功能 先不要去思考里面代码怎么写,首先搞清楚这个函数的干嘛用的,能完成什么功能 (2)明确原问题与子问题的关系 寻找 f(n) 与 f(n – 1) 的关系 (3) 明确递归基(边界条件) 递归的过程中,子问题的规模在不断减小,当小到一定程度时可以直接得出它的解 寻找递归基,相当于是思考：问题规模小到什么程度可以直接得出解？ 算法 – 斐波那契数列 斐波那契数列：1、1、2、3、5、8、13、21、34 . . . F(1)=1，F(2)=1, F(n)=F(n-1)+F(n-2)（n>=3） 编写一个函数求第 n 项斐波那契数 根据递推式 T n = T n − 1 + T(n − 2) + O(1)，可得知时间复杂度：O(2n) 空间复杂度: O(n) 递归调用的空间复杂度 = 递归深度 * 每次调用所需的辅助空间 fib函数的调用过程 缺点: 出现了特别多...\n\n[2] 图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md (/图的表示与遍历 - 数据结构与算法 - YiteAI 工具箱.md)\nchunkId: d169cc07cf0d8370f0c15f0a3e1cfe16 / chunkIndex: 6\n摘要: 1. 图的表示与遍历 | 数据结构与算法 | YiteAI 工具箱\n原文片段: 第 16 章 图的表示与遍历 第十六章：图的表示与遍历 在前面的章节中，我们学习了各种线性和层次结构——数组、链表、树。这些结构有一个共同特点：它们的连接关系是\"规则的\"。数组中每个元素有前驱和后继，树中每个节点有一个父节点和若干子节点。但现实世界中，许多关系远比这些复杂——社交网络中的好友关系是多对多的、城市之间的道路网络是纵横交错的、互联网的网页通过超链接彼此指向。 图（Graph） 是描述这些复杂关系的终极数据结构。它由顶点（Vertex/Node） 和边（Edge） 组成，可以表达任意两个实体之间的关系。图论不仅是计算机科学的基础，更是离散数学中最富有成果的分支之一。 本章我们将解决三个核心问题：(1) 如何在计算机中高效地表示一个图？(2) 如何系统地访问图中的每一个顶点？(3) 遍历的过程能告诉我们关于图的哪些结构信息？ Level 1 · 你需要知道的 16.1 图的基本概念 定义：图 G = (V, E)，其中 V 是顶点集合，E 是边集合。每条边连接两个顶点。 根据边是否有方向，图分为两大类： 无向图（Undirected Graph）：边没有方向，(u, v) 和 (v, u) 是同一条边。例如：微信好友关系（互为好友）。 有向图（Directed Graph / Digraph）：边有方向，从 u 到 v 的边记作 (u, v)，u→v 和 v→u 是不同的边。例如：微博关注关系（A 关注 B，B 不一定关注 A）。 其他重要术语： 术语 含义 度（Degree） 与某顶点相连的边数。有向图中分入度和出度 路径（Path） 从顶点 u 到顶点 v 经过的顶点序列 环/回路（Cycle） 起点和终点相同的路径 连通（Connected） 无向图中任意两个顶点之间都有路径 强连通（Strongly Connected） 有向图中任意两个顶点之间都有有向路径 权重（Weight） 边上的数值，表"
+          },
+          "contentHash": "653e17a9d9af358d852a49dc4afa9f181664af5f83dbc6b7fd879399aa56221f"
+        }
+      ]
+    }
+  ]
+}

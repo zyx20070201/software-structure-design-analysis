@@ -1,0 +1,486 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,margin=25mm,footskip=12mm]{geometry}
+\usepackage{graphicx}
+\usepackage{array,longtable,booktabs,needspace}
+\usepackage[hidelinks]{hyperref}
+
+\IfFontExistsTF{Songti SC}{
+  \setCJKmainfont[BoldFont={Songti SC Bold},Script=Default]{Songti SC}
+}{
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+}
+\ctexset{
+  section = {name={,}, format=\raggedright\bfseries\zihao{4},
+             beforeskip=2.2ex, afterskip=1.1ex},
+  subsection = {format=\raggedright\bfseries\zihao{-4},
+                beforeskip=1.7ex, afterskip=.8ex},
+  figurename = 图
+}
+\linespread{1.10}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parskip}{.25ex}
+\setlength{\LTpre}{.8ex}
+\setlength{\LTpost}{1.1ex}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.19}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\pagestyle{plain}
+
+\newcommand{\reportsection}[2]{%
+  \phantomsection\pdfbookmark[0]{#1}{section-#2}\section*{#1}}
+\newcommand{\reportsubsection}[2]{%
+  \phantomsection\pdfbookmark[1]{#1}{subsection-#2}\subsection*{#1}}
+\newcommand{\casefield}[2]{\par\noindent\textbf{#1}\quad #2\par}
+\newcommand{\flowfield}[1]{\par\noindent\textbf{#1}\par\nobreak}
+\newcommand{\flowstep}[2]{%
+  \par\noindent\hangindent=2.4em\makebox[2.4em][l]{#1}#2\par}
+\newcommand{\usecasefigure}[2]{%
+  \par\addvspace{1ex}\noindent
+  \begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[width=.97\linewidth,height=.43\textheight,keepaspectratio]{#1}%
+    \par\vspace{.7ex}
+    {\small\refstepcounter{figure}\figurename~\thefigure\quad #2\par}
+  \end{minipage}\par\addvspace{1.1ex}}
+
+\title{实验二 用例建模分析\\[.55ex]{\large Synapse Link 智能学习辅助平台\\ 学习画像与个性化规划子系统}}
+\author{2428403041  于子强}
+\date{}
+\hypersetup{pdftitle={实验二 用例建模分析 学习画像与个性化规划子系统},pdfauthor={2428403041  于子强}}
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\reportsection{一\enspace 建模范围与功能分解}{1}
+
+Synapse Link 智能学习辅助平台服务于高校学生的个人课程学习。平台分为课程资源与智能学习工作台、学习画像与个性化规划两个子系统。本报告建模后者，承接实验一中从接收学习记录、形成画像到安排及修订计划的需求。
+
+画像与规划侧接收工作台保存的练习、卡片和代码实验记录，判定证据并维护当前学习状态。制定计划时读取当前课程可访问资料、图谱先修关系和有效画像。计划步骤可把学生带回工作台继续学习。
+
+\reportsubsection{1.1\enspace 自上而下分解}{1.1}
+
+先定位平台中的子系统，再按业务目标划分功能域。功能域继续分解为下列用例，可复用行为单列，并在关系图中标明。
+
+\begingroup\small
+\begin{longtable}{@{}P{0.20\dimexpr\linewidth-4\tabcolsep\relax}P{0.44\dimexpr\linewidth-4\tabcolsep\relax}P{0.36\dimexpr\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{功能域} & \textbf{目标与职责} & \textbf{用例编号} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{功能域} & \textbf{目标与职责} & \textbf{用例编号} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+学习证据与画像 & 接收并判定学习证据，展示和治理画像、记忆 & UC29 UC19 UC20 \\
+个性化学习计划 & 生成并确认计划，记录进度，比较、修订和回滚版本 & UC21 UC22 UC23 \\
+课程证据复用 & 复用工作台提供的限定范围资料证据 & UC25 \\
+\end{longtable}
+\endgroup
+
+\reportsubsection{1.2\enspace 行为者}{1.2}
+
+\begingroup\small
+\begin{longtable}{@{}P{0.25\dimexpr\linewidth-2\tabcolsep\relax}P{0.75\dimexpr\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{编号与角色} & \textbf{目标或支持范围} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{编号与角色} & \textbf{目标或支持范围} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A1 学生 & 查看证据及画像、管理记忆，生成与维护本人的学习计划。 \\
+A3 大模型服务 & 参与计划建议及解释（UC21、UC23）。 \\
+A4 检索增强服务 & 按可用性参与课程资料证据获取（UC25）。 \\
+工作台子系统 & 作为本子系统的协作行为者，提供可追溯的学习活动记录（UC29）。 \\
+\end{longtable}
+\endgroup
+
+工作台是平台内部的协作子系统，对本报告的建模边界而言是UC29的外部记录来源。计划侧自身产生的步骤反馈也可触发UC29。
+
+\reportsection{二\enspace 用例目录与建模约定}{2}
+
+\reportsubsection{2.1\enspace 用例目录}{2.1}
+
+\begingroup\small
+\begin{longtable}{@{}P{0.13\dimexpr\linewidth-4\tabcolsep\relax}P{0.61\dimexpr\linewidth-4\tabcolsep\relax}P{0.26\dimexpr\linewidth-4\tabcolsep\relax}@{}}
+\toprule
+\textbf{编号} & \textbf{用例名称} & \textbf{规约} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{编号} & \textbf{用例名称} & \textbf{规约} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC29 & 接收学习记录并更新画像 & 详细规约 \\
+UC19 & 查看学习画像与证据 & 详细规约 \\
+UC20 & 治理画像与长期记忆 & 详细规约 \\
+UC21 & 生成个性化学习计划 & 详细规约 \\
+UC22 & 跟踪计划步骤并反馈 & 详细规约 \\
+UC23 & 修订与回滚学习计划 & 详细规约 \\
+UC25 & 获取限定范围课程证据 & 公共规约与来源 \\
+\end{longtable}
+\endgroup
+
+\reportsubsection{2.2\enspace 用例关系与通用约束}{2.2}
+
+人形符号表示行为者，椭圆表示用例，矩形表示图中建模的边界。无箭头实线表示参与关系。«include»从包含方指向被包含方，表示正常事件流达到对应步骤时复用该行为。«extend»从扩展方指向基础用例，在指定扩展点满足条件时发生。
+
+\textbf{C1 访问权限}  用户已登录且对当前课程及操作对象有相应权限。资源打开、任务恢复及写入前应核查权限及对象状态。
+
+\textbf{C2 隐私与有效性}  画像、记忆、证据和计划按账户及课程限制访问。模型只接收当前目标所需且允许使用的信息。
+
+\textbf{C3 版本与进度}  处理失败保留最近有效画像、执行计划和已保存进度。同一反馈重试使用同一标识，刷新后可查已保存状态。
+
+\reportsection{三\enspace 用例图与关系}{3}
+
+图1展示学习证据与画像的范围和学生目标，图2展示计划管理，图3展示UC21复用工作台的课程资料证据。
+
+\usecasefigure{2428403041_于子强_实验2_figures/fig-01.png}{学习记录、画像与记忆用例图}
+
+\usecasefigure{2428403041_于子强_实验2_figures/fig-02.png}{计划生成、进度与版本用例图}
+
+\reportsubsection{3.1\enspace 课程证据复用与需求追踪}{3.1}
+
+\usecasefigure{2428403041_于子强_实验2_figures/fig-03.png}{计划生成获取限定范围课程证据的包含关系}
+
+UC21的成功路径固定执行UC25，以获得当前课程的有权访问资源和可定位证据。UC25可返回资料缺口。先修关系由工作台图谱提供，计划生成按其核查状态和有效画像判断学习顺序。
+
+UC27与UC22保存记录后交给UC29判定。学生在UC22可以选择由UC28打开工作台资源。以上衔接通过活动记录或资源引用表达。
+
+\begingroup\small
+\begin{longtable}{@{}P{0.50\dimexpr\linewidth-2\tabcolsep\relax}P{0.50\dimexpr\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{画像与规划实验一来源} & \textbf{对应用例} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{画像与规划实验一来源} & \textbf{对应用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+学习记录与证据 & UC29 \\
+画像展示与更新 & UC19、UC20、UC29 \\
+生成计划与查看依据 & UC21、UC25 \\
+执行步骤与记录反馈 & UC22、UC29，协作UC28 \\
+修订、确认与版本回滚 & UC23 \\
+性能与非功能需求 & C1至C3及UC19至UC23、UC29的异常处理 \\
+子系统协作场景 & UC19、UC21至UC23、UC29 \\
+\end{longtable}
+\endgroup
+
+\Needspace{9\baselineskip}
+
+\reportsection{四\enspace 用例规约}{4}
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.1\enspace UC29 接收学习记录并更新画像}{4.1}
+
+\casefield{用例名称}{UC29 接收学习记录并更新画像}
+
+\casefield{用例简述}{接收可追溯活动，识别有效证据并形成有依据的学习状态。 接收UC27及UC22的结果。UC19查询状态，UC20约束状态使用。}
+
+\casefield{参与者}{课程资源与智能学习工作台子系统，负责提供学习活动记录。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{核对账户、课程、版本和来源，按来源类型与记录标识检查重复。}
+
+\flowstep{2.}{保存接收结果，区分活动事实、可用于判断的证据及仍待核查的关联。}
+
+\flowstep{3.}{结合多次有效表现计算近期状态。相互矛盾的记录保留时间与来源，并降低结论确定性。}
+
+\flowstep{4.}{按UC20的有效治理状态更新画像，保留学生确认或冻结的值，排除已停用或删除的依据。}
+
+\flowstep{5.}{记录最近一次有效更新时间。学生可经UC19查询判断及证据。}
+
+\casefield{前置事件流}{记录带有可核对的账户和课程归属。原活动或计划反馈已保存。 UC27已保存练习、卡片或代码结果，或UC22已保存步骤反馈。未处理完成的记录可重试。 本次所需信息包括记录标识、课程、来源类型、发生时间、对象及版本、实际结果和可选知识点关联。}
+
+\casefield{后置事件流}{接收结果可追溯，符合条件的新证据进入画像计算，同一记录只计一次。 将记录接收与画像更新时间分别反馈。学生的明确纠正优先于系统推断。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{同一记录重复到达。使用原接收结果。上次更新失败时从已有记录继续。}
+
+\flowstep{2a}{缺少概念依据、仅打开资源或仅有代码超时。保留活动事实，暂停据此推断掌握程度。}
+
+\flowstep{3a}{只有一次失误。可提示近期困难，等待更多可核对表现再形成持续判断。}
+
+\flowfield{异常事件流}
+
+\flowstep{4a}{画像更新失败。保留原活动、已接收记录与最近一次有效画像，允许按原标识重算。}
+
+\par\noindent 处理失败可辨认。原记录和有效画像仍可查阅。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.2\enspace UC19 查看学习画像与证据}{4.2}
+
+\casefield{用例名称}{UC19 查看学习画像与证据}
+
+\casefield{用例简述}{了解系统如何描述当前学习状态，并检查各项判断的证据。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统加载当前课程的近期状态、稳定画像及长期记忆，并显示最近一次有效更新时间。}
+
+\flowstep{2.}{学生按维度或时间查看目标、偏好、困难与近期变化。}
+
+\flowstep{3.}{系统展示条目来源、更新时间、可信程度及相关证据。}
+
+\flowstep{4.}{学生展开对应的原题、卡片复习、代码实验或计划步骤反馈，核查来源与它支持的判断范围。}
+
+\flowstep{5.}{学生发现不准确项时可进入UC20，或带着当前状态提出学习目标。}
+
+\casefield{前置事件流}{满足C1。学习数据可读取。没有证据时允许空状态。 学生打开画像、时间线或学习状态页面。 本次所需信息包括画像维度、时间范围、需要核查的条目。}
+
+\casefield{后置事件流}{学生能够辨认画像依据与局限。 仅展示本人当前课程数据。查看画像本身不形成新的知识掌握证据。}
+
+\flowfield{备选事件流}
+
+\flowstep{1a}{尚无充分证据。说明暂无可靠画像，不生成确定能力标签。}
+
+\flowstep{3a}{证据冲突或置信不足。并列显示限制，不隐藏冲突。}
+
+\flowfield{异常事件流}
+
+\flowstep{4a}{原记录已删除或不可访问。标明来源状态，不显示越权内容。}
+
+\par\noindent 查询不改变原证据，不自动将短期状态升级为稳定画像。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.3\enspace UC20 治理画像与长期记忆}{4.3}
+
+\casefield{用例名称}{UC20 治理画像与长期记忆}
+
+\casefield{用例简述}{纠正不准确判断，并控制画像或记忆的保留、使用与更新。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示条目内容、来源和当前状态。}
+
+\flowstep{2.}{学生选择治理动作，填写修正内容或确认影响。}
+
+\flowstep{3.}{系统校验操作对象，保存纠正或控制记录。}
+
+\flowstep{4.}{系统刷新展示，并使后续问答、生成和计划读取最新有效结果。已经生成的计划保留其可追溯的依据记录。}
+
+\flowstep{5.}{学生重新查看时能辨认条目内容及冻结、停用或删除结果。}
+
+\casefield{前置事件流}{满足C1。条目存在且可由本人管理。 学生选择纠正、编辑、删除、停用或冻结条目。 本次所需信息包括条目标识、修改内容、治理动作与必要说明。}
+
+\casefield{后置事件流}{治理记录生效。被删除或明确停用的信息不再作为有效个性化依据。 冻结仅限制继续更新，不自动等于停用。删除、停用和冻结必须区分。用户明确修正优先于未经确认的推断。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{学生取消。条目与控制状态保持不变。}
+
+\flowfield{异常事件流}
+
+\flowstep{3a}{条目已变化或不存在。提示刷新后确认，不覆盖其他有效修正。}
+
+\flowstep{4a}{治理保存失败。不宣称已停用，提示重试并保留输入。}
+
+\par\noindent 原有效状态保留，失败不产生表面删除而实际继续使用的不一致结果。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.4\enspace UC21 生成个性化学习计划}{4.4}
+
+\casefield{用例名称}{UC21 生成个性化学习计划}
+
+\casefield{用例简述}{根据目标、时间和课程依据形成可执行的阶段性学习路径。 包含UC25获取限定范围课程证据。}
+
+\casefield{参与者}{学生，大模型服务，检索增强服务通过UC25参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{学生输入目标与时间要求，系统检查约束是否清晰。}
+
+\flowstep{2.}{系统经UC25取得当前课程的授权资料及可定位来源，读取工作台提供的概念和先修关系，并获取有效画像。}
+
+\flowstep{3.}{系统结合目标、可用时间和已核查的先修关系编排阶段，标出先修缺口、建议资源、预计耗时和完成条件。}
+
+\flowstep{4.}{系统展示草案、完成条件、来源和资料缺口，学生检查并确认保存。}
+
+\flowstep{5.}{系统保存计划及依据，返回可查看和执行的计划入口。}
+
+\casefield{前置事件流}{满足C1。目标与主要约束可理解，允许画像或图谱不完整但须说明限制。 学生提交学习目标与时间约束并请求生成计划。 本次所需信息包括学习目标、可用时间、约束、资料范围和有效学习状态。}
+
+\casefield{后置事件流}{正式计划保存，阶段、资源、完成条件和依据可查看。 明确目标与约束优先。先修补充须先于依赖内容。生成计划不代表学生已开始或完成步骤。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{图谱待核查、缺少证据或画像不足。标明依据与缺口，使用可靠资料和学生明确输入继续生成可说明的安排。}
+
+\flowstep{4a}{学生不接受草案。修改要求或退出。未确认草案不替换已有正式计划。}
+
+\flowstep{3a}{时间不足。标明优先步骤和暂缓内容，供学生确认。}
+
+\flowfield{异常事件流}
+
+\flowstep{1a}{时间或目标矛盾。请求调整，保留输入。}
+
+\par\noindent 原计划及其完成记录保持不变。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.5\enspace UC22 跟踪计划步骤并反馈}{4.5}
+
+\casefield{用例名称}{UC22 跟踪计划步骤并反馈}
+
+\casefield{用例简述}{从已确认的计划进入学习活动，保存步骤状态及学生反馈。 学生可经UC28打开工作台资源。状态保存后，反馈交给UC29处理。两处衔接均通过业务数据表达。}
+
+\casefield{参与者}{学生。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示阶段、目标概念、推荐资源及完成条件。}
+
+\flowstep{2.}{学生选择步骤资源时，计划以当前课程和资源引用打开工作台（UC28）。返回计划时仍能找到原步骤。}
+
+\flowstep{3.}{学生依据实际情况提交进行中、受阻、已完成或已跳过状态及反馈。}
+
+\flowstep{4.}{系统保存步骤状态和反馈，关联提交标识、当时计划版本、步骤和时间，将可追溯反馈交给UC29处理。}
+
+\flowstep{5.}{系统刷新进度和后续入口。需要改变路线时由学生进入UC23。}
+
+\casefield{前置事件流}{满足C1。计划版本及步骤存在。 学生打开当前计划、选择步骤入口或提交步骤状态。 本次所需信息包括课程、计划版本、步骤、状态、反馈说明和提交标识。}
+
+\casefield{后置事件流}{步骤状态与反馈保存且可追溯到版本。 跳过不等同于掌握。计划变更和进度更新分别管理。}
+
+\flowfield{备选事件流}
+
+\flowstep{3a}{学生未确认完成。系统不因打开资料或停留时长自动标记完成。}
+
+\flowstep{4a}{同一反馈重复提交时，系统使用原反馈标识返回既有结果。}
+
+\flowstep{4b}{画像尚未更新。已保存的计划进度继续可查，画像侧可以按原反馈标识重试。}
+
+\flowfield{异常事件流}
+
+\flowstep{2a}{推荐资源失效。标明缺口，其他步骤仍可查看。}
+
+\flowstep{4c}{网络中断或保存失败时，系统保留原进度并提示使用原反馈标识重试。}
+
+\par\noindent 原有效进度不被失败请求破坏。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.6\enspace UC23 修订与回滚学习计划}{4.6}
+
+\casefield{用例名称}{UC23 修订与回滚学习计划}
+
+\casefield{用例简述}{在保留历史进度的前提下调整学习路线或恢复旧版本。}
+
+\casefield{参与者}{学生，大模型服务仅参与解释或建议生成。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{系统展示当前计划、来源、状态与可用版本。}
+
+\flowstep{2.}{学生指定阶段或整份计划，提出新要求。系统按需解释原依据。}
+
+\flowstep{3.}{系统展示候选修订或历史版本，与当前版本逐项比较保留、新增、调整或暂缓的步骤，并说明原因。}
+
+\flowstep{4.}{学生确认后，系统复核资源和期间新增进度，保存新版本或切换有效版本，并保留历史反馈。}
+
+\flowstep{5.}{系统展示生效版本、继承的进度及需要重新核实的步骤。}
+
+\casefield{前置事件流}{满足C1。当前计划存在。回滚时有可访问的历史版本。 学生请求解释、局部修改、整份修订或回滚计划。 本次所需信息包括目标版本、修改意图、新约束或反馈。}
+
+\casefield{后置事件流}{确认的新安排或历史版本生效，原版本及反馈可追溯。 回滚不把之后发生的学习事实抹除。步骤内容发生变化时，旧完成状态不能无条件套用到新任务。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{只请求解释。返回依据说明，不修改正式计划。}
+
+\flowstep{3a}{建议不符合约束。学生修改要求或退出，不自动生效。}
+
+\flowstep{4b}{候选生成后原版本出现新进度或引用变化。展示受影响步骤和新增记录，请学生重新确认。}
+
+\flowfield{异常事件流}
+
+\flowstep{4a}{目标版本失效或保存失败。保留当前有效计划，提示处理原因。}
+
+\par\noindent 当前计划不被未确认建议替换，完成记录不丢失。\par
+
+\Needspace{7\baselineskip}
+
+\reportsubsection{4.7\enspace UC25 获取限定范围课程证据}{4.7}
+
+\casefield{用例名称}{UC25 获取限定范围课程证据}
+
+\casefield{用例简述}{生成个性化学习计划（UC21）时，复用工作台提供的课程资料证据获取行为，取得可推荐资源与可定位来源。}
+
+\casefield{参与者}{课程资源与智能学习工作台子系统。检索增强服务按可用性参与。}
+
+\flowfield{正常事件流}
+
+\flowstep{1.}{检查账户和课程归属，确定本次可使用的资料范围。}
+
+\flowstep{2.}{读取指定资料，按任务检索相关内容并核验来源状态。}
+
+\flowstep{3.}{返回可用资源标识、定位及资料缺口，由UC21组织步骤和推荐。}
+
+\casefield{前置事件流}{UC21已明确学习目标。系统已取得账户、课程及允许使用的资料范围，并满足C1。}
+
+\casefield{后置事件流}{UC21取得课程资源标识、来源位置及检索状态，按实际结果编排计划步骤。}
+
+\flowfield{备选事件流}
+
+\flowstep{2a}{资料未索引、失效或无命中时，系统返回其余可访问的证据，并标明资料缺口。}
+
+\flowfield{异常事件流}
+
+\flowstep{1a}{发现越权资料时，系统拒绝对应访问，保护目标内容和元数据。}
+
+\flowstep{2b}{检索增强服务不可用时，系统返回仍能取得的授权证据，标明降级状态。}
+
+\Needspace{9\baselineskip}
+
+\reportsection{五\enspace 子系统协作与场景核查}{5}
+
+\begingroup\small
+\begin{longtable}{@{}P{0.45\dimexpr\linewidth-2\tabcolsep\relax}P{0.55\dimexpr\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{两份报告中的用例} & \textbf{传递内容与职责} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{两份报告中的用例} & \textbf{传递内容与职责} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC27 记录学习活动反馈\newline{}\ensuremath{\rightarrow} UC29 接收学习记录并更新画像 & 工作台提供课程、事件标识、实际结果、时间、资源版本、来源及可核对的知识点。UC29接受同一标识的重试，画像处理延迟时原活动仍可回查。 \\
+UC17 构建与更新课程知识图谱、UC18 探索与维护知识概念、UC25 获取限定范围课程证据\newline{}\ensuremath{\rightarrow} UC21 生成个性化学习计划 & 工作台提供可访问的资源引用、可定位资料片段和带核查状态的先修关系。规划侧据此提示先修及资料缺口。 \\
+UC22 跟踪计划步骤并反馈\newline{}\ensuremath{\rightarrow} UC28 打开计划推荐资源 & 学生从计划进入资料、工作台或练习。入口传递课程和资源引用，访问时重新核验。进度由学生在UC22确认。 \\
+UC20 治理画像与长期记忆\newline{}\ensuremath{\rightarrow} UC09 进行课程或现场问答、UC12 生成个性化学习资源 & 问答和生成按权限读取当前有效画像。停用或删除条目退出后续上下文，冻结条目按确认值读取。 \\
+UC10 执行智能体学习任务\newline{}\ensuremath{\rightarrow} UC23 修订与回滚学习计划 & 任务涉及调整计划时请求候选建议，由学生在规划侧比较并确认后生效。 \\
+\end{longtable}
+\endgroup
+
+\reportsubsection{5.1\enspace 场景核查：图的遍历复习}{5.1}
+
+学生在工作台完成广度优先遍历练习。UC29接收结果，UC19展示当前困难和原题来源。学生通过UC21填写目标与时间。规划侧读取图谱中队列到广度优先遍历的先修关系，提出先复习队列再补练的安排。学生确认后，通过UC22进入对应练习并记录步骤结果。
+
+核查同一次答题重复送达时，画像只计一次。学生缩短可用时间后，UC23展示版本差异及保留、调整或暂缓的步骤。学生取消时继续执行原版本，回滚后仍能追溯各版本上的进度和尝试。
+
+\end{document}

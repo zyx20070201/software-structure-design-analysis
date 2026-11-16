@@ -1,0 +1,590 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,top=23mm,bottom=22mm,left=25mm,right=25mm,footskip=11mm]{geometry}
+\usepackage{graphicx,array,longtable,booktabs,needspace}
+\usepackage[hidelinks]{hyperref}
+
+\IfFontExistsTF{Songti SC}{
+  \setCJKmainfont[BoldFont={Songti SC Bold},Script=Default]{Songti SC}
+}{
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+}
+
+\ctexset{
+  section = {format=\raggedright\bfseries\zihao{4},
+             beforeskip=2ex, afterskip=1ex},
+  subsection = {format=\raggedright\bfseries\zihao{-4},
+                beforeskip=1.4ex, afterskip=.65ex},
+  figurename = 图
+}
+\linespread{1.08}
+\setlength{\emergencystretch}{1.25em}
+\setlength{\parskip}{.15ex}
+\setlength{\LTpre}{.55ex}
+\setlength{\LTpost}{.75ex}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt plus 1fil}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\newlength{\tableusablewidth}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\pagestyle{plain}
+
+\newcommand{\reportsection}[2]{%
+  \Needspace{6\baselineskip}\phantomsection
+  \pdfbookmark[0]{#1}{section-#2}\section*{#1}}
+\newcommand{\reportsubsection}[2]{%
+  \phantomsection\pdfbookmark[1]{#1}{subsection-#2}\subsection*{#1}}
+\newcommand{\domainfigure}[2]{%
+  \par\addvspace{.4ex}%
+  \noindent\begin{minipage}{\linewidth}\centering
+    \includegraphics[width=\linewidth,height=.54\textheight,keepaspectratio]{#1}\par
+    \vspace{.65ex}%
+    \small\refstepcounter{figure}\figurename~\thefigure\quad #2\par
+  \end{minipage}\par\addvspace{.65ex}}
+
+\title{实验三 静态领域建模分析\\[.55ex]{\large Synapse Link 智能学习辅助平台\\ 课程资源与智能学习工作台子系统}}
+\author{2412411001  朱业鑫}
+\date{}
+\hypersetup{pdftitle={实验三 静态领域建模分析 课程资源与智能学习工作台子系统},pdfauthor={2412411001  朱业鑫}}
+\begin{document}
+\maketitle
+
+\reportsection{一\enspace 建模目标与范围}{1}
+
+本报告对应实验一的需求分析与实验二的用例规约。主要围绕课程资料进入、学习现场恢复、智能体受控执行、资源生成和学习实践，识别需要保存的事件、对象职责与生命周期。图谱和活动记录为画像与规划侧提供共同的课程依据。
+
+\begingroup\small
+\setlength{\tableusablewidth}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.200\tableusablewidth}P{0.480\tableusablewidth}P{0.320\tableusablewidth}@{}}
+\toprule
+\textbf{功能域} & \textbf{领域建模内容} & \textbf{实验二用例} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{功能域} & \textbf{领域建模内容} & \textbf{实验二用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+账户与资料 & 课程归属、目录、资源修订、解析索引与媒体处理 & UC01至UC06 \\
+现场与问答 & 工作台、课程会话、限定范围的问答与计划入口 & UC07至UC09、UC28 \\
+智能体与生成 & 任务、审批、制品校验保存、版本与导出 & UC10至UC13、UC26 \\
+实践与记录 & 练习、卡片、代码实验及原始活动事实 & UC14至UC16、UC27 \\
+图谱与证据 & 课程概念、来源、先修关系与限定范围证据 & UC17、UC18、UC25 \\
+运行维护 & 部署能力检查、备份与恢复 & UC24 \\
+\end{longtable}
+\endgroup
+
+
+\reportsubsection{1.1\enspace 对象范围与编号}{1.1}
+
+建模31个具体实体、1个抽象实体、6个值对象和3项业务服务，另列1个协作引用类型及56条结构关系。两个子系统在课程证据获取、学习记录交付和计划入口三处交换带子系统归属的业务数据。
+
+\reportsubsection{1.2\enspace 协作边界}{1.2}
+
+UC25提供课程资料和可定位证据，图谱提供概念及有方向的先修关系。UC27保存活动后向UC29交付事实；工作台可按授权读取有效画像辅助生成。规划侧经UC22发起的资料入口由UC28解析并打开，返回计划后由学生提交步骤进度。
+
+\reportsection{二\enspace 图符与建模约定}{2}
+
+\begingroup\small
+\setlength{\tableusablewidth}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{longtable}{@{}P{0.280\tableusablewidth}P{0.720\tableusablewidth}@{}}
+\toprule
+\textbf{表示} & \textbf{语义} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{表示} & \textbf{语义} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+三层矩形 & 依次为类型和类名、代表性属性、业务职责。完整语义见类字典。 \\
+«entity» & 由稳定的业务标识区分对象。 \\
+«entity · abstract» & 抽象实体类，通过具体子类实例化。 \\
+«valueObject» & 按值比较，无独立业务身份。 \\
+«domainService» & 承载跨对象的业务职责，与持久化实体协作。 \\
+普通实线 & 关联。无箭头时未指定实现层的导航方向。 \\
+实心菱形 & 组合，菱形在整体端，每个部件同一时刻只有一个组合所有者。 \\
+空心三角实线 & 泛化，三角指向父类。 \\
+虚线开口箭头 & 使用依赖，箭头由服务指向其使用的对象类型。 \\
+带下划线的对象名称 & 表示某一时刻的具体实例，分隔线下列出属性槽。 \\
+\end{longtable}
+\endgroup
+
+
+\noindent\textbf{关联多重性}\quad 1表示恰好一个，0..1表示可选一个，0..*表示零到多个，1..*表示至少一个。标注限定相对对象可关联到该端的对象数。例如R12中每个绑定引用一个资源，一个资源可以被多个绑定引用。
+
+\reportsection{三\enspace 从业务过程识别领域类}{3}
+
+\begingroup\small
+\setlength{\tableusablewidth}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{longtable}{@{}P{0.240\tableusablewidth}P{0.760\tableusablewidth}@{}}
+\toprule
+\textbf{业务过程} & \textbf{领域类及拆分理由} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{业务过程} & \textbf{领域类及拆分理由} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+导入与解析 & 用修订固定内容，分别保存解析任务和带位置的知识片段。 \\
+现场与问答 & 工作台通过资源绑定引用资料，以面板和布局恢复现场，课程会话保存消息。 \\
+行动与生成 & 审批决定绑定具体提议；制品版本固定内容及依据，载体和渲染有独立状态。 \\
+实践与图谱 & 保留作答、复习和运行实际结果，分别建模课程概念、关系及其来源。 \\
+\end{longtable}
+\endgroup
+
+
+\Needspace{\dimexpr 0.483\textheight+7\baselineskip\relax}
+
+\reportsection{四\enspace 分领域类图与解释}{4}
+
+\Needspace{\dimexpr 0.483\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.1\enspace 课程空间、目录与资源身份}{4.1}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-01.png}{课程空间、目录与资源身份类图}
+
+\noindent\textbf{用例及关系}\quad UC01至UC04；UC08　；　R01至R06
+
+用户通过课程空间组织长期学习资料。资源节点抽象出稳定身份、名称和路径，文件夹与学习资源通过泛化复用这些语义。文件夹负责组织，学习资源拥有可处理的内容，因此二者不是同一种业务对象的两个页面。
+
+父目录采用普通关联，规定子节点至多一个父目录、父子同课程且无环；资源移动改变位置而不改变身份。学习资源与资源修订采用组合，表示修订描述专属于该资源。图中的泛化集互斥且完备，资源节点本身不实例化。
+
+\Needspace{\dimexpr 0.483\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.2\enspace 内容修订、处理任务与知识片段}{4.2}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-02.png}{内容修订、处理任务与知识片段类图}
+
+\noindent\textbf{用例及关系}\quad UC05 UC06 UC25　；　R06至R09
+
+解析、向量索引、转写或关键帧分析都针对确定的资源内容。资源处理任务因此关联资源修订，而不只关联一个会不断变化的文件名。每次任务分别保存阶段结果、错误和部分可用状态。
+
+知识片段从特定修订派生，来源定位用值对象保存页段、时码等位置。修订失效时应使相关片段失效；不能把旧片段冒充新资料的索引结果。历史修订只保证标识和指纹可追溯，不据此承诺系统永久保存全部历史正文。
+
+\Needspace{\dimexpr 0.483\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.3\enspace 工作台、资源绑定与面板}{4.3}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-03.png}{工作台、资源绑定与面板类图}
+
+\noindent\textbf{用例及关系}\quad UC07 UC08　；　R10至R15
+
+工作台表达一个可恢复的学习现场，拥有面板和资源绑定。绑定不是资料副本，而是对课程资源的引用，角色、置顶和顺序属于这次引用关系，因此需要独立为资源绑定类。
+
+面板可以展示一个学习资源，也可以是没有文件引用的助手等交互单元；面板布局是位置和尺寸的值。删除工作台可清理独占的面板和绑定，课程资料仍由课程持有，不能沿绑定关联推导出级联删除。
+
+\Needspace{\dimexpr 0.483\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.4\enspace 课程会话与任务范围}{4.4}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-04.png}{课程会话与任务范围类图}
+
+\noindent\textbf{用例及关系}\quad UC09 UC10 UC25　；　R10 R16至R20
+
+课程会话保留问答历史，始终具有课程归属，可选择关联一个工作台。消息是会话的组成部分；同一课程下的不同现场可以保留独立会话，工作台删除后会话仍可作为课程历史存在。
+
+智能体任务是会话内围绕一次目标的持续行动，资料范围记录开始执行时确认的允许集与排除集。任务恢复需要重新校验权限，页面切换不能静默扩大已固定范围。会话、消息和任务因此分别建模，不能合成一个聊天文本字段。
+
+\Needspace{\dimexpr 0.540\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.5\enspace 受控行动、审批与证据集合}{4.5}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-05.png}{受控行动、审批与证据集合类图}
+
+\noindent\textbf{用例及关系}\quad UC10 UC11 UC25　；　R20至R29；图中省略用户类及R23连线
+
+任务拥有动作提议和执行记录。提议固定目标与内容指纹，等待审批时没有审批决定；批准后也必须核对当前执行内容。纯读取可形成执行记录而不关联提议。R25描述一次业务动作的执行结果，底层调用重试不得造成重复写入。
+
+证据集合保存支持材料、缺口和获取范围，条目可以为空。这里的证据条目描述课程内容的依据，学习者证据则描述对学生状态的诊断依据，二者不能混同。审批决定的作出者通过R23关联有权用户。
+
+\Needspace{\dimexpr 0.483\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.6\enspace 生成制品、版本与文件载体}{4.6}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-06.png}{生成制品、版本与文件载体类图}
+
+\noindent\textbf{用例及关系}\quad UC12 UC13 UC26　；　R30至R36
+
+生成制品表示持续使用的学习产物，制品版本保留某次确认内容、来源、生成规格与渲染状态。笔记、导图、测验、卡片、代码实验、课件和交互式讲解首先按类型与生成规格区分；没有足够替代语义时，不人为建立七个继承层次。
+
+制品与学习资源通过可选文件载体关联，二者不是继承关系。内容保存成功而渲染失败时，正式版本可保留并标记失败阶段。当前版本必须属于该制品的版本集合；旧版不一定是当前版本，因此R36在制品端为0..1。
+
+\Needspace{\dimexpr 0.540\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.7\enspace 学习实践与反馈来源}{4.7}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-07.png}{学习实践与反馈来源类图}
+
+\noindent\textbf{用例及关系}\quad UC14 UC15 UC16 UC27　；　R37至R45；R43另见关系表
+
+一轮练习作答固定测验版本并拥有单题作答项；代码运行固定代码实验版本，同时保留实际代码和输入。卡片组拥有卡片，卡片复习记录对应当时卡片内容。作答、复习和运行不能用一个“学习次数”字段替代。
+
+作答、复习和运行可各自产生学习事件。一次工作台反馈对应一种实际来源，尚未记录时关联可以为空。同次提交或交付重试沿用事件标识，画像侧UC29按该标识接收。单次翻面或执行超时可以保留为活动事实，掌握程度由有效证据判定。
+
+\Needspace{\dimexpr 0.483\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.8\enspace 课程概念、关系与来源支持}{4.8}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-08.png}{课程概念、关系与来源支持类图}
+
+\noindent\textbf{用例及关系}\quad UC17 UC18 UC25　；　R47至R52
+
+课程概念表示规范化的语义节点，概念关系是承载类型和置信度的关系实体。R48与R49分别是关系的起点与终点角色：一条关系各有一个起点概念和终点概念，同一概念可以参与多条入向或出向关系。
+
+先修关系统一按前置概念指向后继概念解释。概念来源绑定记录支持角色、置信度和定位值；只有文件型且仍有效的来源才可解析到资源修订。来源失效后标明不可访问，不能为了维持非空关联而伪造有效资源。
+
+\Needspace{\dimexpr 0.324\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.9\enspace 运行能力与备份边界}{4.9}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-09.png}{运行能力与备份边界类图}
+
+\noindent\textbf{用例及关系}\quad UC24　；　R69
+
+服务能力是系统掌握的模型、检索、媒体、渲染或执行能力描述，记录配置类别、可用性和诊断结果。实验二中的外部服务仍是边界外支持行为者，不能把它们与内部能力状态实体合并。
+
+备份快照拥有一组清单项，清单核对业务数据与文件的对象键、版本和指纹；它不组合拥有在线课程资源。恢复先核验完整性与版本对应，再控制冲突写入。这里承接维护用例的分析需求，不宣称已有独立学生备份页面或快照数据库表。
+
+\Needspace{\dimexpr 0.324\textheight+4\baselineskip\relax}
+
+\reportsubsection{4.10\enspace 计划推荐资源与学习现场}{4.10}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-10.png}{计划推荐资源与学习现场类图}
+
+\noindent\textbf{用例及关系}\quad UC28，衔接UC22　；　R67 R74 R75
+
+一次计划跳转由计划步骤D37发起。步骤可引用多个学习资源D05和生成制品D19，也可指定一个工作台D09。同一目标可以供多个步骤使用；这些关系都是普通关联，资源、制品和工作台仍按课程空间管理。
+
+打开目标时检查课程归属、当前权限和可用状态。练习入口定位到可用制品版本，之后实际作答固定所用版本。返回入口保留计划版本与步骤的定位；目标被删除或访问被拒绝时，学生可回到原步骤。打开目标后，进度仍由UC22处理。
+
+\Needspace{\dimexpr 0.483\textheight+4\baselineskip\relax}
+
+\reportsection{五\enspace 跨对象业务服务}{5}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-11.png}{业务服务及代表性使用依赖}
+
+\begingroup\small
+\setlength{\tableusablewidth}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.270\tableusablewidth}P{0.570\tableusablewidth}P{0.160\tableusablewidth}@{}}
+\toprule
+\textbf{领域服务} & \textbf{职责} & \textbf{用例} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{领域服务} & \textbf{职责} & \textbf{用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+S01 课程证据获取 & 固定允许范围，核对读权限并定位证据或返回缺口。 & UC25 \\
+S02 智能体行动协调 & 校验任务范围、动作摘要、具体审批与执行结果。 & UC10、UC11 \\
+S03 学习资源生成 & 使用已确认参数，校验内容与来源并保存版本。 & UC12、UC26 \\
+\end{longtable}
+\endgroup
+
+
+生成服务根据当前参数、授权证据及有效画像选取依据；画像不可用时，使用能够说明的默认设置。图中箭头表示使用关系。
+
+\Needspace{\dimexpr 0.540\textheight+7\baselineskip\relax}
+
+\reportsection{六\enspace 对象图与场景核查}{6}
+
+\Needspace{\dimexpr 0.540\textheight+4\baselineskip\relax}
+
+\reportsubsection{6.1\enspace 尚未批准的智能体写入}{6.1}
+
+\domainfigure{2412411001_朱业鑫_实验3_figures/figure-12.png}{等待保存练习审批时的局部对象快照}
+
+用户u1在数据结构课程ws1内使用会话cs1，任务t1锁定资料F1，取得证据ev1，形成指纹H1的练习保存提议p1。此时R22与R25的关联均为空，审批决定、写入结果和正式制品尚未出现。批准后，执行记录须能核对同一目标、范围和指纹；拒绝后保留决定及任务状态。
+
+\reportsubsection{6.2\enspace 协作场景核查}{6.2}
+
+学生从计划步骤打开已有BFS练习。若目标失效，返回位置仍指向原计划步骤。学生再次实际作答时产生新学习事件；同一次结果交付重试则继续使用原标识。
+
+\reportsection{七\enspace 领域类字典}{7}
+
+下表给出类的关键属性、职责、约束及实现对应。D29的事件标识及来源随已保存事实在两个子系统间传递。
+
+\begingroup\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tableusablewidth}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.235\tableusablewidth}P{0.530\tableusablewidth}P{0.235\tableusablewidth}@{}}
+\toprule
+\textbf{类与关键属性} & \textbf{业务含义、职责与约束} & \textbf{实现承载或分析说明} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{类与关键属性} & \textbf{业务含义、职责与约束} & \textbf{实现承载或分析说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\textbf{D01 用户}\newline 用户标识：标识符、账户状态：状态 & 表示学习数据的账户主体，保存账户名称与状态；具体口令、令牌和认证算法在设计阶段展开。\newline 职责  校验身份与归属()\newline 约束  用户身份稳定，课程切换不改变历史数据所有者。 & User、AuthToken \\[2pt]
+\textbf{D02 课程空间}\newline 空间标识：标识符、归档状态：状态 & 保存课程名称、描述与归属，是资料、会话、图谱和学习状态的共同业务范围。\newline 职责  归档或恢复()\newline 约束  归档限制使用状态，不等于删除所有内容；空间内对象必须服从同一归属。 & Workspace \\[2pt]
+\textbf{D03 资源节点}\newline 节点标识：标识符、名称与路径：文本 & 统一表示课程目录树中的节点，提炼文件夹和有内容资源共有的名称、位置与归属。\newline 职责  重命名或移动()\newline 约束  抽象类；资源节点不能作为无具体类别的对象独立实例化。 & File\allowbreak{}System\allowbreak{}Object共同字段 \\[2pt]
+\textbf{D04 文件夹}\newline 目录名称：文本、排序信息：值 & 负责目录组织，父节点可为空；子节点可以是文件夹或学习资源。\newline 职责  检查移动目标()\newline 约束  父节点必须是同一课程文件夹且不能形成环；目录移动不改变子资源身份。 & File\allowbreak{}System\allowbreak{}Object.\allowbreak{}node\allowbreak{}Type=\allowbreak{}folder \\[2pt]
+\textbf{D05 学习资源}\newline 资源类型：类型、可用状态：状态 & 保存课件、网页、笔记、代码、媒体或生成资源的业务描述与当前内容修订。\newline 职责  登记内容修订()\newline 约束  有内容资源区别于目录；索引、内容保存和渲染状态分别描述。 & File\allowbreak{}System\allowbreak{}Object.\allowbreak{}node\allowbreak{}Type=\allowbreak{}file \\[2pt]
+\textbf{D06 资源修订}\newline 修订标识：标识符、内容指纹：摘要值 & 记录某次内容的版本标识、指纹、形成时间和可访问性，用于证据定位与一致性核对。\newline 职责  定位指定修订()\newline 约束  修订标识和指纹形成后稳定；不承诺永久保存全部历史正文，失效须可辨认。 & File\allowbreak{}System\allowbreak{}Object内容及元数据；分析层修订抽象 \\[2pt]
+\textbf{D07 资源处理任务}\newline 任务类型：类型、阶段状态：状态 & 表示一次解析、索引或音视频分析，保存各阶段结果、失败原因与已完成部分。\newline 职责  重试或取消阶段()\newline 约束  重试不破坏有效部分；取消停止后续阶段，不删除原资料。 & Knowledge\allowbreak{}Index\allowbreak{}Job、媒体任务元数据、Learning\allowbreak{}Run \\[2pt]
+\textbf{D08 知识片段}\newline 片段标识：标识符、正文与序号：内容 & 表示从特定资源修订提取的检索单元，含正文及来源定位。\newline 职责  返回可引用片段()\newline 约束  来源失效后不能继续作为有效检索依据；片段不是原始课程资料本身。 & Knowledge\allowbreak{}Chunk \\[2pt]
+\textbf{D09 学习工作台}\newline 工作台标识：标识符、任务描述：文本 & 围绕一次任务组织面板、资源引用与布局。它提供课程内的局部学习现场。\newline 职责  保存与恢复现场()\newline 约束  删除工作台清理面板和绑定，不删除仍归课程所有的共享资料。 & Workbench \\[2pt]
+\textbf{D10 资源绑定}\newline 绑定角色：类型、置顶与顺序：值 & 连接一个工作台与一个学习资源，并保存该资源在现场承担的角色和显示顺序。\newline 职责  调整引用角色()\newline 约束  同一工作台、资源和角色的组合不重复；绑定存在不表示复制资源内容。 & Workbench\allowbreak{}Resource \\[2pt]
+\textbf{D11 面板}\newline 面板类型：类型、显示状态：状态 & 表示资料预览、笔记、代码、助手等交互单元，布局由V06描述；部分面板不绑定资源。\newline 职责  调整显示配置()\newline 约束  面板属于唯一工作台；关闭或删除面板不等于删除资源。 & Panel \\[2pt]
+\textbf{D12 课程会话}\newline 会话标识：标识符、会话标题：文本 & 组织同一课程中的问答历史，可选择关联一个工作台以形成局部上下文。\newline 职责  追加有效消息()\newline 约束  会话始终有课程归属；工作台删除后可保留课程级会话。 & Conversation\allowbreak{}Session \\[2pt]
+\textbf{D13 会话消息}\newline 消息角色：类型、内容与时间：值 & 保存一次用户输入、助手回答或工具相关消息，并保留其有效证据引用与范围。\newline 职责  保留来源与范围()\newline 约束  每条消息属于唯一会话；历史消息不因切换课程被迁移。 & Conversation\allowbreak{}Message、agent\allowbreak{}Messages \\[2pt]
+\textbf{D14 智能体任务}\newline 任务标识：标识符、状态与停止原因：状态 & 表示围绕明确学习目标的一次持续行动，维护范围、预算、提议和执行观察。\newline 职责  推进受控任务()\newline 约束  无进展、连续失败或预算到限时结束；结果须以实际对象核实。 & Workspace\allowbreak{}Agent\allowbreak{}V2State \\[2pt]
+\textbf{D15 动作提议}\newline 动作标识：标识符、内容指纹：摘要值 & 表示即将执行的具体写入、覆盖或导入内容，固定对象、目标和影响范围。\newline 职责  提交待审批动作()\newline 约束  动作内容变化时形成新提议，原批准不能覆盖变更后的动作。 & Workspace\allowbreak{}Agent\allowbreak{}Pending\allowbreak{}Approval、Proposal \\[2pt]
+\textbf{D16 审批决定}\newline 决定：批准或拒绝、决定时间：时间 & 记录用户对一个具体动作提议的有效决定及审批时的对象摘要。\newline 职责  核对授权对象()\newline 约束  等待审批时可以没有决定；决定不可被解释为对未来动作永久授权。 & approval\allowbreak{}Decision及任务轨迹；无独立Prisma表 \\[2pt]
+\textbf{D17 执行记录}\newline 执行标识：标识符、结果状态：状态 & 记录工具或业务能力调用的输入摘要、执行观察、错误和真实交付引用。\newline 职责  登记实际执行结果()\newline 约束  读取也产生记录；写入如关联提议，只能使用与该提议匹配的有效授权。 & toolCalls、observations、executed\allowbreak{}Actions \\[2pt]
+\textbf{D18 证据集合}\newline 集合标识：标识符、结果状态：状态 & 保存一次上下文获取的证据条目、缺口、降级原因和范围快照，可供问答、图谱或规划复用。\newline 职责  提供范围内依据()\newline 约束  允许空集合并标明不足；证据集合不是学习画像证据的同义词。 & Context Capsule、evidence ledger、context\allowbreak{}Control \\[2pt]
+\textbf{D19 生成制品}\newline 制品标识：标识符、类型与模板：值 & 表示笔记、测验、导图、代码实验、课件或可视化等持续使用的学习产物。\newline 职责  保存新制品版本()\newline 约束  制品与目录中的文件载体是不同对象；载体失效时制品可保留结构和来源。 & Studio\allowbreak{}Artifact \\[2pt]
+\textbf{D20 制品版本}\newline 版本标识：标识符、内容与渲染状态：值 & 保存一次确认后的结构化内容、来源、审查结果及渲染状态，版本可形成派生链。\newline 职责  校验内容与发布()\newline 约束  版本内容不被无提示覆盖；渲染失败不等于结构化内容丢失。 & Studio\allowbreak{}Artifact结构及parent\allowbreak{}Artifact\allowbreak{}Id；分析层版本抽象 \\[2pt]
+\textbf{D21 练习作答}\newline 提交标识：标识符、提交时间：时间 & 表示学生针对确定练习版本的一轮作答，保存实际提交及评阅限制。\newline 职责  提交并取得反馈()\newline 约束  同一次提交重试复用标识；新一轮练习使用新标识。 & 测验结构及Learning\allowbreak{}Event载荷；分析实体 \\[2pt]
+\textbf{D22 题目作答项}\newline 题目标识：标识符、答案与判定：值 & 保存一轮作答中的单题答案、判定和解析引用。题目正文仍属于制品版本。\newline 职责  核对单题反馈()\newline 约束  作答项只属于一轮作答；不能用另一题目版本的答案判定本题。 & 测验交互数据与反馈载荷；非独立表 \\[2pt]
+\textbf{D23 记忆卡片}\newline 卡片标识：标识符、问题面与答案面：内容 & 表示卡片组中的一个可复习单元，保存解释、来源和复习所需的状态。\newline 职责  呈现主动回忆内容()\newline 约束  翻面不等于掌握；复习记录需保存当时卡片内容指纹或版本。 & Flashcard \\[2pt]
+\textbf{D24 卡片复习记录}\newline 复习标识：标识符、评价与时间：值 & 记录学生对一次真实卡片回忆的掌握反馈及复习状态变化。\newline 职责  登记回忆反馈()\newline 约束  记录关联一张卡片；重复发送同次反馈不得重复累计。 & Flashcard\allowbreak{}Review\allowbreak{}Log \\[2pt]
+\textbf{D25 代码运行}\newline 运行标识：标识符、代码指纹与结果：值 & 保存一次代码及输入条件下的编译、输出、用例结果和超时状态。\newline 职责  记录沙箱执行结果()\newline 约束  结果只能证明该次条件下的表现；失败不能伪装成运行成功。 & code\allowbreak{}Execution\allowbreak{}Service结果与运行记录；分析实体 \\[2pt]
+\textbf{D26 课程概念}\newline 概念键：标识符、名称与别名：值 & 表示课程中规范化的概念、标签及说明，为先修结构和知识状态提供语义锚点。\newline 职责  归并与标注概念()\newline 约束  课程内概念键唯一；概念存在不说明学生已掌握。 & Course\allowbreak{}Knowledge\allowbreak{}Concept、Course\allowbreak{}Knowledge\allowbreak{}Concept\allowbreak{}Tag \\[2pt]
+\textbf{D27 概念关系}\newline 关系类型：类型、置信度：数值 & 将两个概念连接为有方向、有类型且有证据的关系。以独立关系类承载置信度。\newline 职责  检查方向与重复()\newline 约束  from与to各指一个概念，必须同课程；先修方向约定为前置概念指向后继概念。 & Course\allowbreak{}Knowledge\allowbreak{}Relation \\[2pt]
+\textbf{D28 概念来源绑定}\newline 支持角色：类型、置信度：数值 & 把概念与资源或其他有效学习对象的来源定位关联，说明支持关系。\newline 职责  核查概念的依据()\newline 约束  来源失效时保留定位摘要并标明不可访问，不伪造替代证据。 & Course\allowbreak{}Knowledge\allowbreak{}Binding \\[2pt]
+\textbf{D29 学习事件}\newline 事件类型：类型、幂等键与发生时间：值 & 记录作答、复习、运行、计划步骤反馈等已发生的学习活动，保留归属、实际结果和来源，按类型关联对象及版本。\newline 职责  追加真实业务事实()\newline 约束  重试沿用原事件标识。新一轮实际尝试形成新事件；成功记录事实与完成画像更新分别判定。 & Learning\allowbreak{}Event \\[2pt]
+\textbf{D39 服务能力}\newline 能力类别：类型、可用状态：状态 & 描述部署提供的模型、检索、音视频、渲染和代码执行能力及诊断结果。\newline 职责  检查与更新可用性()\newline 约束  它是系统掌握的能力描述，不是实验二外部服务行为者的内部副本。 & 模型配置、能力注册与健康检查；分析实体 \\[2pt]
+\textbf{D40 备份快照}\newline 快照标识与时间：值、完整性状态：状态 & 描述一次可恢复业务数据、资料与生成资源的对应快照及清单。\newline 职责  核对备份与恢复边界()\newline 约束  完整核验通过后才可用；清单描述快照内容，不独占在线业务对象。 & 运行文档与备份恢复需求；分析实体，非既有表 \\[2pt]
+\textbf{D41 卡片组}\newline 卡片组标识：标识符、标题与设置：值 & 组织多张记忆卡片及其复习设置，生成型卡片组可以关联来源制品版本。\newline 职责  组织复习卡片()\newline 约束  卡片只属于一个卡片组；卡片组不因工作台关闭而删除。 & Flashcard\allowbreak{}Deck \\[2pt]
+\textbf{V01 来源定位}\newline 来源类别与对象键：值、页段或时码：值 & 描述文件、网页、知识对象或业务事件的定位，并记录可用时的内容指纹。\newline 职责  描述可核查位置()\newline 约束  按内容取值相等；失效定位仍可作为历史摘要，但不能被当作当前有效正文。 & locator、source\allowbreak{}Refs\allowbreak{}Json \\[2pt]
+\textbf{V02 资料范围}\newline 课程标识：标识符、允许与排除集：值 & 记录一次任务、会话或证据获取允许使用的课程、资料、附件及排除项。\newline 职责  判断来源是否在范围内()\newline 约束  范围快照归当前请求，不随页面切换静默迁移。 & context\allowbreak{}Control acquisition constraints \\[2pt]
+\textbf{V03 生成规格}\newline 资源类型：类型、目标与参数：值 & 表示本次确认的模板、资料目标、题型数量难度或代码语言等约束。\newline 职责  检查类型参数一致性()\newline 约束  用户明确要求优先于历史偏好；内容变化必须重新核实授权边界。 & Studio生成上下文与Practice\allowbreak{}Request\allowbreak{}Contract \\[2pt]
+\textbf{V04 证据条目}\newline 支持片段：内容、来源与有效性：值 & 表示上下文中的一条引用材料，包括支持片段、来源定位及有效状态。\newline 职责  提供可追溯支持内容()\newline 约束  证据不足不虚构条目；与D30针对学习者的诊断证据分开。 & Workspace\allowbreak{}Agent\allowbreak{}Evidence及上下文账本 \\[2pt]
+\textbf{V06 面板布局}\newline 位置与尺寸：值、容器与显示配置：值 & 描述某面板在现场中的布局，不拥有资料内容。\newline 职责  描述可恢复的现场布局()\newline 约束  值变化只改变布局；不能据此推断学习掌握状态。 & layoutInfo、Workbench.\allowbreak{}layout \\[2pt]
+\textbf{V07 备份清单项}\newline 对象键与相对位置：值、版本指纹与类型：值 & 描述快照中的一个数据或文件对象及其对应版本、指纹与位置。\newline 职责  核对快照中对象一致性()\newline 约束  清单项属于快照；不通过组合关系拥有在线资源或制品。 & 备份恢复需求中的清单抽象 \\[2pt]
+\textbf{S01 课程证据获取}\newline 无独立业务状态 & 协调范围校验、来源读取与检索，返回证据集合或不足、降级状态。\newline 职责  获取证据(资料范围)\newline 约束  只通过业务范围访问资料，不持有独立学习数据身份。 & 上下文、检索与资源读取服务 \\[2pt]
+\textbf{S02 智能体行动协调}\newline 无独立业务状态 & 协调模型决策、动作提议、审批核对、执行观察与交付检查。\newline 职责  执行已授权步骤(任务)\newline 约束  实体保存事实与约束，协调者不绕过审批或越权写入。 & workspace\allowbreak{}Agent\allowbreak{}V2/\allowbreak{}runtime、tool\allowbreak{}Executor \\[2pt]
+\textbf{S03 学习资源生成}\newline 无独立业务状态 & 使用课程证据和有效学习状态生成候选内容，经校验后保存制品版本。\newline 职责  生成并校验(生成规格)\newline 约束  不把外部模型输出直接视为已发布产物。 & studio\allowbreak{}V2Service、workflow、artifact\allowbreak{}Repository \\
+\end{longtable}
+\endgroup
+
+
+\reportsubsection{协作引用类型}{7-extra}
+
+\begingroup\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tableusablewidth}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{longtable}{@{}P{0.280\tableusablewidth}P{0.720\tableusablewidth}@{}}
+\toprule
+\textbf{类编号与名称} & \textbf{在当前子系统中的使用方式} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{类编号与名称} & \textbf{在当前子系统中的使用方式} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+D37 计划步骤 & 规划侧拥有的版本内步骤。向工作台提供课程、目标及返回定位。 \\
+\end{longtable}
+\endgroup
+
+
+工作台读取步骤携带的权限范围及目标引用，保留返回原计划版本和步骤所需的定位信息。步骤反馈与计划版本由规划侧保存。
+
+\reportsection{八\enspace 类间结构关系}{8}
+
+多重性标在它所约束的一端。组合的A端为整体。泛化的A端为子类，B端为父类。类图中的服务依赖见第五章。
+
+\begingroup\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tableusablewidth}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.095\tableusablewidth}P{0.185\tableusablewidth}P{0.185\tableusablewidth}P{0.535\tableusablewidth}@{}}
+\toprule
+\textbf{编号} & \textbf{A端及多重性} & \textbf{B端及多重性} & \textbf{角色含义与关系约束} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{编号} & \textbf{A端及多重性} & \textbf{B端及多重性} & \textbf{角色含义与关系约束} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+R01\enspace 关联 & D01 用户\hspace{.35em}\allowbreak{}1 & D02 课程空间\hspace{.35em}\allowbreak{}0..* & 拥有课程  每个课程属于一个用户；账户删除与课程归档策略另行执行，不由普通关联推定级联删除。 \\[2pt]
+R02\enspace 关联 & D02 课程空间\hspace{.35em}\allowbreak{}1 & D03 资源节点\hspace{.35em}\allowbreak{}0..* & 归属课程  目录和资源具有唯一课程归属；跨课程复制是新建对象，不是静默改归属。 \\[2pt]
+R03\enspace 关联 & D04 文件夹\hspace{.35em}\allowbreak{}0..1 & D03 资源节点\hspace{.35em}\allowbreak{}0..* & 父目录/子节点  子节点至多一个父目录；父子同课程、无环；根节点父目录为空。 \\[2pt]
+R04\enspace 泛化 & D04 文件夹\hspace{.35em}\allowbreak{}— & D03 资源节点\hspace{.35em}\allowbreak{}— & 继承资源节点  文件夹继承公共身份、名称和路径；与学习资源互斥且穷尽本模型的资源节点。 \\[2pt]
+R05\enspace 泛化 & D05 学习资源\hspace{.35em}\allowbreak{}— & D03 资源节点\hspace{.35em}\allowbreak{}— & 继承资源节点  学习资源继承资源节点；抽象父类不可独立实例化。 \\[2pt]
+R06\enspace 组合 & D05 学习资源\hspace{.35em}\allowbreak{}1 & D06 资源修订\hspace{.35em}\allowbreak{}1..* & 拥有内容修订  已登记的学习资源至少有一个内容修订描述；历史正文是否可读另记可用性。 \\[2pt]
+R07\enspace 关联 & D06 资源修订\hspace{.35em}\allowbreak{}1 & D07 资源处理任务\hspace{.35em}\allowbreak{}0..* & 处理目标  每次解析、索引或媒体处理固定一个修订；资源改变后建立新任务或重新核验目标。 \\[2pt]
+R08\enspace 组合 & D06 资源修订\hspace{.35em}\allowbreak{}1 & D08 知识片段\hspace{.35em}\allowbreak{}0..* & 派生知识片段  片段独占属于一个修订，不在不同修订间共享同一片段对象。 \\[2pt]
+R09\enspace 组合 & D08 知识片段\hspace{.35em}\allowbreak{}1 & V01 来源定位\hspace{.35em}\allowbreak{}1 & 嵌入来源定位  定位值可含页码、段落或时码；按值复制，不拥有原资源。 \\[2pt]
+R10\enspace 关联 & D02 课程空间\hspace{.35em}\allowbreak{}1 & D09 学习工作台\hspace{.35em}\allowbreak{}0..* & 拥有学习现场  工作台属于唯一课程；关闭工作台不删除共享资料。 \\[2pt]
+R11\enspace 组合 & D09 学习工作台\hspace{.35em}\allowbreak{}1 & D10 资源绑定\hspace{.35em}\allowbreak{}0..* & 拥有资源绑定  绑定随工作台建立和删除；不独占所引用的资源。 \\[2pt]
+R12\enspace 关联 & D10 资源绑定\hspace{.35em}\allowbreak{}0..* & D05 学习资源\hspace{.35em}\allowbreak{}1 & 引用课程资源  同一资源可被多个工作台引用；工作台、资源、角色组合唯一。 \\[2pt]
+R13\enspace 组合 & D09 学习工作台\hspace{.35em}\allowbreak{}1 & D11 面板\hspace{.35em}\allowbreak{}0..* & 拥有面板  面板是工作台的独占组成部分。 \\[2pt]
+R14\enspace 关联 & D11 面板\hspace{.35em}\allowbreak{}0..* & D05 学习资源\hspace{.35em}\allowbreak{}0..1 & 可选展示资源  资料预览面板可引用一个资源，助手等面板可以没有资源。 \\[2pt]
+R15\enspace 组合 & D11 面板\hspace{.35em}\allowbreak{}1 & V06 面板布局\hspace{.35em}\allowbreak{}1 & 保存布局值  每个面板有一份布局值；更新布局不修改资源。 \\[2pt]
+R16\enspace 关联 & D02 课程空间\hspace{.35em}\allowbreak{}1 & D12 课程会话\hspace{.35em}\allowbreak{}0..* & 拥有课程会话  每个会话属于一个课程；会话不是工作台的组合部分。 \\[2pt]
+R17\enspace 关联 & D09 学习工作台\hspace{.35em}\allowbreak{}0..1 & D12 课程会话\hspace{.35em}\allowbreak{}0..* & 可选关联现场  一个会话至多关联一个工作台；工作台删除后会话可保留。 \\[2pt]
+R18\enspace 组合 & D12 课程会话\hspace{.35em}\allowbreak{}1 & D13 会话消息\hspace{.35em}\allowbreak{}0..* & 拥有消息  会话内消息不可同时属于另一会话；历史消息保留当时范围和引用。 \\[2pt]
+R19\enspace 关联 & D12 课程会话\hspace{.35em}\allowbreak{}1 & D14 智能体任务\hspace{.35em}\allowbreak{}0..* & 承载行动任务  一次任务固定在一个会话；同一会话可先后承载多个任务。 \\[2pt]
+R20\enspace 组合 & D14 智能体任务\hspace{.35em}\allowbreak{}1 & V02 资料范围\hspace{.35em}\allowbreak{}1 & 固定任务范围  范围按值保存；后续页面切换不能扩大该任务范围。 \\[2pt]
+R21\enspace 组合 & D14 智能体任务\hspace{.35em}\allowbreak{}1 & D15 动作提议\hspace{.35em}\allowbreak{}0..* & 拥有动作提议  待批准写入先形成具体提议；内容变化形成新提议。 \\[2pt]
+R22\enspace 组合 & D15 动作提议\hspace{.35em}\allowbreak{}1 & D16 审批决定\hspace{.35em}\allowbreak{}0..1 & 获得审批决定  等待时无决定；批准或拒绝是对该提议的一次有效决定。 \\[2pt]
+R23\enspace 关联 & D16 审批决定\hspace{.35em}\allowbreak{}0..* & D01 用户\hspace{.35em}\allowbreak{}1 & 决定作出者  每个决定记录一个有权用户；维护人员角色不因此变成审批主体。 \\[2pt]
+R24\enspace 组合 & D14 智能体任务\hspace{.35em}\allowbreak{}1 & D17 执行记录\hspace{.35em}\allowbreak{}0..* & 拥有执行记录  读取和实际写入均记录结果；记录属于唯一任务。 \\[2pt]
+R25\enspace 关联 & D15 动作提议\hspace{.35em}\allowbreak{}0..1 & D17 执行记录\hspace{.35em}\allowbreak{}0..1 & 对应获批写入  无副作用读取记录可无提议；本关联记录一个提议的一次业务执行，底层重试不新建重复效果。 \\[2pt]
+R26\enspace 关联 & D14 智能体任务\hspace{.35em}\allowbreak{}0..1 & D18 证据集合\hspace{.35em}\allowbreak{}0..* & 使用证据集合  独立问答或生成取得的集合可不属于智能体任务；集合不跨任务变更范围。 \\[2pt]
+R27\enspace 组合 & D18 证据集合\hspace{.35em}\allowbreak{}1 & V04 证据条目\hspace{.35em}\allowbreak{}0..* & 包含证据条目  证据不足时条目可为空；必须保留不足和降级说明。 \\[2pt]
+R28\enspace 组合 & D18 证据集合\hspace{.35em}\allowbreak{}1 & V02 资料范围\hspace{.35em}\allowbreak{}1 & 记录获取范围  集合内范围是获取时的值快照，与任务范围分别保存但须相容。 \\[2pt]
+R29\enspace 组合 & V04 证据条目\hspace{.35em}\allowbreak{}1 & V01 来源定位\hspace{.35em}\allowbreak{}1 & 嵌入引用定位  证据条目带一份来源定位值；类型复用不表示实例被多个组合所有者共享。 \\[2pt]
+R30\enspace 关联 & D02 课程空间\hspace{.35em}\allowbreak{}1 & D19 生成制品\hspace{.35em}\allowbreak{}0..* & 归属课程制品  制品具有唯一课程归属。 \\[2pt]
+R31\enspace 组合 & D19 生成制品\hspace{.35em}\allowbreak{}1 & D20 制品版本\hspace{.35em}\allowbreak{}1..* & 拥有制品版本  正式制品至少有一个已校验保存版本；未保存候选不是正式版本。 \\[2pt]
+R32\enspace 关联 & D19 生成制品\hspace{.35em}\allowbreak{}0..* & D05 学习资源\hspace{.35em}\allowbreak{}0..1 & 可选文件载体  制品可以没有目录文件；文件删除后载体关联置空，结构化制品可保留。 \\[2pt]
+R33\enspace 关联 & D20 制品版本\hspace{.35em}\allowbreak{}0..* & D18 证据集合\hspace{.35em}\allowbreak{}0..* & 引用生成证据  版本可引用多个证据集合，集合可供多个结果复用；无证据时应明确缺口。 \\[2pt]
+R34\enspace 组合 & D20 制品版本\hspace{.35em}\allowbreak{}1 & V03 生成规格\hspace{.35em}\allowbreak{}1 & 保存生成规格  版本记录确认的类型和参数；新的规格值不改变旧版本。 \\[2pt]
+R35\enspace 关联 & D20 制品版本\hspace{.35em}\allowbreak{}0..1 & D20 制品版本\hspace{.35em}\allowbreak{}0..* & 前版/派生版  每个版本至多一个前版；同一制品内无环，允许从一个旧版派生多个后继。 \\[2pt]
+R36\enspace 关联 & D19 生成制品\hspace{.35em}\allowbreak{}0..1 & D20 制品版本\hspace{.35em}\allowbreak{}1 & 当前版本  每个正式制品有一个当前版本；必须属于R31的版本集合，此关联不增加第二个组合所有者。 \\[2pt]
+R37\enspace 关联 & D20 制品版本\hspace{.35em}\allowbreak{}1 & D21 练习作答\hspace{.35em}\allowbreak{}0..* & 作答所用练习版本  每轮作答固定一份测验类型版本；不随当前版本切换重新判题。 \\[2pt]
+R38\enspace 组合 & D21 练习作答\hspace{.35em}\allowbreak{}1 & D22 题目作答项\hspace{.35em}\allowbreak{}1..* & 包含单题作答  本模型的练习作答是已提交轮次，至少有一条作答项；草稿不按正式轮次计数。 \\[2pt]
+R39\enspace 关联 & D20 制品版本\hspace{.35em}\allowbreak{}1 & D25 代码运行\hspace{.35em}\allowbreak{}0..* & 运行所用实验版本  每次运行固定一份代码实验类型版本，另保存实际代码和输入摘要。 \\[2pt]
+R40\enspace 关联 & D20 制品版本\hspace{.35em}\allowbreak{}0..1 & D41 卡片组\hspace{.35em}\allowbreak{}0..* & 卡片组生成来源  人工卡片组可以没有生成版本；来源只用于追踪，不组合拥有卡片组。 \\[2pt]
+R41\enspace 组合 & D41 卡片组\hspace{.35em}\allowbreak{}1 & D23 记忆卡片\hspace{.35em}\allowbreak{}0..* & 拥有记忆卡片  卡片独占属于一个卡片组；空组允许创建后再补卡片。 \\[2pt]
+R42\enspace 关联 & D23 记忆卡片\hspace{.35em}\allowbreak{}1 & D24 卡片复习记录\hspace{.35em}\allowbreak{}0..* & 记录卡片复习  每次复习对应一张卡片及其当时内容摘要，不把翻面当作已掌握。 \\[2pt]
+R43\enspace 关联 & D21 练习作答\hspace{.35em}\allowbreak{}0..1 & D29 学习事件\hspace{.35em}\allowbreak{}0..1 & 练习反馈记录事件  每个反馈源至多对应一条本次学习反馈事件；未记录前可为空。一个反馈事件只选一种源类型；其他事件通过来源类别和键定位。 \\[2pt]
+R44\enspace 关联 & D24 卡片复习记录\hspace{.35em}\allowbreak{}0..1 & D29 学习事件\hspace{.35em}\allowbreak{}0..1 & 复习反馈记录事件  每个反馈源至多对应一条本次学习反馈事件；未记录前可为空。一个反馈事件只选一种源类型；其他事件通过来源类别和键定位。 \\[2pt]
+R45\enspace 关联 & D25 代码运行\hspace{.35em}\allowbreak{}0..1 & D29 学习事件\hspace{.35em}\allowbreak{}0..1 & 运行反馈记录事件  每个反馈源至多对应一条本次学习反馈事件；未记录前可为空。一个反馈事件只选一种源类型；其他事件通过来源类别和键定位。 \\[2pt]
+R47\enspace 关联 & D02 课程空间\hspace{.35em}\allowbreak{}1 & D26 课程概念\hspace{.35em}\allowbreak{}0..* & 拥有课程概念  概念键在课程内唯一，不能用跨课程同名词直接合并。 \\[2pt]
+R48\enspace 关联 & D26 课程概念\hspace{.35em}\allowbreak{}1 & D27 概念关系\hspace{.35em}\allowbreak{}0..* & 起点/出向关系  概念关系的from端指唯一概念；关系起终点必须同课程。 \\[2pt]
+R49\enspace 关联 & D26 课程概念\hspace{.35em}\allowbreak{}1 & D27 概念关系\hspace{.35em}\allowbreak{}0..* & 终点/入向关系  概念关系的to端指唯一概念；先修关系按前置概念指向后继概念解释。 \\[2pt]
+R50\enspace 关联 & D26 课程概念\hspace{.35em}\allowbreak{}1 & D28 概念来源绑定\hspace{.35em}\allowbreak{}0..* & 具有来源支持  每个来源绑定支持一个概念；一个概念可以有多条来源。 \\[2pt]
+R51\enspace 组合 & D28 概念来源绑定\hspace{.35em}\allowbreak{}1 & V01 来源定位\hspace{.35em}\allowbreak{}1 & 保存概念来源定位  支持对象可为文件或其他学习对象；来源失效后定位摘要仍可解释。 \\[2pt]
+R52\enspace 关联 & D28 概念来源绑定\hspace{.35em}\allowbreak{}0..* & D06 资源修订\hspace{.35em}\allowbreak{}0..1 & 可选定位资源修订  文件型来源且修订仍可用时解析到一个修订；非文件来源或已删除时可以为空。 \\[2pt]
+R67\enspace 关联 & D37 计划步骤\hspace{.35em}\allowbreak{}0..* & D05 学习资源\hspace{.35em}\allowbreak{}0..* & 推荐学习资源  推荐引用不复制或拥有资源；失效资源须显式标记。 \\[2pt]
+R69\enspace 组合 & D40 备份快照\hspace{.35em}\allowbreak{}1 & V07 备份清单项\hspace{.35em}\allowbreak{}1..* & 包含备份清单  快照独占拥有清单项；清单只引用在线对象的键与指纹，不组合在线对象。 \\[2pt]
+R70\enspace 关联 & D02 课程空间\hspace{.35em}\allowbreak{}1 & D29 学习事件\hspace{.35em}\allowbreak{}0..* & 归属课程事实  学习反馈事件具有课程及用户归属；原始事件可由其他业务对象发出。 \\[2pt]
+R74\enspace 关联 & D37 计划步骤\hspace{.35em}\allowbreak{}0..* & D09 学习工作台\hspace{.35em}\allowbreak{}0..1 & 指定学习现场  步骤可推荐一个同课程工作台。该引用在打开时重新检查可用状态，失效时仍可返回原步骤。 \\[2pt]
+R75\enspace 关联 & D37 计划步骤\hspace{.35em}\allowbreak{}0..* & D19 生成制品\hspace{.35em}\allowbreak{}0..* & 推荐学习制品  步骤可引用同课程的练习等制品。打开时解析到可用的制品版本，实际作答另行记录所用版本。 \\
+\end{longtable}
+\endgroup
+
+
+\reportsection{九\enspace 跨类业务约束}{9}
+
+多重性约束参与数量。以下条件约束归属、有效性、允许动作以及失败或重试时须保留的业务状态。
+
+\begingroup\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tableusablewidth}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.185\tableusablewidth}P{0.595\tableusablewidth}P{0.220\tableusablewidth}@{}}
+\toprule
+\textbf{编号与主题} & \textbf{业务条件} & \textbf{关联定位} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{编号与主题} & \textbf{业务条件} & \textbf{关联定位} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+I01 归属一致 & 资源节点、工作台、会话、制品、课程概念与学习事件按课程归属组织。任何读写都须核对课程及账户权限。 & R01 R02 R10 R16 R30 R47 R70 \\[2pt]
+I02 目录树无环 & 父节点只能是同课程文件夹；节点不能成为自己的祖先。改名、同课程移动不变更业务身份；跨课程复制创建新对象。 & R02至R05 \\[2pt]
+I03 修订与索引一致 & 任务固定目标修订，片段定位绑定该修订；正文变化后不得继续把旧索引视为新正文。无可读历史正文时明确失效。 & R06至R09 \\[2pt]
+I04 现场引用不独占资料 & 绑定唯一键为工作台、资源和角色。删除工作台或面板只清理其独占组成；仍由课程持有的资源不能沿普通关联被隐式删除。 & R10至R15 R17 \\[2pt]
+I05 授权与动作一致 & 批准须匹配用户、课程、动作标识、目标及内容指纹；拒绝或待决不得写入。动作变化产生新提议，旧决定不可沿用；重试不重复生效。 & R21至R25 \\[2pt]
+I06 证据范围与有效性 & 证据条目定位必须满足集合范围和当前权限；可返回空集合与缺口。失效来源不进入新的有效证据，历史摘要不能冒充可访问正文。 & R20 R26至R29 R33 R51 R52 \\[2pt]
+I07 版本与当前指针 & 制品当前版本属于其拥有的版本集合。前驱版本至多一个，与本版本属于同一制品，且前驱链无环。 & R31 R35 R36 \\[2pt]
+I08 真实反馈与幂等 & 同一提交和事件类型复用原标识。一次记录的来源是练习、卡片复习或代码运行中的一种。重新作答等新尝试使用新标识。浏览资源不形成掌握结论。 & R37至R45 R70 \\[2pt]
+I13 制品发布与渲染分离 & 正式版本必须经过类型、结构、参数和来源校验；渲染或导出失败保留已保存结构，明确可重试环节，不伪报下载文件已存在。 & R31至R34；S03 \\[2pt]
+I14 概念关系方向明确 & 关系起终点同课程，关系类型参与唯一性核验；先修方向为前置到后继。先修子图应无有向环，一般相关关系不强制套用先修规则。 & R47至R52 \\[2pt]
+I16 恢复对象对应一致 & 快照只在数据、资料和制品对应关系及完整性核验后可用于恢复；清单不拥有在线对象。恢复期间控制冲突写入，失败保留可诊断结果。 & R69；UC24 \\[2pt]
+I17 活动记录交付与接收 & 练习、复习、运行由工作台保存原始结果；步骤进度由规划侧保存。对已保存事实按来源类型和原标识交付、接收及重试。画像更新失败时保留原始结果和最近有效画像。 & R43至R45 R70；画像侧UC29 \\[2pt]
+I18 推荐入口与进度独立 & 以课程、计划版本和步骤保留返回位置；打开资料、制品或工作台前检查课程、权限及目标状态。入口失效时保留其他步骤和原返回位置。浏览不自动写入完成进度。 & R67 R74 R75；规划侧UC22 \\
+\end{longtable}
+\endgroup
+
+
+\reportsection{十\enspace 与实验二用例逐项匹配}{10}
+
+用例名称和编号采用个人版实验二。表中列出直接参与的领域类、需保存的事实及相关约束。
+
+\begingroup\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tableusablewidth}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.235\tableusablewidth}P{0.235\tableusablewidth}P{0.320\tableusablewidth}P{0.210\tableusablewidth}@{}}
+\toprule
+\textbf{用例} & \textbf{核心类及服务} & \textbf{支撑的业务事实} & \textbf{关系及约束} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{用例} & \textbf{核心类及服务} & \textbf{支撑的业务事实} & \textbf{关系及约束} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC01\newline 登录与维护账户 & D01 & 保留账户身份、访问状态和数据主体 & I01 \\[2pt]
+UC02\newline 管理课程空间 & D01 D02 & 课程归属及归档状态 & R01；I01 \\[2pt]
+UC03\newline 导入课程资料 & D02 D03 D05 D06 V01 & 导入资料并登记身份与来源 & R02 R06；I02 I03 \\[2pt]
+UC04\newline 组织与维护课程资料 & D03 D04 D05 & 目录组织、移动与重命名 & R03至R05；I02 \\[2pt]
+UC05\newline 解析资料并建立索引 & D05 D06 D07 D08 V01 & 解析、索引与阶段结果 & R06至R09；I03 \\[2pt]
+UC06\newline 分析音视频资料 & D06 D07 V01 & 音视频处理与时码定位 & R07；I03 \\[2pt]
+UC07\newline 管理学习工作台 & D09 D10 D11 V06 & 组织及恢复现场 & R10至R15；I04 \\[2pt]
+UC08\newline 开展现场学习并保存内容 & D05 D06 D09 D11 & 阅读、编辑与保存修订 & R06 R14；I03 I04 \\[2pt]
+UC09\newline 进行课程或现场问答 & D12 D13 D18 V02 V04 & 会话问答与引用依据 & R16至R18 R27至R29；I06 \\[2pt]
+UC28\newline 打开计划推荐资源 & D02 D05 D09 D19 D20 D37 & 校验课程及目标状态，打开资料、练习或工作台，保留返回位置 & R31 R36 R67 R74 R75；I01 I18 \\[2pt]
+UC10\newline 执行智能体学习任务 & D14 D15 D17 D18 V02 S02 & 受控持续任务与实际执行 & R19至R26；I05 I06 \\[2pt]
+UC11\newline 审批智能体写入动作 & D01 D15 D16 D17 & 具体动作审批决定 & R22 R23 R25；I05 \\[2pt]
+UC12\newline 生成个性化学习资源 & D18 D19 D20 V03 S03 & 按确认规格形成学习产物 & R30至R36；I06 I13 \\[2pt]
+UC13\newline 管理与导出生成资源 & D05 D19 D20 & 制品管理、派生与导出 & R31 R32 R35 R36；I07 I13 \\[2pt]
+UC26\newline 校验并保存生成资源 & D19 D20 V03 S03 & 校验后正式保存制品版本 & R31 R34 R36；I07 I13 \\[2pt]
+UC14\newline 完成练习并获取反馈 & D20 D21 D22 D29 & 练习作答与单题评阅反馈 & R37 R38 R43；I08 \\[2pt]
+UC15\newline 开展记忆卡片复习 & D41 D23 D24 D29 & 卡片组、回忆与复习反馈 & R40至R42 R44；I08 \\[2pt]
+UC16\newline 运行代码实验 & D20 D25 D29 & 代码实验的实际运行结果 & R39 R45；I08 \\[2pt]
+UC27\newline 记录学习活动反馈 & D21 D24 D25 D29 & 用原事件标识保存工作台活动并交付UC29，交付失败可重试 & R43至R45 R70；I08 I17 \\[2pt]
+UC17\newline 构建与更新课程知识图谱 & D26 D27 D28 D18 & 图谱候选与依据核验 & R47至R52；I06 I14 \\[2pt]
+UC18\newline 探索与维护知识概念 & D26 D27 D28 & 探索、纠正概念与关系 & R48至R52；I14 \\[2pt]
+UC25\newline 获取限定范围课程证据 & D06 D08 D18 V01 V02 V04 S01 & 在限定范围内获得证据或缺口 & R08 R09 R27至R29；I03 I06 \\[2pt]
+UC24\newline 维护运行能力与备份恢复 & D39 D40 V07 & 能力诊断与一致性恢复 & R69；I16 \\
+\end{longtable}
+\endgroup
+
+
+\reportsection{十一\enspace 实现对应与模型核查}{11}
+
+\begingroup\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tableusablewidth}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{longtable}{@{}P{0.230\tableusablewidth}P{0.770\tableusablewidth}@{}}
+\toprule
+\textbf{分析对象} & \textbf{与现有实现的对应} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{分析对象} & \textbf{与现有实现的对应} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+课程资源与修订 & FileSystemObject以nodeType区分目录和文件。D03至D05是业务分类；D06由内容、指纹及元数据支撑。KnowledgeChunk关联可定位内容。 \\[2pt]
+会话、任务与审批 & ConversationSession与会话消息保存历史，Agent V2状态经stateStore保存。动作提议、决定与执行轨迹可由状态和记录承载。 \\[2pt]
+生成与实践 & StudioArtifact的结构、来源和parentArtifactId支撑制品版本。卡片结构对应FlashcardDeck、Flashcard、FlashcardReviewLog。练习与代码结果可由交互载荷或执行记录承载。 \\[2pt]
+事件与备份 & LearningEvent提供课程、类型、对象、载荷和幂等标识。D40和V07是用于恢复核验的分析类型，依据来自课程维护需求。 \\
+\end{longtable}
+\endgroup
+
+
+\reportsubsection{11.1\enspace 模型核查}{11.1}
+
+原文件改名或同课程移动后，其业务身份仍可定位；修订与证据继续对应实际内容。审批对象变化时需要重新决定，未获授权的操作不产生写入。练习提交后可回查所用版本，活动重复交付时只保留同一业务记录，计划入口失效也可返回来源步骤。
+
+\end{document}

@@ -1,0 +1,1 @@
+import{N as e}from"./src-Bmm76SQl.js";var ImperativeState=class{constructor(e){this.init=e,this.records=this.init()}static{e(this,`ImperativeState`)}reset(){this.records=this.init()}};export{ImperativeState as t};

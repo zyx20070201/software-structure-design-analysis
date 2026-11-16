@@ -1,0 +1,658 @@
+{
+  "generatedAt": "2026-07-17T09:25:09.648385+00:00",
+  "workspace": {
+    "workspaceId": "9b3a858a-ce85-4309-92e1-4766fc386d31",
+    "workspaceName": "💾数据结构与算法",
+    "userId": "24d045fc-9ceb-47f6-aab9-fdfc3b741fbd",
+    "username": "Zhuyexin"
+  },
+  "callLlm": true,
+  "totalLlmCalls": 3,
+  "sessions": [
+    {
+      "session": {
+        "id": "preview-03-1784280164",
+        "title": "KMP next 数组与失配回退连续答疑",
+        "source": "terminal_chat",
+        "workspaceId": "9b3a858a-ce85-4309-92e1-4766fc386d31",
+        "workbenchId": null,
+        "userId": "24d045fc-9ceb-47f6-aab9-fdfc3b741fbd",
+        "metadataJson": {
+          "mode": "chat",
+          "seedTag": "demo_dsalgo_llm_direct_v1",
+          "terminalPersisted": true,
+          "selectedSources": [
+            {
+              "fileId": "8e9f1768-d941-4f6d-87d0-242675b1c022",
+              "mode": "focused",
+              "name": "pm_kmp_next.cpp",
+              "path": "/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp"
+            },
+            {
+              "fileId": "a196bfdc-7b7b-42c3-941c-fc8544ba255a",
+              "mode": "focused",
+              "name": "实验要求说明.md",
+              "path": "/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md"
+            },
+            {
+              "fileId": "cb86f4df-6e82-4b81-a92c-f0945ff32a29",
+              "mode": "focused",
+              "name": "README-实验包总览.md",
+              "path": "/03_数据结构实践课作业/README-实验包总览.md"
+            }
+          ],
+          "chatFiles": [],
+          "status": "completed",
+          "generator": "scripts/generate-dsalgo-demo-chat-llm.py"
+        }
+      },
+      "messages": [
+        {
+          "role": "user",
+          "content": "KMP 我不想只背公式，你先结合资料讲一下它到底解决了暴力匹配的什么问题。",
+          "createdAt": "2026-07-01T20:00:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "KMP 我不想只背公式，你先结合资料讲一下它到底解决了暴力匹配的什么问题。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "cc602a7c91ac941afbf33a2725febaeac8b770ecd79c19a1eecb09d9ba40efe8"
+        },
+        {
+          "role": "assistant",
+          "content": "KMP 不只是“背 next 数组公式”，它本质上是在解决**暴力匹配里“主串指针反复回退，造成重复比较”**的问题。\n\n## 1. 先看暴力匹配到底浪费在哪\n设主串是 `T`，模式串是 `P`。\n\n暴力匹配的思路是：\n- 从主串某个位置开始，拿 `P[0]` 去对 `T[i]`\n- 一旦失配，就把模式串整体右移一位\n- 然后**主串中刚才已经比较过的字符，又会再比较一遍**\n\n### 一个直观例子\n主串：`ababababaca`\n模式：`ababaca`\n\n你会发现前面很多 `abab` 都已经对上了，结果在后面某个位置失配后，暴力法还是会把模式串退回开头重新试。这样就把已经知道的信息浪费了。\n\n---\n\n## 2. KMP 的核心想法：失配后不让主串回头\nKMP 的改进点可以概括成一句话：\n\n> **失配时，主串指针不回退；模式串根据 next 数组跳到一个“仍然可能匹配”的位置继续。**\n\n这正是实验 09 的主题：`KMP字符串匹配 | 模式匹配、next 数组、KMP` [2][3]。\n\n也就是说，KMP 不是在“更聪明地重新开始”，而是在利用：\n\n- 你刚刚已经匹配成功的一段前缀\n- 这段前缀内部本身的重复结构\n\n从而避免重复比对。\n\n---\n\n## 3. 为什么可以跳？因为“已匹配部分”里藏着信息\n假设已经匹配到模式串 `P[0...j-1]`，这时 `P[j]` 失配了。\n\n此时你已经知道：\n\n- 主串当前这段后缀 = 模式串前缀 `P[0...j-1]`\n\n那么问题就变成：\n\n> 在 `P[0...j-1]` 里面，有没有一个**既是前缀又是后缀**的最长部分？\n\n如果有，说明：\n- 前面这部分其实不用重比\n- 模式串可以直接滑到那个位置继续\n\n这就是 `next[j]` 的意义。\n\n---\n\n## 4. 结合资料代码看 next 在做什么\n资料里的 `buildNext`：\n\n```cpp\nint* buildNext ( char* P ) {\n    int m = strlen ( P ), j = 0;\n    int* next = new int[m];\n    int t = next[0] = -1;\n    while ( j < m - 1 )\n        if ( 0 > t || P[t] == P[j] ) {\n            ++t; ++j;\n            next[j] = t;\n        } else\n            t = next[t];\n    return next;\n}\n```\n\n这里几个量很关键 [1]：\n\n- `j`：当前正在为哪个位置构造 `next`\n- `t`：当前候选的“最长相等前后缀长度/位置”\n- `next[0] = -1`：表示如果模式串第一个字符就失配，那就只能整体右移\n- `t = next[t]`：如果当前候选不行，就继续往更短的相等前后缀回退\n\n这段代码其实已经体现出 KMP 的思想了：\n\n> **不是从头重来，而是沿着 next 链逐级回退到仍有希望的地方。** [1]\n\n---\n\n## 5. 它到底优化了什么\n### 暴力法\n失配后：\n- 主串回退\n- 模式串回到开头\n- 之前比较过的主串字符可能再比较多次\n\n### KMP\n失配后：\n- 主串**不回退**\n- 模式串跳到 `next[j]`\n- 已知不可能的对齐方式直接跳过\n\n所以 KMP 优化的是：\n\n1. **消除主串字符的重复扫描**\n2. **利用模式串自身结构做“智能回退”**\n3. 把匹配过程从暴力法最坏的很多次重复比较，降到**线性级别**\n\n通常记为：\n- 构造 `next`：`O(m)`\n- 匹配：`O(n)`\n- 总体：`O(n + m)`\n\n---\n\n## 6. 你可以把 KMP 想成“失败后，继承已有成果”\n一个很形象的理解是：\n\n- 暴力法：一失配就“前功尽弃”\n- KMP：一失配就问：\n  - “刚才匹配成功的那段里，前面有没有一部分和后面重合？”\n  - “如果有，我就直接接着那部分继续，不重头再来。”\n\n所以 next 数组不是死记硬背的公式，而是：\n\n> **记录模式串在失配时，应该把“已匹配的信息”保留到什么程度。**\n\n---\n\n## 7. 给你一个一句话总结\nKMP 解决的是：\n\n> **暴力匹配在失配时会丢掉已经比较得到的信息，导致主串字符被反复比较；KMP 用 next 数组让模式串按自身重复结构回退，从而避免主串回退。** [1][2]\n\n如果你愿意，下一问我可以直接拿你提到的 `ababaca`，把“最长相等前后缀”一步一步算出来，并顺手得到它的 `next` 数组。",
+          "createdAt": "2026-07-01T20:02:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "KMP 不只是“背 next 数组公式”，它本质上是在解决**暴力匹配里“主串指针反复回退，造成重复比较”**的问题。\n\n## 1. 先看暴力匹配到底浪费在哪\n设主串是 `T`，模式串是 `P`。\n\n暴力匹配的思路是：\n- 从主串某个位置开始，拿 `P[0]` 去对 `T[i]`\n- 一旦失配，就把模式串整体右移一位\n- 然后**主串中刚才已经比较过的字符，又会再比较一遍**\n\n### 一个直观例子\n主串：`ababababaca`\n模式：`ababaca`\n\n你会发现前面很多 `abab` 都已经对上了，结果在后面某个位置失配后，暴力法还是会把模式串退回开头重新试。这样就把已经知道的信息浪费了。\n\n---\n\n## 2. KMP 的核心想法：失配后不让主串回头\nKMP 的改进点可以概括成一句话：\n\n> **失配时，主串指针不回退；模式串根据 next 数组跳到一个“仍然可能匹配”的位置继续。**\n\n这正是实验 09 的主题：`KMP字符串匹配 | 模式匹配、next 数组、KMP` [2][3]。\n\n也就是说，KMP 不是在“更聪明地重新开始”，而是在利用：\n\n- 你刚刚已经匹配成功的一段前缀\n- 这段前缀内部本身的重复结构\n\n从而避免重复比对。\n\n---\n\n## 3. 为什么可以跳？因为“已匹配部分”里藏着信息\n假设已经匹配到模式串 `P[0...j-1]`，这时 `P[j]` 失配了。\n\n此时你已经知道：\n\n- 主串当前这段后缀 = 模式串前缀 `P[0...j-1]`\n\n那么问题就变成：\n\n> 在 `P[0...j-1]` 里面，有没有一个**既是前缀又是后缀**的最长部分？\n\n如果有，说明：\n- 前面这部分其实不用重比\n- 模式串可以直接滑到那个位置继续\n\n这就是 `next[j]` 的意义。\n\n---\n\n## 4. 结合资料代码看 next 在做什么\n资料里的 `buildNext`：\n\n```cpp\nint* buildNext ( char* P ) {\n    int m = strlen ( P ), j = 0;\n    int* next = new int[m];\n    int t = next[0] = -1;\n    while ( j < m - 1 )\n        if ( 0 > t || P[t] == P[j] ) {\n            ++t; ++j;\n            next[j] = t;\n        } else\n            t = next[t];\n    return next;\n}\n```\n\n这里几个量很关键 [1]：\n\n- `j`：当前正在为哪个位置构造 `next`\n- `t`：当前候选的“最长相等前后缀长度/位置”\n- `next[0] = -1`：表示如果模式串第一个字符就失配，那就只能整体右移\n- `t = next[t]`：如果当前候选不行，就继续往更短的相等前后缀回退\n\n这段代码其实已经体现出 KMP 的思想了：\n\n> **不是从头重来，而是沿着 next 链逐级回退到仍有希望的地方。** [1]\n\n---\n\n## 5. 它到底优化了什么\n### 暴力法\n失配后：\n- 主串回退\n- 模式串回到开头\n- 之前比较过的主串字符可能再比较多次\n\n### KMP\n失配后：\n- 主串**不回退**\n- 模式串跳到 `next[j]`\n- 已知不可能的对齐方式直接跳过\n\n所以 KMP 优化的是：\n\n1. **消除主串字符的重复扫描**\n2. **利用模式串自身结构做“智能回退”**\n3. 把匹配过程从暴力法最坏的很多次重复比较，降到**线性级别**\n\n通常记为：\n- 构造 `next`：`O(m)`\n- 匹配：`O(n)`\n- 总体：`O(n + m)`\n\n---\n\n## 6. 你可以把 KMP 想成“失败后，继承已有成果”\n一个很形象的理解是：\n\n- 暴力法：一失配就“前功尽弃”\n- KMP：一失配就问：\n  - “刚才匹配成功的那段里，前面有没有一部分和后面重合？”\n  - “如果有，我就直接接着那部分继续，不重头再来。”\n\n所以 next 数组不是死记硬背的公式，而是：\n\n> **记录模式串在失配时，应该把“已匹配的信息”保留到什么程度。**\n\n---\n\n## 7. 给你一个一句话总结\nKMP 解决的是：\n\n> **暴力匹配在失配时会丢掉已经比较得到的信息，导致主串字符被反复比较；KMP 用 next 数组让模式串按自身重复结构回退，从而避免主串回退。** [1][2]\n\n如果你愿意，下一问我可以直接拿你提到的 `ababaca`，把“最长相等前后缀”一步一步算出来，并顺手得到它的 `next` 数组。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "pm_kmp_next.cpp",
+                  "summary": "/******************************************************************************************",
+                  "content": "/****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }",
+                  "source": "[1] pm_kmp_next.cpp",
+                  "score": 38.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp",
+                    "fileObjectId": "8e9f1768-d941-4f6d-87d0-242675b1c022",
+                    "chunkId": "96e545df7b7480a0a216f0eedadcd8b6",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 22,
+                      "headingPath": [],
+                      "chunkIndex": 0,
+                      "charStart": 0,
+                      "charEnd": 897
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "实验要求说明.md",
+                  "summary": "实验 09：KMP 字符串匹配",
+                  "content": "实验 09：KMP 字符串匹配",
+                  "source": "[2] 实验要求说明.md",
+                  "score": 26.6,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md",
+                    "fileObjectId": "a196bfdc-7b7b-42c3-941c-fc8544ba255a",
+                    "chunkId": "700e97305c4300e1944d59ee177f0488",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 1,
+                      "headingPath": [
+                        "实验 09：KMP 字符串匹配"
+                      ],
+                      "paragraphIndex": 0,
+                      "chunkIndex": 0
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "README-实验包总览.md",
+                  "summary": "实验列表",
+                  "content": "| 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |",
+                  "source": "[3] README-实验包总览.md",
+                  "score": 15.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/README-实验包总览.md",
+                    "fileObjectId": "cb86f4df-6e82-4b81-a92c-f0945ff32a29",
+                    "chunkId": "c0fdc184c9a9d3ef67e5f78da9d4c471",
+                    "chunkIndex": 4,
+                    "locator": {
+                      "lineStart": 10,
+                      "lineEnd": 25,
+                      "headingPath": [
+                        "数据结构实验包总览",
+                        "实验列表"
+                      ],
+                      "paragraphIndex": 4,
+                      "chunkIndex": 4,
+                      "charStart": 136,
+                      "charEnd": 625
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 2,
+              "answerCount": 5
+            },
+            "promptPreview": "当前专题：串与 KMP\n\n学生本轮问题：KMP 我不想只背公式，你先结合资料讲一下它到底解决了暴力匹配的什么问题。\n\n可用资料片段：\n[1] pm_kmp_next.cpp (/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp)\nchunkId: 96e545df7b7480a0a216f0eedadcd8b6 / chunkIndex: 0\n摘要: /******************************************************************************************\n原文片段: /****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }\n\n[2] 实验要求说明.md (/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md)\nchunkId: 700e97305c4300e1944d59ee177f0488 / chunkIndex: 0\n摘要: 实验 09：KMP 字符串匹配\n原文片段: 实验 09：KMP 字符串匹配\n\n[3] README-实验包总览.md (/03_数据结构实践课作业/README-实验包总览.md)\nchunkId: c0fdc184c9a9d3ef67e5f78da9d4c471 / chunkIndex: 4\n摘要: 实验列表\n原文片段: | 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |\n\n请输出一段可以直接作为 assistant message.content 保存的 Markdown。"
+          },
+          "contentHash": "57c972014bf67ea879390fcbab4526d57b15bda3241ea64002d199b7089d51d7"
+        },
+        {
+          "role": "user",
+          "content": "最长相等前后缀这个词我还是抽象。你用 `ababaca` 算给我看。",
+          "createdAt": "2026-07-01T20:07:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "最长相等前后缀这个词我还是抽象。你用 `ababaca` 算给我看。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "f6ff13c06c226212e3906fc556e1e219cb32bbdd6a9caf3ff76d786e88f88cf3"
+        },
+        {
+          "role": "assistant",
+          "content": "好，我们就接着上一个问题，专门把 **`ababaca` 的“最长相等前后缀”**掰开算清楚。你一旦把这个串看懂，`next` 基本就通了。\n\n资料里的 `buildNext` 用的是经典 KMP 构造法：`next[0] = -1`，失配时通过 `t = next[t]` 连续回退 [1]。我们下面就用这个思路来理解。\n\n---\n\n## 1. 先把“最长相等前后缀”翻译成人话\n对于一个串 `S`：\n\n- **前缀**：从开头取的一段，但**不包含整个串本身**\n- **后缀**：从结尾取的一段，但**不包含整个串本身**\n- **最长相等前后缀**：既是前缀又是后缀，并且长度最大\n\n例如串 `abab`\n- 前缀：`\"a\"`, `\"ab\"`, `\"aba\"`\n- 后缀：`\"b\"`, `\"ab\"`, `\"bab\"`\n- 共同的有：`\"ab\"`\n- 所以最长相等前后缀是 `\"ab\"`，长度为 2\n\n---\n\n## 2. 对 `ababaca` 的每个前缀逐个算\n模式串：\n\n```text\n下标: 0 1 2 3 4 5 6\n字符: a b a b a c a\n```\n\n我们考察每个前缀子串 `P[0..j-1]` 的最长相等前后缀长度。这个长度正好就是很多教材里 next / 前缀函数背后的核心信息。\n\n### 表格法\n| 前缀子串 | 真前缀 | 真后缀 | 最长相等前后缀 | 长度 |\n|---|---|---|---|---:|\n| `a` | 无 | 无 | 无 | 0 |\n| `ab` | `a` | `b` | 无 | 0 |\n| `aba` | `a`, `ab` | `a`, `ba` | `a` | 1 |\n| `abab` | `a`, `ab`, `aba` | `b`, `ab`, `bab` | `ab` | 2 |\n| `ababa` | `a`, `ab`, `aba`, `abab` | `a`, `ba`, `aba`, `baba` | `aba` | 3 |\n| `ababac` | `a`, `ab`, `aba`, `abab`, `ababa` | `c`, `ac`, `bac`, `abac`, `babac` | 无 | 0 |\n| `ababaca` | `a`, `ab`, `aba`, `abab`, `ababa`, `ababac` | `a`, `ca`, `aca`, `baca`, `abaca`, `babaca` | `a` | 1 |\n\n你重点看这几个：\n\n- `aba`：前后都有 `a`，所以长度 1\n- `abab`：前后都有 `ab`，所以长度 2\n- `ababa`：前后都有 `aba`，所以长度 3\n- `ababac`：本来前面有重复味道，但最后来了个 `c`，全断了，所以变成 0\n- `ababaca`：最后补上一个 `a` 后，又恢复出长度 1\n\n---\n\n## 3. 这和 next 数组怎么对应\n你现在看到的是“每个前缀的最长相等前后缀长度”。\n\n而资料代码里的 `next` 是这种写法：\n\n```cpp\nnext[0] = -1;\nnext[j] = t;\n```\n\n它构造出来的 `next`（对 `ababaca`）是：\n\n```text\n下标 j:    0  1  2  3  4  5  6\nP[j]:       a  b  a  b  a  c  a\nnext[j]:   -1  0  0  1  2  3  0\n```\n\n这个结果正是按代码逻辑得到的 [1]。\n\n---\n\n## 4. 我按代码过程手推一遍 next\n初值：\n\n- `j = 0`\n- `t = -1`\n- `next[0] = -1`\n\n循环条件是 `j < m - 1`，每次在确定 `next[j+1]` [1]。\n\n### 第一步\n当前 `t < 0`，满足条件：\n- `++t => 0`\n- `++j => 1`\n- `next[1] = 0`\n\n### 第二步\n比较 `P[t]` 和 `P[j]`：\n- `P[0] = a`\n- `P[1] = b`\n- 不等\n\n于是回退：\n- `t = next[t] = next[0] = -1`\n\n然后又因 `t < 0`：\n- `++t => 0`\n- `++j => 2`\n- `next[2] = 0`\n\n### 第三步\n比较：\n- `P[0] = a`\n- `P[2] = a`\n- 相等\n\n于是：\n- `++t => 1`\n- `++j => 3`\n- `next[3] = 1`\n\n### 第四步\n比较：\n- `P[1] = b`\n- `P[3] = b`\n- 相等\n\n于是：\n- `++t => 2`\n- `++j => 4`\n- `next[4] = 2`\n\n### 第五步\n比较：\n- `P[2] = a`\n- `P[4] = a`\n- 相等\n\n于是：\n- `++t => 3`\n- `++j => 5`\n- `next[5] = 3`\n\n### 第六步：关键回退\n比较：\n- `P[3] = b`\n- `P[5] = c`\n- 不等\n\n回退：\n- `t = next[3] = 1`\n\n再比：\n- `P[1] = b`\n- `P[5] = c`\n- 还不等\n\n再回退：\n- `t = next[1] = 0`\n\n再比：\n- `P[0] = a`\n- `P[5] = c`\n- 还不等\n\n再回退：\n- `t = next[0] = -1`\n\n然后：\n- `++t => 0`\n- `++j => 6`\n- `next[6] = 0`\n\n结束。\n\n所以最终：\n\n```text\nnext = [-1, 0, 0, 1, 2, 3, 0]\n```\n\n---\n\n## 5. 为什么 `next[5] = 3` 很有意义\n`next[5] = 3` 表示：\n\n当你在模式串位置 5 附近失配时，前面已经匹配成功的部分里，有长度为 3 的“可继承结构”。\n\n也就是：\n- 已匹配前缀里，前 3 个字符\n- 和后 3 个字符\n- 是一样的\n\n对 `ababa` 来说，最长相等前后缀就是 `aba`。\n\n所以失配后不用回到模式串开头，可以直接跳到长度 3 对应的位置继续试。这就是 KMP 比暴力法聪明的地方 [1]。\n\n---\n\n## 6. 你可能会混淆的一个点\n你刚才算表时得到的“每个完整前缀的最长相等前后缀长度”是：\n\n```text\na        -> 0\nab       -> 0\naba      -> 1\nabab     -> 2\nababa    -> 3\nababac   -> 0\nababaca  -> 1\n```\n\n而代码里的 `next` 是：\n\n```text\n[-1, 0, 0, 1, 2, 3, 0]\n```\n\n看起来不完全一样，是因为**定义口径不同**：\n- 有的教材把数组定义成“当前前缀的最长相等前后缀长度”\n- 有的教材像这里这样，用 `next[0] = -1` 的版本，方便匹配时写回退逻辑 [1]\n\n所以别死记某个数组长什么样，先搞清楚“它表示什么”。\n\n---\n\n## 7. 最后给你一个直觉总结\n对 `ababaca`：\n\n- 前半段 `ababa` 很有重复结构，所以最长相等前后缀长度一路增长：`1,2,3`\n- 到 `c` 时，这种重复结构被破坏，所以一下回到 `0`\n- 最后一个 `a` 又让它恢复出一个最短公共边界：`1`\n\n这就是 KMP 在失配时能“连续回退”的依据：\n\n```text\n3 不行 -> 1 试试 -> 0 试试 -> 还不行 -> -1\n```\n\n这正对应资料代码里的：\n\n```cpp\nt = next[t];\n```\n\n也就是沿着失败链不断缩短候选前后缀 [1]。\n\n如果你愿意，下一问我可以继续接着这个 `ababaca`，给你画出一次**真正匹配主串时失配回退的全过程**，那样你会更明白“next 为什么能这样跳”。",
+          "createdAt": "2026-07-01T20:09:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "好，我们就接着上一个问题，专门把 **`ababaca` 的“最长相等前后缀”**掰开算清楚。你一旦把这个串看懂，`next` 基本就通了。\n\n资料里的 `buildNext` 用的是经典 KMP 构造法：`next[0] = -1`，失配时通过 `t = next[t]` 连续回退 [1]。我们下面就用这个思路来理解。\n\n---\n\n## 1. 先把“最长相等前后缀”翻译成人话\n对于一个串 `S`：\n\n- **前缀**：从开头取的一段，但**不包含整个串本身**\n- **后缀**：从结尾取的一段，但**不包含整个串本身**\n- **最长相等前后缀**：既是前缀又是后缀，并且长度最大\n\n例如串 `abab`\n- 前缀：`\"a\"`, `\"ab\"`, `\"aba\"`\n- 后缀：`\"b\"`, `\"ab\"`, `\"bab\"`\n- 共同的有：`\"ab\"`\n- 所以最长相等前后缀是 `\"ab\"`，长度为 2\n\n---\n\n## 2. 对 `ababaca` 的每个前缀逐个算\n模式串：\n\n```text\n下标: 0 1 2 3 4 5 6\n字符: a b a b a c a\n```\n\n我们考察每个前缀子串 `P[0..j-1]` 的最长相等前后缀长度。这个长度正好就是很多教材里 next / 前缀函数背后的核心信息。\n\n### 表格法\n| 前缀子串 | 真前缀 | 真后缀 | 最长相等前后缀 | 长度 |\n|---|---|---|---|---:|\n| `a` | 无 | 无 | 无 | 0 |\n| `ab` | `a` | `b` | 无 | 0 |\n| `aba` | `a`, `ab` | `a`, `ba` | `a` | 1 |\n| `abab` | `a`, `ab`, `aba` | `b`, `ab`, `bab` | `ab` | 2 |\n| `ababa` | `a`, `ab`, `aba`, `abab` | `a`, `ba`, `aba`, `baba` | `aba` | 3 |\n| `ababac` | `a`, `ab`, `aba`, `abab`, `ababa` | `c`, `ac`, `bac`, `abac`, `babac` | 无 | 0 |\n| `ababaca` | `a`, `ab`, `aba`, `abab`, `ababa`, `ababac` | `a`, `ca`, `aca`, `baca`, `abaca`, `babaca` | `a` | 1 |\n\n你重点看这几个：\n\n- `aba`：前后都有 `a`，所以长度 1\n- `abab`：前后都有 `ab`，所以长度 2\n- `ababa`：前后都有 `aba`，所以长度 3\n- `ababac`：本来前面有重复味道，但最后来了个 `c`，全断了，所以变成 0\n- `ababaca`：最后补上一个 `a` 后，又恢复出长度 1\n\n---\n\n## 3. 这和 next 数组怎么对应\n你现在看到的是“每个前缀的最长相等前后缀长度”。\n\n而资料代码里的 `next` 是这种写法：\n\n```cpp\nnext[0] = -1;\nnext[j] = t;\n```\n\n它构造出来的 `next`（对 `ababaca`）是：\n\n```text\n下标 j:    0  1  2  3  4  5  6\nP[j]:       a  b  a  b  a  c  a\nnext[j]:   -1  0  0  1  2  3  0\n```\n\n这个结果正是按代码逻辑得到的 [1]。\n\n---\n\n## 4. 我按代码过程手推一遍 next\n初值：\n\n- `j = 0`\n- `t = -1`\n- `next[0] = -1`\n\n循环条件是 `j < m - 1`，每次在确定 `next[j+1]` [1]。\n\n### 第一步\n当前 `t < 0`，满足条件：\n- `++t => 0`\n- `++j => 1`\n- `next[1] = 0`\n\n### 第二步\n比较 `P[t]` 和 `P[j]`：\n- `P[0] = a`\n- `P[1] = b`\n- 不等\n\n于是回退：\n- `t = next[t] = next[0] = -1`\n\n然后又因 `t < 0`：\n- `++t => 0`\n- `++j => 2`\n- `next[2] = 0`\n\n### 第三步\n比较：\n- `P[0] = a`\n- `P[2] = a`\n- 相等\n\n于是：\n- `++t => 1`\n- `++j => 3`\n- `next[3] = 1`\n\n### 第四步\n比较：\n- `P[1] = b`\n- `P[3] = b`\n- 相等\n\n于是：\n- `++t => 2`\n- `++j => 4`\n- `next[4] = 2`\n\n### 第五步\n比较：\n- `P[2] = a`\n- `P[4] = a`\n- 相等\n\n于是：\n- `++t => 3`\n- `++j => 5`\n- `next[5] = 3`\n\n### 第六步：关键回退\n比较：\n- `P[3] = b`\n- `P[5] = c`\n- 不等\n\n回退：\n- `t = next[3] = 1`\n\n再比：\n- `P[1] = b`\n- `P[5] = c`\n- 还不等\n\n再回退：\n- `t = next[1] = 0`\n\n再比：\n- `P[0] = a`\n- `P[5] = c`\n- 还不等\n\n再回退：\n- `t = next[0] = -1`\n\n然后：\n- `++t => 0`\n- `++j => 6`\n- `next[6] = 0`\n\n结束。\n\n所以最终：\n\n```text\nnext = [-1, 0, 0, 1, 2, 3, 0]\n```\n\n---\n\n## 5. 为什么 `next[5] = 3` 很有意义\n`next[5] = 3` 表示：\n\n当你在模式串位置 5 附近失配时，前面已经匹配成功的部分里，有长度为 3 的“可继承结构”。\n\n也就是：\n- 已匹配前缀里，前 3 个字符\n- 和后 3 个字符\n- 是一样的\n\n对 `ababa` 来说，最长相等前后缀就是 `aba`。\n\n所以失配后不用回到模式串开头，可以直接跳到长度 3 对应的位置继续试。这就是 KMP 比暴力法聪明的地方 [1]。\n\n---\n\n## 6. 你可能会混淆的一个点\n你刚才算表时得到的“每个完整前缀的最长相等前后缀长度”是：\n\n```text\na        -> 0\nab       -> 0\naba      -> 1\nabab     -> 2\nababa    -> 3\nababac   -> 0\nababaca  -> 1\n```\n\n而代码里的 `next` 是：\n\n```text\n[-1, 0, 0, 1, 2, 3, 0]\n```\n\n看起来不完全一样，是因为**定义口径不同**：\n- 有的教材把数组定义成“当前前缀的最长相等前后缀长度”\n- 有的教材像这里这样，用 `next[0] = -1` 的版本，方便匹配时写回退逻辑 [1]\n\n所以别死记某个数组长什么样，先搞清楚“它表示什么”。\n\n---\n\n## 7. 最后给你一个直觉总结\n对 `ababaca`：\n\n- 前半段 `ababa` 很有重复结构，所以最长相等前后缀长度一路增长：`1,2,3`\n- 到 `c` 时，这种重复结构被破坏，所以一下回到 `0`\n- 最后一个 `a` 又让它恢复出一个最短公共边界：`1`\n\n这就是 KMP 在失配时能“连续回退”的依据：\n\n```text\n3 不行 -> 1 试试 -> 0 试试 -> 还不行 -> -1\n```\n\n这正对应资料代码里的：\n\n```cpp\nt = next[t];\n```\n\n也就是沿着失败链不断缩短候选前后缀 [1]。\n\n如果你愿意，下一问我可以继续接着这个 `ababaca`，给你画出一次**真正匹配主串时失配回退的全过程**，那样你会更明白“next 为什么能这样跳”。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "pm_kmp_next.cpp",
+                  "summary": "/******************************************************************************************",
+                  "content": "/****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }",
+                  "source": "[1] pm_kmp_next.cpp",
+                  "score": 38.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp",
+                    "fileObjectId": "8e9f1768-d941-4f6d-87d0-242675b1c022",
+                    "chunkId": "96e545df7b7480a0a216f0eedadcd8b6",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 22,
+                      "headingPath": [],
+                      "chunkIndex": 0,
+                      "charStart": 0,
+                      "charEnd": 897
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "实验要求说明.md",
+                  "summary": "实验 09：KMP 字符串匹配",
+                  "content": "实验 09：KMP 字符串匹配",
+                  "source": "[2] 实验要求说明.md",
+                  "score": 26.6,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md",
+                    "fileObjectId": "a196bfdc-7b7b-42c3-941c-fc8544ba255a",
+                    "chunkId": "700e97305c4300e1944d59ee177f0488",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 1,
+                      "headingPath": [
+                        "实验 09：KMP 字符串匹配"
+                      ],
+                      "paragraphIndex": 0,
+                      "chunkIndex": 0
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "README-实验包总览.md",
+                  "summary": "实验列表",
+                  "content": "| 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |",
+                  "source": "[3] README-实验包总览.md",
+                  "score": 15.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/README-实验包总览.md",
+                    "fileObjectId": "cb86f4df-6e82-4b81-a92c-f0945ff32a29",
+                    "chunkId": "c0fdc184c9a9d3ef67e5f78da9d4c471",
+                    "chunkIndex": 4,
+                    "locator": {
+                      "lineStart": 10,
+                      "lineEnd": 25,
+                      "headingPath": [
+                        "数据结构实验包总览",
+                        "实验列表"
+                      ],
+                      "paragraphIndex": 4,
+                      "chunkIndex": 4,
+                      "charStart": 136,
+                      "charEnd": 625
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 2,
+              "answerCount": 5
+            },
+            "promptPreview": "当前专题：串与 KMP\n\n学生本轮问题：最长相等前后缀这个词我还是抽象。你用 `ababaca` 算给我看。\n\n可用资料片段：\n[1] pm_kmp_next.cpp (/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp)\nchunkId: 96e545df7b7480a0a216f0eedadcd8b6 / chunkIndex: 0\n摘要: /******************************************************************************************\n原文片段: /****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }\n\n[2] 实验要求说明.md (/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md)\nchunkId: 700e97305c4300e1944d59ee177f0488 / chunkIndex: 0\n摘要: 实验 09：KMP 字符串匹配\n原文片段: 实验 09：KMP 字符串匹配\n\n[3] README-实验包总览.md (/03_数据结构实践课作业/README-实验包总览.md)\nchunkId: c0fdc184c9a9d3ef67e5f78da9d4c471 / chunkIndex: 4\n摘要: 实验列表\n原文片段: | 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |\n\n请输出一段可以直接作为 assistant message.content 保存的 Markdown。"
+          },
+          "contentHash": "2a96346f819049686120e916d2f08dbf8cd6a0f38767a6610a8bcdf25f43c14a"
+        },
+        {
+          "role": "user",
+          "content": "那失配的时候为什么是 `j = lps[j-1]`，不是 `j = lps[j]`？",
+          "createdAt": "2026-07-01T20:14:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "那失配的时候为什么是 `j = lps[j-1]`，不是 `j = lps[j]`？"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "024a7aae1765f4a5d64040ae8191f707f0a4824f9f37a9ce88a3d3b25092846b"
+        },
+        {
+          "role": "assistant",
+          "content": "是因为 **失配发生时，当前 `j` 这个位置还没有匹配成功**，所以能利用的信息只有“前面已经匹配好的那一段”，也就是长度为 `j` 的前缀；对应要查的是这段前缀的最长相等前后缀，因此写成 `lps[j-1]`，不是 `lps[j]`。\n\n## 先把场景说清楚\n设当前比较到：\n- 主串位置 `i`\n- 模式串位置 `j`\n\n并且现在发生了失配：\n- `S[i] != P[j]`\n\n这句话的隐藏信息是：\n- `P[0..j-1]` 已经和主串某一段匹配成功\n- `P[j]` 还没匹配成功\n\n所以此时“已知匹配成功的串”长度是 `j`，不是 `j+1`。\n\n因此我们应该从 `P[0..j-1]` 这段里，找一个**最长的、既是前缀又是后缀**的部分，继续尝试。这正是：\n\n```text\nj = lps[j-1]\n```\n\n## 为什么不能用 `lps[j]`\n因为 `lps[j]` 表示的是：\n- 对子串 `P[0..j]` 来说\n- 它的最长相等前后缀长度是多少\n\n但现在 `P[j]` 已经和主串失配了，说明 `P[0..j]` 这一整段并没有匹配成功。\n所以你根本没有资格使用 `P[0..j]` 的信息，只能使用已经确认匹配的 `P[0..j-1]`。\n\n这个点特别关键：\n\n- `lps[j-1]`：基于“已经匹配成功”的部分，合法\n- `lps[j]`：把“失配字符也算进去了”，不合法\n\n## 举个小例子\n模式串：\n\n```text\nP = a b a b c\n    0 1 2 3 4\n```\n\n它的 `lps` 是：\n\n```text\nindex: 0 1 2 3 4\nP    : a b a b c\nlps  : 0 0 1 2 0\n```\n\n假设当前已经匹配了 `abab`，也就是匹配到了 `j = 4`，下一步要比较 `P[4]='c'`，结果失配。\n\n这说明：\n- 已匹配成功的是 `P[0..3] = abab`\n- 应该查看 `abab` 的最长相等前后缀长度\n- 也就是 `lps[3] = 2`\n\n所以回退：\n\n```text\nj = lps[4-1] = lps[3] = 2\n```\n\n意思是：前面的 `ab` 仍然可能保留，不需要重头来。\n\n如果你写成 `j = lps[4] = 0`，那等于把本来还能保留的 `ab` 也丢掉了，回退过头了。\n\n## 和你资料里的 `next` 写法怎么对应\n你给的代码里构造 `next` 时，失配回退写的是：\n\n```cpp\nt = next[t];\n```\n\n也就是说，它在不断找“更短的可复用前后缀” [1]。\n\n这和匹配阶段的思想完全一致：\n- 都不是随便退\n- 都是退到“上一个仍可能成立的 border（相等前后缀）”\n\n只不过很多教材里：\n- `lps` 版本常写 `j = lps[j-1]`\n- `next` 版本常写 `j = next[j]` 或配合 `next[0] = -1` 的形式使用 [1]\n\n它们本质是在不同定义下表达同一件事，实验主题也正是 KMP 的 `next` 数组与模式匹配 [2]。\n\n## 一句话记忆\n失配时：\n\n> `j` 指向的是“失配字符”，所以真正已匹配成功的最后位置是 `j-1`，因此回退要看 `lps[j-1]`。\n\n如果你愿意，我下一条可以接着给你画一个 **`j = lps[j-1]` 的下标示意图**，你会一眼看懂为什么不是 `lps[j]`。",
+          "createdAt": "2026-07-01T20:16:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "是因为 **失配发生时，当前 `j` 这个位置还没有匹配成功**，所以能利用的信息只有“前面已经匹配好的那一段”，也就是长度为 `j` 的前缀；对应要查的是这段前缀的最长相等前后缀，因此写成 `lps[j-1]`，不是 `lps[j]`。\n\n## 先把场景说清楚\n设当前比较到：\n- 主串位置 `i`\n- 模式串位置 `j`\n\n并且现在发生了失配：\n- `S[i] != P[j]`\n\n这句话的隐藏信息是：\n- `P[0..j-1]` 已经和主串某一段匹配成功\n- `P[j]` 还没匹配成功\n\n所以此时“已知匹配成功的串”长度是 `j`，不是 `j+1`。\n\n因此我们应该从 `P[0..j-1]` 这段里，找一个**最长的、既是前缀又是后缀**的部分，继续尝试。这正是：\n\n```text\nj = lps[j-1]\n```\n\n## 为什么不能用 `lps[j]`\n因为 `lps[j]` 表示的是：\n- 对子串 `P[0..j]` 来说\n- 它的最长相等前后缀长度是多少\n\n但现在 `P[j]` 已经和主串失配了，说明 `P[0..j]` 这一整段并没有匹配成功。\n所以你根本没有资格使用 `P[0..j]` 的信息，只能使用已经确认匹配的 `P[0..j-1]`。\n\n这个点特别关键：\n\n- `lps[j-1]`：基于“已经匹配成功”的部分，合法\n- `lps[j]`：把“失配字符也算进去了”，不合法\n\n## 举个小例子\n模式串：\n\n```text\nP = a b a b c\n    0 1 2 3 4\n```\n\n它的 `lps` 是：\n\n```text\nindex: 0 1 2 3 4\nP    : a b a b c\nlps  : 0 0 1 2 0\n```\n\n假设当前已经匹配了 `abab`，也就是匹配到了 `j = 4`，下一步要比较 `P[4]='c'`，结果失配。\n\n这说明：\n- 已匹配成功的是 `P[0..3] = abab`\n- 应该查看 `abab` 的最长相等前后缀长度\n- 也就是 `lps[3] = 2`\n\n所以回退：\n\n```text\nj = lps[4-1] = lps[3] = 2\n```\n\n意思是：前面的 `ab` 仍然可能保留，不需要重头来。\n\n如果你写成 `j = lps[4] = 0`，那等于把本来还能保留的 `ab` 也丢掉了，回退过头了。\n\n## 和你资料里的 `next` 写法怎么对应\n你给的代码里构造 `next` 时，失配回退写的是：\n\n```cpp\nt = next[t];\n```\n\n也就是说，它在不断找“更短的可复用前后缀” [1]。\n\n这和匹配阶段的思想完全一致：\n- 都不是随便退\n- 都是退到“上一个仍可能成立的 border（相等前后缀）”\n\n只不过很多教材里：\n- `lps` 版本常写 `j = lps[j-1]`\n- `next` 版本常写 `j = next[j]` 或配合 `next[0] = -1` 的形式使用 [1]\n\n它们本质是在不同定义下表达同一件事，实验主题也正是 KMP 的 `next` 数组与模式匹配 [2]。\n\n## 一句话记忆\n失配时：\n\n> `j` 指向的是“失配字符”，所以真正已匹配成功的最后位置是 `j-1`，因此回退要看 `lps[j-1]`。\n\n如果你愿意，我下一条可以接着给你画一个 **`j = lps[j-1]` 的下标示意图**，你会一眼看懂为什么不是 `lps[j]`。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "pm_kmp_next.cpp",
+                  "summary": "/******************************************************************************************",
+                  "content": "/****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }",
+                  "source": "[1] pm_kmp_next.cpp",
+                  "score": 38.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp",
+                    "fileObjectId": "8e9f1768-d941-4f6d-87d0-242675b1c022",
+                    "chunkId": "96e545df7b7480a0a216f0eedadcd8b6",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 22,
+                      "headingPath": [],
+                      "chunkIndex": 0,
+                      "charStart": 0,
+                      "charEnd": 897
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "实验要求说明.md",
+                  "summary": "实验 09：KMP 字符串匹配",
+                  "content": "实验 09：KMP 字符串匹配",
+                  "source": "[2] 实验要求说明.md",
+                  "score": 26.6,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md",
+                    "fileObjectId": "a196bfdc-7b7b-42c3-941c-fc8544ba255a",
+                    "chunkId": "700e97305c4300e1944d59ee177f0488",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 1,
+                      "headingPath": [
+                        "实验 09：KMP 字符串匹配"
+                      ],
+                      "paragraphIndex": 0,
+                      "chunkIndex": 0
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "README-实验包总览.md",
+                  "summary": "实验列表",
+                  "content": "| 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |",
+                  "source": "[3] README-实验包总览.md",
+                  "score": 15.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/README-实验包总览.md",
+                    "fileObjectId": "cb86f4df-6e82-4b81-a92c-f0945ff32a29",
+                    "chunkId": "c0fdc184c9a9d3ef67e5f78da9d4c471",
+                    "chunkIndex": 4,
+                    "locator": {
+                      "lineStart": 10,
+                      "lineEnd": 25,
+                      "headingPath": [
+                        "数据结构实验包总览",
+                        "实验列表"
+                      ],
+                      "paragraphIndex": 4,
+                      "chunkIndex": 4,
+                      "charStart": 136,
+                      "charEnd": 625
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 2,
+              "answerCount": 5
+            },
+            "promptPreview": "当前专题：串与 KMP\n\n学生本轮问题：那失配的时候为什么是 `j = lps[j-1]`，不是 `j = lps[j]`？\n\n可用资料片段：\n[1] pm_kmp_next.cpp (/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp)\nchunkId: 96e545df7b7480a0a216f0eedadcd8b6 / chunkIndex: 0\n摘要: /******************************************************************************************\n原文片段: /****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }\n\n[2] 实验要求说明.md (/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md)\nchunkId: 700e97305c4300e1944d59ee177f0488 / chunkIndex: 0\n摘要: 实验 09：KMP 字符串匹配\n原文片段: 实验 09：KMP 字符串匹配\n\n[3] README-实验包总览.md (/03_数据结构实践课作业/README-实验包总览.md)\nchunkId: c0fdc184c9a9d3ef67e5f78da9d4c471 / chunkIndex: 4\n摘要: 实验列表\n原文片段: | 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |\n\n请输出一段可以直接作为 assistant message.content 保存的 Markdown。"
+          },
+          "contentHash": "f2f549a6124dece73daffc3d010c63a2e7a35d352a620d6a05ab3a6146a14f08"
+        },
+        {
+          "role": "user",
+          "content": "主串指针为什么不用回退？我感觉不回退会漏掉可能的匹配。",
+          "createdAt": "2026-07-01T20:21:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "主串指针为什么不用回退？我感觉不回退会漏掉可能的匹配。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "4ca81ac17be3229b2f3d6ee3c14d2db0dad372e73b63657ceeed3a41c672c3a8"
+        },
+        {
+          "role": "assistant",
+          "content": "不会漏，**KMP 不回退主串指针 `i` 的前提是：失配后，模式串回退到的位置已经把“所有可能的重叠情况”都考虑进去了**。这正是 `next/lps` 的作用，也是 KMP 比朴素匹配高效的核心 [1][2]。\n\n## 先说结论\n失配时：\n- 主串当前字符 `S[i]` 还在原地\n- 模式串指针 `j` 回退\n- 然后用 **同一个 `S[i]`** 去和新的 `P[j]` 比较\n\n所以并不是“跳过了这个主串字符”，只是**不再让主串从旧位置重来**。\n\n## 你担心“漏匹配”的原因\n你直觉上会想：\n\n> 以前已经比较过一些字符了，如果主串不回退，万一错过了一个更早起点的匹配怎么办？\n\n这是朴素算法的思路：\n- 一旦失配\n- 主串起点右移一位\n- 再从头比模式串\n\n但 KMP 发现：\n\n> 那些“主串回退后会重新比较的内容”，其实很多我们已经知道结果了，没必要再比。\n\n## 为什么可以不回退主串\n假设当前：\n- 主串比较到 `S[i]`\n- 模式串比较到 `P[j]`\n- 并且 `S[i] != P[j]`\n\n同时已知：\n\n```text\nP[0..j-1] == S[i-j .. i-1]\n```\n\n也就是说，模式串前 `j` 个字符已经和主串末尾这一段匹配上了。\n\n这时 KMP 不去动主串，而是让模式串回退到一个更短但仍可能成立的位置。\n这个位置由最长相等前后缀决定：\n\n```text\nj = lps[j-1]\n```\n\n因为：\n- `P[0..j-1]` 的某个后缀\n- 和它的某个前缀\n- 是相等的\n\n所以主串末尾那部分字符其实已经天然和模式串前缀对齐了，**无需主串回退去重新验证**。\n\n## 画个直观例子\n模式串：\n\n```text\nP = a b a b c\n```\n\n假设主串当前某段是：\n\n```text\nS = ... a b a b x ...\n```\n\n比较过程：\n\n```text\na b a b c\na b a b x\n        ^ 失配\n```\n\n前 4 个字符 `abab` 已经匹配成功，失配发生在 `c` 和 `x`。\n\n此时：\n- 已匹配部分是 `abab`\n- `abab` 的最长相等前后缀是 `ab`\n- 所以模式串可以直接滑到让前缀 `ab` 对齐主串末尾的 `ab`\n\n也就是从：\n\n```text\na b a b c\na b a b x\n```\n\n变成：\n\n```text\n    a b a b c\na b a b x\n```\n\n这里主串没动，但模式串往右滑了；而且不是乱滑，是根据前后缀关系精确滑动。\n\n接着还是拿**当前这个 `x`** 去和新位置的模式字符比。\n如果还不行，就继续回退 `j`。\n\n所以没有漏掉可能匹配，反而是把不可能的那些起点一次性排除了。\n\n## 为什么这些起点可以被排除\n关键逻辑是：\n\n如果某个“更早一点的起点”有可能成功，那么它对应的模式串前缀，必须和刚才已经匹配成功部分的某个后缀一致。\n\n而 KMP 用 `lps/next` 恰好把这些**可能的重叠前缀**系统地列出来了：\n- 先试最长的\n- 不行再试更短的\n- 直到 0\n\n你资料中的 `buildNext()` 在构造 `next` 时，失配就不断做：\n\n```cpp\nt = next[t];\n```\n\n意思正是：当前这层前后缀不行，就退到更短的一层继续试 [1]。\n匹配阶段本质也是这个过程，只不过应用在主串与模式串对齐上。\n\n## 和朴素算法对比一下\n### 朴素算法失配后\n- 主串起点回退/重设\n- 模式串从头开始\n- 会重复比较很多字符\n\n### KMP 失配后\n- 主串指针不回退\n- 模式串利用 `next/lps` 回退\n- 已知相等的那部分不再重复比较\n\n所以 KMP 才能做到线性时间，这也是这个实验“模式匹配、next 数组、KMP”的重点 [2][3]。\n\n## 最容易误解的一点\n你可以把“主串不回退”理解成：\n\n> 不是不重新考虑可能的匹配起点，而是把这些起点的信息压缩进了 `j` 的回退里。\n\n也就是说：\n- 朴素算法：显式改主串起点\n- KMP：隐式通过模式串回退来完成同样甚至更精确的筛选\n\n## 一句话总结\n主串不回退不会漏匹配，因为：\n\n> 失配前已匹配的内容中，哪些部分还能作为下一次匹配的开头，`next/lps` 已经完整告诉你了；因此只需回退模式串指针，没必要让主串重新走回头路。\n\n如果你愿意，我下一条可以继续接着给你写一个 **完整的 KMP 匹配过程表格（`i`、`j` 怎么变化）**，你会更直观看到“主串不回退但不会漏”。",
+          "createdAt": "2026-07-01T20:23:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "不会漏，**KMP 不回退主串指针 `i` 的前提是：失配后，模式串回退到的位置已经把“所有可能的重叠情况”都考虑进去了**。这正是 `next/lps` 的作用，也是 KMP 比朴素匹配高效的核心 [1][2]。\n\n## 先说结论\n失配时：\n- 主串当前字符 `S[i]` 还在原地\n- 模式串指针 `j` 回退\n- 然后用 **同一个 `S[i]`** 去和新的 `P[j]` 比较\n\n所以并不是“跳过了这个主串字符”，只是**不再让主串从旧位置重来**。\n\n## 你担心“漏匹配”的原因\n你直觉上会想：\n\n> 以前已经比较过一些字符了，如果主串不回退，万一错过了一个更早起点的匹配怎么办？\n\n这是朴素算法的思路：\n- 一旦失配\n- 主串起点右移一位\n- 再从头比模式串\n\n但 KMP 发现：\n\n> 那些“主串回退后会重新比较的内容”，其实很多我们已经知道结果了，没必要再比。\n\n## 为什么可以不回退主串\n假设当前：\n- 主串比较到 `S[i]`\n- 模式串比较到 `P[j]`\n- 并且 `S[i] != P[j]`\n\n同时已知：\n\n```text\nP[0..j-1] == S[i-j .. i-1]\n```\n\n也就是说，模式串前 `j` 个字符已经和主串末尾这一段匹配上了。\n\n这时 KMP 不去动主串，而是让模式串回退到一个更短但仍可能成立的位置。\n这个位置由最长相等前后缀决定：\n\n```text\nj = lps[j-1]\n```\n\n因为：\n- `P[0..j-1]` 的某个后缀\n- 和它的某个前缀\n- 是相等的\n\n所以主串末尾那部分字符其实已经天然和模式串前缀对齐了，**无需主串回退去重新验证**。\n\n## 画个直观例子\n模式串：\n\n```text\nP = a b a b c\n```\n\n假设主串当前某段是：\n\n```text\nS = ... a b a b x ...\n```\n\n比较过程：\n\n```text\na b a b c\na b a b x\n        ^ 失配\n```\n\n前 4 个字符 `abab` 已经匹配成功，失配发生在 `c` 和 `x`。\n\n此时：\n- 已匹配部分是 `abab`\n- `abab` 的最长相等前后缀是 `ab`\n- 所以模式串可以直接滑到让前缀 `ab` 对齐主串末尾的 `ab`\n\n也就是从：\n\n```text\na b a b c\na b a b x\n```\n\n变成：\n\n```text\n    a b a b c\na b a b x\n```\n\n这里主串没动，但模式串往右滑了；而且不是乱滑，是根据前后缀关系精确滑动。\n\n接着还是拿**当前这个 `x`** 去和新位置的模式字符比。\n如果还不行，就继续回退 `j`。\n\n所以没有漏掉可能匹配，反而是把不可能的那些起点一次性排除了。\n\n## 为什么这些起点可以被排除\n关键逻辑是：\n\n如果某个“更早一点的起点”有可能成功，那么它对应的模式串前缀，必须和刚才已经匹配成功部分的某个后缀一致。\n\n而 KMP 用 `lps/next` 恰好把这些**可能的重叠前缀**系统地列出来了：\n- 先试最长的\n- 不行再试更短的\n- 直到 0\n\n你资料中的 `buildNext()` 在构造 `next` 时，失配就不断做：\n\n```cpp\nt = next[t];\n```\n\n意思正是：当前这层前后缀不行，就退到更短的一层继续试 [1]。\n匹配阶段本质也是这个过程，只不过应用在主串与模式串对齐上。\n\n## 和朴素算法对比一下\n### 朴素算法失配后\n- 主串起点回退/重设\n- 模式串从头开始\n- 会重复比较很多字符\n\n### KMP 失配后\n- 主串指针不回退\n- 模式串利用 `next/lps` 回退\n- 已知相等的那部分不再重复比较\n\n所以 KMP 才能做到线性时间，这也是这个实验“模式匹配、next 数组、KMP”的重点 [2][3]。\n\n## 最容易误解的一点\n你可以把“主串不回退”理解成：\n\n> 不是不重新考虑可能的匹配起点，而是把这些起点的信息压缩进了 `j` 的回退里。\n\n也就是说：\n- 朴素算法：显式改主串起点\n- KMP：隐式通过模式串回退来完成同样甚至更精确的筛选\n\n## 一句话总结\n主串不回退不会漏匹配，因为：\n\n> 失配前已匹配的内容中，哪些部分还能作为下一次匹配的开头，`next/lps` 已经完整告诉你了；因此只需回退模式串指针，没必要让主串重新走回头路。\n\n如果你愿意，我下一条可以继续接着给你写一个 **完整的 KMP 匹配过程表格（`i`、`j` 怎么变化）**，你会更直观看到“主串不回退但不会漏”。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "pm_kmp_next.cpp",
+                  "summary": "/******************************************************************************************",
+                  "content": "/****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }",
+                  "source": "[1] pm_kmp_next.cpp",
+                  "score": 38.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp",
+                    "fileObjectId": "8e9f1768-d941-4f6d-87d0-242675b1c022",
+                    "chunkId": "96e545df7b7480a0a216f0eedadcd8b6",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 22,
+                      "headingPath": [],
+                      "chunkIndex": 0,
+                      "charStart": 0,
+                      "charEnd": 897
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "实验要求说明.md",
+                  "summary": "实验 09：KMP 字符串匹配",
+                  "content": "实验 09：KMP 字符串匹配",
+                  "source": "[2] 实验要求说明.md",
+                  "score": 26.6,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md",
+                    "fileObjectId": "a196bfdc-7b7b-42c3-941c-fc8544ba255a",
+                    "chunkId": "700e97305c4300e1944d59ee177f0488",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 1,
+                      "headingPath": [
+                        "实验 09：KMP 字符串匹配"
+                      ],
+                      "paragraphIndex": 0,
+                      "chunkIndex": 0
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "README-实验包总览.md",
+                  "summary": "实验列表",
+                  "content": "| 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |",
+                  "source": "[3] README-实验包总览.md",
+                  "score": 15.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/README-实验包总览.md",
+                    "fileObjectId": "cb86f4df-6e82-4b81-a92c-f0945ff32a29",
+                    "chunkId": "c0fdc184c9a9d3ef67e5f78da9d4c471",
+                    "chunkIndex": 4,
+                    "locator": {
+                      "lineStart": 10,
+                      "lineEnd": 25,
+                      "headingPath": [
+                        "数据结构实验包总览",
+                        "实验列表"
+                      ],
+                      "paragraphIndex": 4,
+                      "chunkIndex": 4,
+                      "charStart": 136,
+                      "charEnd": 625
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 2,
+              "answerCount": 5
+            },
+            "promptPreview": "当前专题：串与 KMP\n\n学生本轮问题：主串指针为什么不用回退？我感觉不回退会漏掉可能的匹配。\n\n可用资料片段：\n[1] pm_kmp_next.cpp (/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp)\nchunkId: 96e545df7b7480a0a216f0eedadcd8b6 / chunkIndex: 0\n摘要: /******************************************************************************************\n原文片段: /****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }\n\n[2] 实验要求说明.md (/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md)\nchunkId: 700e97305c4300e1944d59ee177f0488 / chunkIndex: 0\n摘要: 实验 09：KMP 字符串匹配\n原文片段: 实验 09：KMP 字符串匹配\n\n[3] README-实验包总览.md (/03_数据结构实践课作业/README-实验包总览.md)\nchunkId: c0fdc184c9a9d3ef67e5f78da9d4c471 / chunkIndex: 4\n摘要: 实验列表\n原文片段: | 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |\n\n请输出一段可以直接作为 assistant message.content 保存的 Markdown。"
+          },
+          "contentHash": "fc23954b9940a813d684383f26d371ac19b5f30d4812692c2c37d060af5db1b9"
+        },
+        {
+          "role": "user",
+          "content": "给我一个 0 下标的 C++ 模板，变量别太多，我想背一个稳定版本。",
+          "createdAt": "2026-07-01T20:28:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "user",
+              "content": "给我一个 0 下标的 C++ 模板，变量别太多，我想背一个稳定版本。"
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2"
+          },
+          "contentHash": "0c2ed91adeece21f1183119030d4ecfee90001a53f687d5823875d9f4e8ba979"
+        },
+        {
+          "role": "assistant",
+          "content": "可以，给你一个**0 下标、变量少、适合直接背**的稳定版。你这轮问的是 `next` 数组模板，我就给你最常见、最稳的写法。它和资料里的版本一致：`next[0] = -1`，失配时用 `j = next[j]` 回退[1]。这个实验也正是 KMP 字符串匹配主题[2][3]。\n\n## 0 下标 C++ 模板\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> getNext(const string& p) {\n    int m = p.size();\n    vector<int> ne(m);\n    ne[0] = -1;\n    int i = 0, j = -1;\n    while (i < m - 1) {\n        if (j == -1 || p[i] == p[j]) {\n            ++i;\n            ++j;\n            ne[i] = j;\n        } else {\n            j = ne[j];\n        }\n    }\n    return ne;\n}\n\nint kmp(const string& s, const string& p) {\n    int n = s.size(), m = p.size();\n    if (m == 0) return 0;\n    vector<int> ne = getNext(p);\n    int i = 0, j = 0;\n    while (i < n && j < m) {\n        if (j == -1 || s[i] == p[j]) {\n            ++i;\n            ++j;\n        } else {\n            j = ne[j];\n        }\n    }\n    return (j == m ? i - m : -1);\n}\n```\n\n---\n\n## 你就背这几个点\n\n### 1. `next[0] = -1`\n这是资料代码里的同款定义[1]。\n\n### 2. 两个指针含义\n- `i`：当前正在求 `next[i+1]`\n- `j`：当前可匹配的前后缀长度对应位置\n\n### 3. 两种转移\n- 能扩展：`j == -1 || p[i] == p[j]`\n  - `++i, ++j, ne[i] = j`\n- 不能扩展：`j = ne[j]`\n\n### 4. 匹配时也同理\n- 相等或 `j == -1`：`++i, ++j`\n- 失配：`j = ne[j]`\n\n---\n\n## 最简记忆版\n\n你可以直接记成：\n\n```cpp\nne[0] = -1;\ni = 0, j = -1;\nwhile (i < m - 1) {\n    if (j == -1 || p[i] == p[j]) ne[++i] = ++j;\n    else j = ne[j];\n}\n```\n\n匹配：\n\n```cpp\ni = 0, j = 0;\nwhile (i < n && j < m) {\n    if (j == -1 || s[i] == p[j]) ++i, ++j;\n    else j = ne[j];\n}\n```\n\n---\n\n## 这个模板为什么稳定\n\n因为它和课件/实验里常见写法完全同一路：\n- `next[0] = -1`\n- 构造时失配就 `t = next[t]`\n- 匹配时失配就 `j = next[j]`[1]\n\n所以考试、作业、手写都不容易混乱。\n\n---\n\n## 小提醒\n\n如果老师之后讲的是“优化 next”（有时叫 `nextval`），那会在\n\n```cpp\nne[i] = j;\n```\n\n这里做改动；但**现在先背基础版最稳**，别一次背两个版本，容易串。\n\n如果你愿意，我下一条可以继续给你：\n1. **这个模板手推一遍 next 数组**，或者\n2. **再给你一个更短的竞赛风模板**。",
+          "createdAt": "2026-07-01T20:30:00+08:00",
+          "metadataJson": {
+            "terminalMessage": {
+              "role": "assistant",
+              "content": "可以，给你一个**0 下标、变量少、适合直接背**的稳定版。你这轮问的是 `next` 数组模板，我就给你最常见、最稳的写法。它和资料里的版本一致：`next[0] = -1`，失配时用 `j = next[j]` 回退[1]。这个实验也正是 KMP 字符串匹配主题[2][3]。\n\n## 0 下标 C++ 模板\n\n```cpp\n#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> getNext(const string& p) {\n    int m = p.size();\n    vector<int> ne(m);\n    ne[0] = -1;\n    int i = 0, j = -1;\n    while (i < m - 1) {\n        if (j == -1 || p[i] == p[j]) {\n            ++i;\n            ++j;\n            ne[i] = j;\n        } else {\n            j = ne[j];\n        }\n    }\n    return ne;\n}\n\nint kmp(const string& s, const string& p) {\n    int n = s.size(), m = p.size();\n    if (m == 0) return 0;\n    vector<int> ne = getNext(p);\n    int i = 0, j = 0;\n    while (i < n && j < m) {\n        if (j == -1 || s[i] == p[j]) {\n            ++i;\n            ++j;\n        } else {\n            j = ne[j];\n        }\n    }\n    return (j == m ? i - m : -1);\n}\n```\n\n---\n\n## 你就背这几个点\n\n### 1. `next[0] = -1`\n这是资料代码里的同款定义[1]。\n\n### 2. 两个指针含义\n- `i`：当前正在求 `next[i+1]`\n- `j`：当前可匹配的前后缀长度对应位置\n\n### 3. 两种转移\n- 能扩展：`j == -1 || p[i] == p[j]`\n  - `++i, ++j, ne[i] = j`\n- 不能扩展：`j = ne[j]`\n\n### 4. 匹配时也同理\n- 相等或 `j == -1`：`++i, ++j`\n- 失配：`j = ne[j]`\n\n---\n\n## 最简记忆版\n\n你可以直接记成：\n\n```cpp\nne[0] = -1;\ni = 0, j = -1;\nwhile (i < m - 1) {\n    if (j == -1 || p[i] == p[j]) ne[++i] = ++j;\n    else j = ne[j];\n}\n```\n\n匹配：\n\n```cpp\ni = 0, j = 0;\nwhile (i < n && j < m) {\n    if (j == -1 || s[i] == p[j]) ++i, ++j;\n    else j = ne[j];\n}\n```\n\n---\n\n## 这个模板为什么稳定\n\n因为它和课件/实验里常见写法完全同一路：\n- `next[0] = -1`\n- 构造时失配就 `t = next[t]`\n- 匹配时失配就 `j = next[j]`[1]\n\n所以考试、作业、手写都不容易混乱。\n\n---\n\n## 小提醒\n\n如果老师之后讲的是“优化 next”（有时叫 `nextval`），那会在\n\n```cpp\nne[i] = j;\n```\n\n这里做改动；但**现在先背基础版最稳**，别一次背两个版本，容易串。\n\n如果你愿意，我下一条可以继续给你：\n1. **这个模板手推一遍 next 数组**，或者\n2. **再给你一个更短的竞赛风模板**。",
+              "mode": "chat",
+              "evidence": [
+                {
+                  "id": "1",
+                  "kind": "workspace_source",
+                  "title": "pm_kmp_next.cpp",
+                  "summary": "/******************************************************************************************",
+                  "content": "/****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }",
+                  "source": "[1] pm_kmp_next.cpp",
+                  "score": 40.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp",
+                    "fileObjectId": "8e9f1768-d941-4f6d-87d0-242675b1c022",
+                    "chunkId": "96e545df7b7480a0a216f0eedadcd8b6",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 22,
+                      "headingPath": [],
+                      "chunkIndex": 0,
+                      "charStart": 0,
+                      "charEnd": 897
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "2",
+                  "kind": "workspace_source",
+                  "title": "实验要求说明.md",
+                  "summary": "实验 09：KMP 字符串匹配",
+                  "content": "实验 09：KMP 字符串匹配",
+                  "source": "[2] 实验要求说明.md",
+                  "score": 26.6,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md",
+                    "fileObjectId": "a196bfdc-7b7b-42c3-941c-fc8544ba255a",
+                    "chunkId": "700e97305c4300e1944d59ee177f0488",
+                    "chunkIndex": 0,
+                    "locator": {
+                      "lineStart": 1,
+                      "lineEnd": 1,
+                      "headingPath": [
+                        "实验 09：KMP 字符串匹配"
+                      ],
+                      "paragraphIndex": 0,
+                      "chunkIndex": 0
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                },
+                {
+                  "id": "3",
+                  "kind": "workspace_source",
+                  "title": "README-实验包总览.md",
+                  "summary": "实验列表",
+                  "content": "| 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |",
+                  "source": "[3] README-实验包总览.md",
+                  "score": 15.4,
+                  "metadata": {
+                    "path": "/03_数据结构实践课作业/README-实验包总览.md",
+                    "fileObjectId": "cb86f4df-6e82-4b81-a92c-f0945ff32a29",
+                    "chunkId": "c0fdc184c9a9d3ef67e5f78da9d4c471",
+                    "chunkIndex": 4,
+                    "locator": {
+                      "lineStart": 10,
+                      "lineEnd": 25,
+                      "headingPath": [
+                        "数据结构实验包总览",
+                        "实验列表"
+                      ],
+                      "paragraphIndex": 4,
+                      "chunkIndex": 4,
+                      "charStart": 136,
+                      "charEnd": 625
+                    },
+                    "retrievalPipeline": "sqlite_keyword_llm_demo_generator"
+                  }
+                }
+              ],
+              "followUps": [],
+              "askUserToSave": null
+            },
+            "semanticReady": false,
+            "embeddingQueued": true,
+            "embeddingVersion": "conversation-search-v2",
+            "llmMeta": {
+              "model": "gpt-5.4",
+              "mode": "chat_completions",
+              "called": true,
+              "batchSession": true,
+              "batchSize": 2,
+              "answerCount": 5
+            },
+            "promptPreview": "当前专题：串与 KMP\n\n学生本轮问题：给我一个 0 下标的 C++ 模板，变量别太多，我想背一个稳定版本。\n\n可用资料片段：\n[1] pm_kmp_next.cpp (/03_数据结构实践课作业/09_KMP字符串匹配/pm_kmp_next.cpp)\nchunkId: 96e545df7b7480a0a216f0eedadcd8b6 / chunkIndex: 0\n摘要: /******************************************************************************************\n原文片段: /****************************************************************************************** * Data Structures in C++ * ISBN: 7-302-33064-6 & 7-302-33065-3 & 7-302-29652-2 & 7-302-26883-3 * Junhui DENG, deng@tsinghua.edu.cn * Computer Science & Technology, Tsinghua University * Copyright (c) 2003-2024. ******************************************************************************************/ /*DSA*/#include \"string_pm/string_pm_test.h\" int* buildNext ( char* P ) { //����ģʽ��P��next�� int m = strlen ( P ), j = 0; //��������ָ�� int* next = new int[m]; int t = next[0] = -1; //next���������Ϊ-1 while ( j < m - 1 ) if ( 0 > t || P[t] == P[j] ) { //ƥ�� ++t; ++j; next[j] = t; //�������ֵ���˴��ɸĽ�... } else //���� t = next[t]; //����������һֵ�ó��Ե�λ�� /*DSA*/printString ( P ); printf ( \"\\n\" ); /*DSA*/printNext ( next, 0, m ); return next; }\n\n[2] 实验要求说明.md (/03_数据结构实践课作业/09_KMP字符串匹配/实验要求说明.md)\nchunkId: 700e97305c4300e1944d59ee177f0488 / chunkIndex: 0\n摘要: 实验 09：KMP 字符串匹配\n原文片段: 实验 09：KMP 字符串匹配\n\n[3] README-实验包总览.md (/03_数据结构实践课作业/README-实验包总览.md)\nchunkId: c0fdc184c9a9d3ef67e5f78da9d4c471 / chunkIndex: 4\n摘要: 实验列表\n原文片段: | 序号 | 实验 | 主题 | | --- | --- | --- | | 01 | 括号匹配_栈 | 栈、括号匹配、线性扫描 | | 02 | 循环队列 | 队列、循环数组、判空判满 | | 03 | 单链表 | 链式存储、插入删除、遍历 | | 04 | 多项式链表运算 | 链表应用、多项式加法、项合并 | | 05 | 二叉树遍历 | 递归遍历、非递归遍历、层序遍历 | | 06 | 二叉搜索树 | BST 查找、插入、删除 | | 07 | 图的遍历与最短路径 | 图存储、DFS、BFS、Dijkstra、Prim | | 08 | 哈希表 | 散列函数、冲突处理、再散列 | | 09 | KMP字符串匹配 | 模式匹配、next 数组、KMP | | 10 | 排序算法比较 | 冒泡、选择、归并、快速、堆排序 | | 11 | 八皇后回溯 | 回溯、递归、栈模拟 | | 12 | 迷宫搜索 | 搜索、路径回溯、状态标记 | | 13 | 机场跑道队列模拟 | 队列模拟、随机事件、离散仿真 | | 14 | 约瑟夫环 | 循环结构、链表模拟、删除过程 |\n\n请输出一段可以直接作为 assistant message.content 保存的 Markdown。"
+          },
+          "contentHash": "6ab763e024954f0e08c79086a2c95a0c803860e57a79f8d17e96058d59486136"
+        }
+      ]
+    }
+  ]
+}

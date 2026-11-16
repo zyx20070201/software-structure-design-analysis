@@ -1,0 +1,1 @@
+import"./chunk-K2UTITRG-DNpPYDVV.js";import{H as e}from"./index-3fhC26nD.js";export{e as Excalidraw};
