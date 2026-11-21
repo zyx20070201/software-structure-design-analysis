@@ -7,7 +7,7 @@ from functools import lru_cache
 from math import atan2, cos, sin, pi, hypot
 from pathlib import Path
 from html import escape
-import subprocess, tempfile, os
+import subprocess, tempfile, os, re
 
 from PIL import ImageFont, Image
 
@@ -74,6 +74,18 @@ def _greedy(text, width, size=13, bold=False):
                 cur = t.lstrip()
         lines.append(cur)
     return lines
+
+
+def _lum(hexcol):
+    r, g, b = (int(hexcol[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return .2126 * r + .7152 * g + .0722 * b
+
+
+def mono(svg):
+    """Black-and-white rendering: every stroke and dark fill becomes black, every light fill white."""
+    svg = re.sub(r'stroke="#[0-9A-Fa-f]{6}"', 'stroke="#000000"', svg)
+    return re.sub(r'fill="(#[0-9A-Fa-f]{6})"',
+                  lambda m: 'fill="#FFFFFF"' if _lum(m.group(1)) > .55 else 'fill="#000000"', svg)
 
 
 class Canvas:
@@ -150,7 +162,7 @@ class Canvas:
 
     # output -------------------------------------------------------------
     def svg(self):
-        body = '\n'.join(self.el)
+        body = mono('\n'.join(self.el))
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" '
                 f'viewBox="0 0 {self.w} {self.h}" font-family="{FAMILY}">'
                 f'<rect width="100%" height="100%" fill="{self.bg}"/>{body}</svg>')
@@ -170,7 +182,7 @@ class Canvas:
             subprocess.run(cmd, check=True, capture_output=True, timeout=120)
         img = Image.open(target).convert('RGB')
         # line drawings need few colours: a 256-colour palette keeps text crisp at a fraction of the size
-        img.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(target, optimize=True)
+        img.convert('L').save(target, optimize=True)
         return target
 
 
@@ -306,8 +318,8 @@ class ClassDiagram:
 
     def _draw_cls(self, n, title, la, lo, stroke, fill, stereo, head_h, a_h, dash, note, style):
         c = self.c
-        c.rect(n.x, n.y, n.w, n.h, fill=WHITE, stroke=stroke, sw=1.6, r=3, dash=dash)
-        c.rect(n.x + .8, n.y + .8, n.w - 1.6, head_h - .8, fill=fill, stroke='none', sw=0, r=2)
+        c.rect(n.x, n.y, n.w, n.h, fill=WHITE, stroke=stroke, sw=2.8 if style == 'focus' else 1.5, r=3, dash=dash)
+        c.rect(n.x + 1.4, n.y + 1.4, n.w - 2.8, head_h - 1.4, fill=fill, stroke='none', sw=0, r=2)
         c.path([(n.x, n.y + head_h), (n.x + n.w, n.y + head_h)], stroke=stroke, sw=1.2)
         y = n.y + 16
         if stereo:
@@ -409,9 +421,12 @@ def draw_legend(c, x, y, items):
             if kind == 'flow':
                 c.head((cur + 34, y), (cur, y), 'filled', size=8)
             cur += 40
+        elif kind in ('value', 'service'):
+            continue
         else:
             stroke, fill, _ = STYLE[kind]
-            c.rect(cur, y - 7, 22, 14, fill=fill, stroke=stroke, sw=1.3, r=2, dash='4 2' if kind == 'ext' else None)
+            c.rect(cur, y - 7, 22, 14, fill=WHITE, stroke=INK, sw=2.6 if kind == 'focus' else 1.2, r=2,
+                   dash='4 2' if kind == 'ext' else None)
             cur += 28
         c.text(cur, y, text, 11.5, SUB, anchor='start')
         cur += tw(text, 11.5) + 22
@@ -583,7 +598,8 @@ class Sequence:
             rows = wrap(title, 132, 13, True)
             bw = max(tw(r, 13, True) for r in rows) + 30
             bh = 18 * len(rows) + 16
-            c.rect(x - bw / 2, 58 - bh, bw, bh, fill=fill, stroke=stroke, sw=1.6, r=4)
+            c.rect(x - bw / 2, 58 - bh, bw, bh, fill=fill, stroke=stroke, sw=2.6 if kind == 'system' else 1.4, r=4,
+                   dash='6 3' if kind == 'partner' else None)
             c.lines(x, 58 - bh / 2, rows, 13, INK, True)
         # fragments
         stack = []
@@ -776,7 +792,7 @@ class Flow:
                 _, n, rows, kind, size = it
                 stroke, fill = {'action': (BLUE, BLUE_BG), 'sys': (TEAL, TEAL_BG), 'ext': (GREY, GREY_BG),
                                 'warn': (WARN, WARN_BG), 'partner': (VIOLET, VIOLET_BG)}[kind]
-                c.rect(n.x, n.y, n.w, n.h, fill=fill, stroke=stroke, sw=1.5, r=11)
+                c.rect(n.x, n.y, n.w, n.h, fill=fill, stroke=stroke, sw=1.4, r=11, dash='6 3' if kind == 'warn' else None)
                 c.lines(n.cx, n.cy, rows, size, INK)
             elif k == 'state':
                 _, n, title, rows, kind = it
@@ -902,9 +918,7 @@ class UseCase:
                 seg = max(zip(pts, pts[1:]), key=lambda s: hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]))
                 lx = seg[0][0] + (seg[1][0] - seg[0][0]) * t + off[0]
                 ly = seg[0][1] + (seg[1][1] - seg[0][1]) * t + off[1]
-                txt = {'include': '«include»', 'extend': '«extend»'}.get(kind)
-                if kind == 'flow':
-                    txt = None
+                txt = {'include': '«include»', 'extend': '«extend»', 'flow': '交接'}.get(kind)
                 if txt:
                     c.label(lx, ly, txt, 10.5, col, pad=1.5)
         for it in self.items:

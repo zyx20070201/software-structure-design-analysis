@@ -1,0 +1,1409 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage{graphicx,array,longtable,booktabs,enumitem,caption,float}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\setCJKmainfont{Noto Serif CJK SC}[BoldFont={Noto Serif CJK SC Bold}]
+\setCJKsansfont{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\setCJKfamilyfont{zhhei}{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\newcommand{\heiti}{\CJKfamily{zhhei}}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF, "2190 -> "21FF, "203B, "2264, "2265}
+
+\ctexset{
+  section       = {format=\raggedright\heiti\bfseries\zihao{3}, beforeskip=2ex plus .5ex, afterskip=1.2ex},
+  subsection    = {format=\raggedright\heiti\bfseries\zihao{4}, beforeskip=1.6ex plus .4ex, afterskip=.8ex},
+  subsubsection = {format=\raggedright\heiti\bfseries\zihao{-4}, beforeskip=1.2ex plus .3ex, afterskip=.6ex},
+}
+\captionsetup{font=small, labelsep=quad, skip=6pt}
+\setcounter{tocdepth}{2}
+\linespread{1.2}
+\setlength{\parskip}{0pt}
+% compact float placement: let text fill the space around figures instead of leaving gaps
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\setlength{\LTpre}{.8ex}
+\setlength{\LTpost}{1ex}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\tablew}
+\pagestyle{empty}
+% \fitprep{width fraction}{height/width} runs before a section heading that is followed by a figure:
+% it measures the space left on the page and sets \fignat -- the natural height, a shrunk height
+% (no less than 70 %) when the heading and figure nearly fit, or the natural height on a new page.
+% \fitfig{file}{width fraction}{caption}{label} then places the figure in reading order.
+\newlength{\fignat}\newlength{\figavail}\newlength{\figfull}
+\newif\iffigfloat
+\makeatletter
+\newcommand{\fitprep}[2]{%
+  \par\penalty-100
+  \setlength{\fignat}{#1\linewidth}\setlength{\fignat}{#2\fignat}%  natural height
+  \setlength{\figfull}{#2\linewidth}%                                height at full text width
+  \ifdim\figfull>.82\textheight \setlength{\figfull}{.82\textheight}\fi
+  \ifdim\fignat>\figfull \setlength{\fignat}{\figfull}\fi
+  \ifdim\pagegoal=\maxdimen \setlength{\figavail}{\textheight}%
+  \else \setlength{\figavail}{\dimexpr\pagegoal-\pagetotal\relax}\fi
+  \addtolength{\figavail}{-6\baselineskip}%
+  \figfloatfalse
+  \ifx\@deferlist\@empty\else \figfloattrue\fi%       keep figure order while one is waiting
+  \iffigfloat \setlength{\fignat}{\figfull}%
+  \else
+    \ifdim\figavail<.7\fignat
+      \setlength{\fignat}{\figfull}%
+      \newpage
+    \else
+      \ifdim\figavail<\figfull \setlength{\fignat}{\figavail}\else \setlength{\fignat}{\figfull}\fi
+    \fi
+  \fi}
+\makeatother
+\newcommand{\fitfig}[4]{%
+  \iffigfloat\begin{figure}[!tp]\else\begin{figure}[H]\fi
+  \centering
+  \includegraphics[width=\linewidth,height=\fignat,keepaspectratio]{#1}
+  \caption{#3}\label{#4}
+  \end{figure}}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{pdftitle={2412411001 朱业鑫 软件需求规格说明书},pdfauthor={朱业鑫}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{38mm}
+{\heiti\bfseries\zihao{1} 软件需求规格说明书\par}
+\vspace{14mm}
+{\heiti\zihao{3} Synapse Link 智能学习辅助平台\par}
+\vspace{5mm}
+{\heiti\zihao{3} 课程资源与智能学习工作台子系统\par}
+\vspace{32mm}
+{\zihao{4}\begin{tabular}{r@{\quad}l}
+学\qquad 生 & 朱业鑫\quad 2412411001\\[1.5ex]
+同组成员 & 于子强\quad 2428403041\\
+\end{tabular}\par}
+\vfill
+\begin{minipage}{.88\linewidth}
+{\heiti\bfseries 子系统摘要}\par\vspace{1.5ex}
+\setlength{\parindent}{2em}本子系统以课程为单位组织学生的学习资料与学习现场：把讲义、网页、代码和音视频加工成可定位、可检索的课程内容，在学习工作台中提供有依据的问答、经学生授权的智能体任务和可反复使用的学习制品；学生完成练习、卡片复习和代码实验后，系统保存真实结果并作为学习活动记录提供给画像与规划子系统，学生也可以从学习计划直接回到推荐的课程资源。\par
+\end{minipage}
+\vspace*{18mm}
+\end{titlepage}
+\tableofcontents
+\clearpage
+\section{小组分工与协作}
+\FloatBarrier
+\subsection{成员与分工}
+Synapse Link 是面向高校学生的智能学习辅助平台，支持“整理课程资料、在学习现场理解与练习、根据学习表现调整后续安排”这一学习闭环。小组按闭环的前后两段把平台划分为两个子系统：前段的课程资源与智能学习工作台子系统负责课程资料和学习活动本身，后段的学习画像与个性化规划子系统负责解释学习表现、安排后续学习。两名成员各自负责一个子系统的需求分析与建模，并共同确定平台范围、统一编号体系和跨子系统交接约定，分工见表~\ref{tab:team}。
+
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1488\tablew}P{0.1845\tablew}P{0.5119\tablew}P{0.1548\tablew}@{}}
+\caption{小组成员与分工}\label{tab:team}\\
+\toprule
+\textbf{成员} & \textbf{负责子系统} & \textbf{负责的需求分析与建模内容} & \textbf{用例} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small 续表~\thetable\quad 小组成员与分工}\\
+\toprule
+\textbf{成员} & \textbf{负责子系统} & \textbf{负责的需求分析与建模内容} & \textbf{用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+朱业鑫\newline 2412411001 & 课程资源与智能学习工作台 & 账户与课程空间，课程资料的导入、整理与解析索引，音视频分析，学习工作台，课程问答，智能体任务与写入审批，学习资源生成与制品管理，练习、卡片复习与代码实验及其活动记录，课程知识图谱，运行维护与备份恢复。 & UC01–UC18\newline UC24–UC28\newline 共 23 个 \\
+于子强\newline 2428403041 & 学习画像与个性化规划 & 学习记录的接收与证据判定，学习状态与学习画像，长期记忆，画像与记忆的查看和治理，个性化学习计划的生成、执行跟踪、修订与回滚。 & UC19–UC23\newline UC29\newline 共 6 个 \\
+两人共同 & 平台整体 & 选题与范围界定；用例（UC）、领域对象（D、V、S）与关系（R）的统一编号；跨子系统交接约定；期中汇报。 & — \\
+\end{longtable}
+\endgroup
+平台服务于学生的个人学习。教务管理、正式成绩评定和教师授课管理不在本项目范围之内。本说明书中以 W 标识工作台侧的需求编号，以 P 标识画像与规划侧的需求编号。
+
+\FloatBarrier
+\subsection{子系统协作}
+图~\ref{fig:boundary}给出两个子系统的功能分区与协作路径。学生是两个子系统的共同使用者；大模型、检索增强、音视频分析、渲染导出、代码执行和网络资源等外部服务以参与者身份支撑具体用例。两个子系统之间有五条数据交接路径：工作台向规划侧提供课程证据（①）和学习活动记录（②），规划侧向工作台提供推荐入口（③）和经学生治理后的有效画像（④），工作台中的智能体还可以请规划侧生成计划修订候选（⑤）。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/boundary.png}
+\caption{平台分工与核心协作路径}\label{fig:boundary}
+\end{figure}
+每条路径都遵循同一原则：数据由拥有方先保存，再交给对方使用；接收方处理失败时，拥有方已经保存的数据不受影响，并可以按原标识重新交付。各路径传递的数据和失败处理方式见表~\ref{tab:handoff}。
+
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1310\tablew}P{0.2024\tablew}P{0.3512\tablew}P{0.3155\tablew}@{}}
+\caption{跨子系统交接约定}\label{tab:handoff}\\
+\toprule
+\textbf{路径} & \textbf{来源与目标} & \textbf{传递的数据} & \textbf{接收及失败处理} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small 续表~\thetable\quad 跨子系统交接约定}\\
+\toprule
+\textbf{路径} & \textbf{来源与目标} & \textbf{传递的数据} & \textbf{接收及失败处理} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+① 课程证据 & 工作台 UC25 → 规划 UC21 & 账户与课程、允许使用的资料范围、学习目标、资源与修订标识、可定位的证据、先修关系及其核查状态、资料缺口。 & 返回授权范围内的证据或明确的缺口；回查历史计划时重新校验来源。 \\
+② 活动记录 & 工作台 UC27 → 画像 UC29 & 原事件标识、来源类型、课程、对象及其版本、发生时间、实际结果、可选的概念关联。规划侧 UC22 保存的步骤反馈也按同样格式进入 UC29。 & 发送方先保存事实再交付；接收方按来源类型和原标识复用回执，记录接收与画像更新分别反馈。 \\
+③ 推荐入口 & 规划 UC22 → 工作台 UC28 & 课程、计划版本与步骤、目标类型与标识、可选的工作台、返回位置。 & 工作台打开前核验权限与目标状态，失败时保留原步骤位置；进度由学生在 UC22 中确认。 \\
+④ 有效画像 & 画像 UC20 → 工作台 UC09、UC12 & 同一课程中允许使用且已应用治理控制的偏好、近期状态及其依据。 & 学生本轮显式给出的参数优先；画像不可用时工作台按授权资料和默认设置继续。 \\
+⑤ 计划候选 & 工作台 UC10 → 规划 UC23 & 学生意图、当前计划引用和新的约束；规划侧返回候选版本及与当前版本的差异。 & 候选由学生确认后才生效；候选生成失败时保留当前计划和已有进度。 \\
+\end{longtable}
+\endgroup
+\section{需求概述}
+\FloatBarrier
+\subsection{子系统需求描述}
+学生以课程为单位组织学习。系统需要为每门课程提供独立的课程空间，学生把讲义、网页、笔记、代码和音视频等资料导入其中并按目录整理。资料导入后，系统要把它们加工成可以阅读、可以定位、可以检索的内容：文档保留页码和段落，音视频形成带时码的转写和章节。原件是否保存成功与内容能否检索要分别告知学生，外部服务不可用时，已保存的资料仍然可以正常使用。
+
+学生围绕一次复习、实验或实践建立学习工作台，把需要的资料、笔记、代码和助手面板放在同一个现场里，下次打开时恢复到上次保存的状态。在现场中，学生可以就整门课程或当前选中的内容提问，回答必须基于允许使用的资料并指出原文位置；资料不足时要如实说明，不能编造引用。需要多步完成的学习任务可以交给智能体执行，但凡是会新增、覆盖或导入课程内容的操作，都必须先得到学生对该具体动作的批准。
+
+学生可以基于指定资料生成学习笔记、思维导图、练习题、记忆卡片、代码实验、演示课件和交互式讲解等学习制品。生成结果在保存前要经过结构和来源校验，保存后可以在工作台中反复打开、编辑和导出，重新生成不能覆盖学生的人工修改。
+
+学生完成练习、复习卡片或运行代码时，系统要保存真实的作答和运行结果，并把这些结果整理为可追溯的学习活动记录，供学习画像使用。课程知识图谱把资料中的概念、别名和先修关系组织起来，帮助学生理解知识结构，也为个性化学习计划提供先修依据。学生从学习计划进入推荐资源时，系统核验权限和资源状态后打开对应的资料、练习或工作台，并保留返回计划的位置。为保证这些能力持续可用，维护人员需要能够检查模型、检索、音视频、渲染和代码执行等服务的状态，并对课程数据进行备份和恢复。
+
+以数据结构课程复习“广度优先遍历”为例：学生导入课程讲义，系统完成解析和索引；学生在工作台中限定讲义提问，核对回答所引用的原文；随后生成一套遍历练习并完成作答，作答结果被保存并交给画像侧分析；之后学生可以从学习计划中的“复习队列”步骤直接回到这份讲义。
+
+\FloatBarrier
+\subsection{功能需求}
+本子系统的功能需求见表~\ref{tab:fr}，每项需求列出了实现它的用例，用例规约见 3.3 节。
+
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1250\tablew}P{0.7262\tablew}P{0.1488\tablew}@{}}
+\caption{子系统功能需求}\label{tab:fr}\\
+\toprule
+\textbf{编号} & \textbf{功能需求} & \textbf{对应用例} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 子系统功能需求}\\
+\toprule
+\textbf{编号} & \textbf{功能需求} & \textbf{对应用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+W-FR01 & \textbf{身份与课程空间}　学生可以登录、维护本人资料，并建立、查看、切换、编辑、归档或恢复本人的课程空间。课程空间是资料和全部学习数据的归属边界：切换课程后新的请求使用新课程，已有的任务、资料与成果保留原来的归属。 & UC01、UC02 \\
+W-FR02 & \textbf{资料导入与组织}　可以导入本地文件、网页、文本或学生选中的网络搜索结果，记录资料的来源、类型、目录和状态；空文件或不支持的格式须说明原因。同一课程内移动和重命名保留资料身份，复制产生新资料；删除前显示影响范围，确认后相关引用可辨认为失效。 & UC03、UC04 \\
+W-FR03 & \textbf{解析、索引与媒体理解}　原件保存成功与内容可检索分别告知学生。解析任务固定目标修订，记录处理阶段和错误原因，形成带页码、段落定位的知识片段供授权检索。音视频资料提供带时码的转写、章节以及可获得的关键帧或摘要，并可跳转到对应时段。外部服务降级或学生取消时保留原件和已完成的结果。 & UC05、UC06 \\
+W-FR04 & \textbf{学习工作台的建立与恢复}　学生可以按学习任务建立工作台，绑定课程资料并安排阅读、媒体、笔记、代码、助手和制品面板；再次打开时恢复上次保存的现场和布局，并明确标出尚未保存的内容。关闭面板或删除工作台不删除课程中的共享资料。 & UC07、UC08 \\
+W-FR05 & \textbf{有依据的课程问答}　学生可以在课程会话或工作台中提问，也可以针对选中的内容提问。系统只使用本轮允许的资料，回答中给出可定位的原文来源；问题对象不明确时先请学生澄清；无命中、来源失效或证据冲突时说明缺口，一般性解释须与资料结论区分。学生本轮的明确要求优先于经授权读取的有效画像。 & UC09、UC25 \\
+W-FR06 & \textbf{受控的智能体任务与写入审批}　智能体任务记录目标、执行步骤、证据、错误和产物。新增、覆盖或导入课程内容等写入操作必须得到学生对该具体动作的批准；系统保存待审批动作及其内容指纹，执行前重新核对身份、范围、目标和当前内容，重复提交的决定返回已有结果。时间、步数或失败次数达到上限时结束任务并报告已完成的部分。 & UC10、UC11 \\
+W-FR07 & \textbf{学习资源的生成与保存}　按学生确认的资料范围、学习目标、制品类型和参数生成候选内容，保存前核对结构、类型参数、资料范围与来源定位，生成失败时指出失败阶段。没有可用画像时采用明示的默认设置。学生提交已展示的具体生成参数即构成本次保存操作的授权。 & UC12、UC26 \\
+W-FR08 & \textbf{制品版本与导出}　已保存的制品可以预览、再次打开、编辑、放入工作台并按类型导出。重新生成或修改结构形成新版本或副本，保留学生的人工修改；结构化内容的保存与渲染导出分别报告状态，导出失败可以单独重试。 & UC13、UC26 \\
+W-FR09 & \textbf{学习实践与活动记录}　练习的作答与评阅、卡片的掌握自评以及代码的实际运行结果，都与当时使用的对象及版本关联保存；评阅不可靠时说明限制。保存后的结果作为学习活动记录交付画像侧：重复请求沿用原标识，重新作答另存为新记录；画像侧处理失败时，学生仍可回查原始结果。 & UC14、UC15、UC16、UC27 \\
+W-FR10 & \textbf{课程知识图谱与先修依据}　从指定资料中构建课程概念、别名、概念关系及可核查的来源。先修关系由前置概念指向后继概念，先修关系不能形成环；证据不足或相互冲突的关系标记为待核查，已确认的图谱在更新失败时继续可用。学生可以按关键词、标签和相邻关系查找概念并回到原始资料。 & UC17、UC18、UC25 \\
+W-FR11 & \textbf{计划推荐入口}　接收学习计划传来的课程、推荐目标和返回位置，核验访问权限和目标状态后打开对应的资料、练习或工作台；目标失效或无权访问时说明原因并保留返回路径。打开动作单独记录，不改变计划步骤的进度。 & UC28 \\
+W-FR12 & \textbf{运行能力检查与备份恢复}　维护人员可以检查模型、检索、音视频、渲染和代码执行等能力的状态。恢复数据前核对快照清单中数据与文件的版本，并暂停冲突写入；恢复后核验引用并重建索引。快照不完整时不进行恢复，保留现有可用数据。 & UC24 \\
+\end{longtable}
+\endgroup
+\FloatBarrier
+\subsection{非功能需求}
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1429\tablew}P{0.1548\tablew}P{0.7024\tablew}@{}}
+\caption{非功能需求}\label{tab:nfr}\\
+\toprule
+\textbf{编号} & \textbf{质量属性} & \textbf{需求描述} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 非功能需求}\\
+\toprule
+\textbf{编号} & \textbf{质量属性} & \textbf{需求描述} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+W-NFR01 & 性能 & 在固定测试设备、正常本地网络、单用户且同一课程不超过 1000 条资源元数据的条件下，资源列表、工作台打开、笔记保存三项操作分别统计，P95 响应时间不超过 3 秒；索引、媒体分析与资源生成等长任务在 5 秒内返回已受理状态或明确的错误。 \\
+W-NFR02 & 访问控制与隐私 & 对课程、资源、会话、目标路径和制品的每一次读写都核对归属与权限；发送给外部服务的内容限于当前任务的最小授权范围；错误提示不暴露凭据和无权访问对象的信息。 \\
+W-NFR03 & 执行隔离 & 代码与交互式讲解在受限环境中运行，限制运行时间和可访问资源；超时或无法运行时如实反馈，用户代码不影响主系统、账户与课程文件。 \\
+W-NFR04 & 可恢复与可追溯 & 刷新页面后可以查看已保存的内容和待审批任务；引用可定位，审批决定可查，真实结果与画像处理状态可以区分；外部服务失败时，已保存在本地的内容仍可使用。 \\
+W-NFR05 & 可运维 & 长任务显示处理阶段并提供重试入口；能力缺失时说明受影响的功能；备份、恢复和重建索引前后可以核对同一课程的数据与文件是否对应。 \\
+\end{longtable}
+\endgroup
+{\small\noindent 性能指标按操作分项计时，测试记录写明设备、网络、数据量和样本数；长任务计时从请求到达至返回受理状态或明确拒绝为止。以上阈值作为验收目标。\par}
+
+\FloatBarrier
+\subsection{系统制品的交付需求}
+学习笔记、思维导图、练习题、记忆卡片、代码实验、演示课件和交互式讲解是本子系统内的特殊制品。它们不是学生上传的普通文件，而是系统依据学生指定的资料范围和生成参数产生、经过校验后保存的结构化学习内容，学生会在之后的学习中反复打开、修改和使用。因此，除 W-FR07、W-FR08 对所有制品的共同要求（来源可定位、保存前校验、新版本保留人工修改、预览与导出分别报告状态）之外，每类制品在内容结构和可用性上还有专门的需求，见表~\ref{tab:artifact}。
+
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1429\tablew}P{0.8571\tablew}@{}}
+\caption{各类学习制品的交付需求}\label{tab:artifact}\\
+\toprule
+\textbf{制品类型} & \textbf{交付需求} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\small 续表~\thetable\quad 各类学习制品的交付需求}\\
+\toprule
+\textbf{制品类型} & \textbf{交付需求} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+学习笔记 & 学习笔记应围绕学生确认的主题，按“概念—要点—示例”的层次组织内容，详略程度与学生选择的详细程度一致。笔记中的定义、结论和重点须能逐条回溯到学生课程空间中的原始资料位置；生成时核对主题与资料是否相符，内容限定在学生指定的资料范围内，资料没有覆盖的部分须明确标出，不能补写成资料结论。保存后可以在工作台中继续编辑，重新生成不会无提示覆盖人工修改。 \\
+思维导图 & 思维导图以学生指定的中心主题为根节点，按概念之间的从属与并列关系展开分支，层级清晰、节点不重复，节点之间的关联能够直观展示。每个节点的内容来自指定资料并可追溯，资料不足以支撑的分支不予生成。导图支持缩放、折叠和预览，并能以图片或结构化文件导出。 \\
+练习题 & 练习题的题型、数量和难度须与学生确认的参数一致，题目覆盖指定的知识范围。每道题附参考答案和解析，客观题的答案必须与选项相互一致，解析能指出依据的资料位置。练习以确定的版本保存，学生作答时记录所用版本，便于事后核对评阅结果。 \\
+记忆卡片 & 每张卡片包含问题面、答案面和必要的解释，一张卡片只考查一个知识点，问题面不泄露答案。卡片组覆盖学生指定的知识范围和复习目标，内容可追溯到资料来源；支持逐张翻看和自评掌握程度，并依据复习记录安排之后的复习时间。 \\
+代码实验 & 代码实验须给出完整的题意说明、编程语言、起始代码或参考代码、输入输出约定、测试样例和验收标准，测试样例与题意一致并能在受限执行环境中实际运行。学生提交代码后，系统按测试样例返回真实的运行和测试结果，编译错误与超时如实呈现。 \\
+演示课件 & 演示课件按学生给定的主题和讲解要求组织页面，每页有标题和要点，页面顺序符合讲解逻辑，关键内容注明资料来源。课件可以逐页预览，并能导出为支持的格式；渲染或导出失败时保留已保存的课件结构，可以单独重试导出。 \\
+交互式讲解 & 交互式讲解用于演示概念或算法的执行过程，须提供必要的操作说明，学生可以逐步执行、暂停或重置，观察每一步的状态变化。演示过程与资料中的结论保持一致，并在受限环境中运行，不能访问课程数据之外的资源。 \\
+\end{longtable}
+\endgroup
+\section{用例建模}
+\FloatBarrier
+\subsection{功能分解与参与者}
+按学生的业务目标分解功能。学生负责学习操作，并决定所有有副作用的写入；维护人员管理运行能力。智能体及其资料范围由系统管理，不作为参与者；大模型、检索、音视频、渲染、代码执行和网络资源服务按各自的目标参与对应用例。
+
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2500\tablew}P{0.4762\tablew}P{0.2738\tablew}@{}}
+\caption{功能域与用例}\label{tab:domain}\\
+\toprule
+\textbf{功能域} & \textbf{系统责任} & \textbf{用例} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 功能域与用例}\\
+\toprule
+\textbf{功能域} & \textbf{系统责任} & \textbf{用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+账户与课程资源 & 组织课程资料，跟踪解析、索引和音视频处理 & UC01–UC06 \\
+学习现场与问答 & 建立和恢复学习现场，基于资料问答，打开计划推荐的资源 & UC07、UC08、UC09、UC28 \\
+课程知识图谱 & 维护概念和先修关系，复用指定范围的课程证据 & UC17、UC18、UC25 \\
+智能体任务与资源生成 & 按授权执行任务，校验、保存和使用生成的制品 & UC10–UC13、UC26 \\
+学习实践与活动记录 & 完成练习、卡片复习和代码实验，向画像侧提供活动记录 & UC14–UC16、UC27 \\
+运行维护 & 检查运行能力，备份和恢复课程数据 & UC24 \\
+\end{longtable}
+\endgroup
+\begingroup\small
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2500\tablew}P{0.7500\tablew}@{}}
+\caption{参与者与交互范围}\label{tab:actors}\\
+\toprule
+\textbf{参与者} & \textbf{交互范围} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{@{}l}{\small 续表~\thetable\quad 参与者与交互范围}\\
+\toprule
+\textbf{参与者} & \textbf{交互范围} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A1 学生 & 打开本人课程，进行学习或维护本人的学习资料，审批智能体的写入动作。 \\
+A2 维护人员 & 检查支撑工作台的运行能力，执行备份与恢复（UC24）。 \\
+A3 大模型服务 & 支持问答、智能体决策、资源生成、练习评阅、音视频摘要和图谱候选提取（UC06、UC09、UC10、UC12、UC14、UC17）。 \\
+A4 检索增强服务 & 支持课程资料的向量索引、检索与重排序（UC05、UC25）。 \\
+A5 音视频分析服务 & 提供转写、章节分析和关键帧（UC06）。 \\
+A6 渲染导出服务 & 为特定类型的制品提供预览渲染和导出（UC13、UC26）。 \\
+A7 代码执行服务 & 在受限环境中执行课程代码，返回输出与测试结果（UC16）。 \\
+A8 网络资源服务 & 提供网页正文或网络候选资料（UC03）。 \\
+\end{longtable}
+\endgroup
+\FloatBarrier
+\subsection{用例关系}
+图~\ref{fig:w_uc_all}是本子系统的用例总图，包含本子系统的全部 23 个用例，并在下方给出画像与规划子系统的 6 个用例，以说明两个子系统之间的协作。用例按 3.1 节的六个功能域分包，自上而下排列；直接面向学生的基础用例放在左列，被多个用例复用的包含用例（UC25、UC26、UC27）放在右列；外部服务参与者位于右侧。学生在图中画了三次只是为了缩短连线，三者是同一个参与者。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.80\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_uc_all.png}
+\caption{课程资源与智能学习工作台子系统用例总图}\label{fig:w_uc_all}
+\end{figure}
+图中椭圆表示用例，圆角矩形表示子系统边界，带标签的矩形表示功能域包。实线表示参与者与用例之间的关联；标注 «include» 的虚线箭头由基础用例指向被包含的用例；标注 «extend» 的虚线箭头由扩展用例指向基础用例；标注“交接”的虚线箭头表示两个子系统之间的数据交接，它不属于 UML 用例关系，具体内容见表~\ref{tab:handoff}。所有用例共用前置条件 C1：学生已登录，并对当前课程及目标对象具备相应权限。
+
+\noindent\textbf{证据复用}\quad UC09、UC12、UC17 在需要取证的正常路径上包含 UC25，画像与规划子系统的 UC21 生成计划时同样包含 UC25。UC25 允许返回空证据和缺口，由调用它的用例决定后续处理。
+
+\noindent\textbf{受控写入}\quad UC11 在 UC10 的扩展点 EP1（即将执行有副作用的写入）处、且该动作尚未获得针对性授权时扩展 UC10。UC12 始终包含 UC26，由 UC26 校验结构与来源并完成正式保存。
+
+\noindent\textbf{事实保存}\quad UC14、UC15、UC16 在得到实际结果后分别包含 UC27。UC27 保存的活动记录再交付画像侧 UC29，画像处理延迟不影响学生回查原始结果。
+
+\noindent\textbf{计划入口}\quad 学生在画像侧 UC22 中选择步骤资源时，由 UC28 打开工作台中的目标并保留返回位置；步骤进度仍由学生在 UC22 中确认。有效画像（UC20 → UC09、UC12）和计划候选（UC10 → UC23）两条交接只传递数据、不触发对方用例，图中未画出。
+
+\FloatBarrier
+\subsection{用例规约}
+\noindent 规约按实验二的用例编号排列，说明参与者、触发与前置条件、正常交互、备选与异常路径以及完成后的状态，并列出每个用例对应的功能需求。跨子系统传递的数据见表~\ref{tab:handoff}。
+
+\subsubsection*{UC01\quad 登录与维护账户}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 学生建立有效会话，并可维护本人账户资料。
+\item[参与者] 学生。
+\item[前置事件流] 学生已有账户。维护本人账户资料前须已登录。
+\item[正常事件流] 1. 学生输入账号凭据并提交。\newline 2. 系统校验凭据并建立会话。\newline 3. 系统加载学生有权访问的课程。
+\item[备选事件流] 2a 已登录的学生可进入账户设置，提交本人资料的变更。系统校验后保存。
+\item[异常事件流] 2b 凭据无效时，系统提示失败，不建立会话。\newline 2c 会话失效时，系统要求重新登录，并保留原有账户资料。
+\item[后置事件流] 登录成功后形成有效会话。修改资料成功后，系统保存并展示更新结果。
+\item[对应需求] W-FR01
+\end{description}
+\subsubsection*{UC02\quad 管理课程空间}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 建立并维护课程学习边界，使资料和学习活动归属于正确课程。
+\item[参与者] 学生。
+\item[前置事件流] 已登录。修改已有空间时满足C1。 学生创建、修改、切换、归档或恢复课程空间。 本次所需信息包括空间名称、描述、目标空间及操作类型。
+\item[正常事件流] 1. 学生打开课程空间列表，选择创建新空间。\newline 2. 学生填写课程名称与描述并提交。\newline 3. 系统检查输入与账户状态，建立课程空间及其归属。\newline 4. 系统进入新空间并加载该课程的资源、会话与学习入口。\newline 5. 系统显示保存结果，后续操作使用该课程边界。
+\item[备选事件流] 1a 修改已有空间。系统检查归属，加载名称与描述。学生确认后保存，返回管理结果。\newline 1b 切换空间。检查目标可访问后加载其上下文。不得迁移原会话和资料。\newline 1c 归档或恢复。显示目标与状态变化，学生确认后更新。取消时原状态不变。
+\item[异常事件流] 3a 名称为空、参数无效或目标不可访问。提示具体问题，保留原有上下文。\newline 未确认操作不生效，原有资源和会话归属不变。
+\item[后置事件流] 空间信息或归档状态已保存。当前课程边界明确。 切换课程不得迁移原会话、画像或制品。归档后的空间须明确显示状态，恢复后可继续学习。
+\item[对应需求] W-FR01
+\end{description}
+\subsubsection*{UC03\quad 导入课程资料}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 把本地文件、文本或选定网络内容保存为可管理的课程资源。
+\item[参与者] 学生，网络资源服务仅参与网络搜索或网页提取。
+\item[前置事件流] 满足C1。当前课程可接收新资料。 学生选择上传、粘贴文本、输入网址或在线搜索。 本次所需信息包括文件或文本、网址或搜索词、保存目录、网络候选选择。
+\item[正常事件流] 1. 学生选择导入方式并提供资料或搜索条件。\newline 2. 本地文件和文本进入有效性检查。网络搜索先返回标题、摘要与链接，学生再选择候选。网址直接进入来源检查。\newline 3. 系统检查类型、大小、正文及目标目录，展示待导入对象和来源。\newline 4. 学生确认导入，系统保存原始内容和资源元数据，建立稳定资源标识。\newline 5. 系统返回保存结果，并把需要处理的资源标为待解析或待索引。
+\item[备选事件流] 2a 无搜索结果。允许换词或退出，不生成空资源。
+\item[异常事件流] 3a 文件为空、过大、格式无效或网页正文不可提取。说明原因，拒绝该项导入。\newline 4a 多项导入中部分失败。逐项显示结果，保留已成功项。重试只针对失败项。\newline 失败项不冒充成功。未被选中的网络候选不进入课程资料库。
+\item[后置事件流] 新资源存在于指定课程与目录，来源可辨认。索引可用性单独显示。 搜索不等于导入。保存成功不等于解析、索引成功。网页应保留原始地址。智能体代为导入时还应遵守UC11审批。
+\item[对应需求] W-FR02
+\end{description}
+\subsubsection*{UC04\quad 组织与维护课程资料}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 整理、查看或移除已有资料，同时保持有效引用与课程隔离。
+\item[参与者] 学生。
+\item[前置事件流] 满足C1。目标资料和目录处于可访问状态。 学生在资源列表或目录树选择资料操作。 本次所需信息包括资料标识、目录、名称、操作类型、删除确认。
+\item[正常事件流] 1. 学生浏览或搜索资源，并打开预览或选择管理动作。\newline 2. 系统加载资源的类型、位置和处理状态，检查操作范围。\newline 3. 学生创建目录，或提交重命名、移动、复制、下载、删除等具体要求。\newline 4. 涉及删除时系统展示影响并取得确认。随后执行所选操作。\newline 5. 系统刷新目录及资源信息，维护工作台绑定和检索引用。
+\item[备选事件流] 4a 学生取消删除时，系统保留原资源。
+\item[异常事件流] 2a 资源不存在或权限已变更。拒绝操作并刷新列表。\newline 3a 名称冲突、目标目录无效或移动造成目录循环。提示调整，不破坏原位置。\newline 4b 下载失败时，系统提示学生重试。\newline 原内容及引用保持可解释状态，不产生跨课程移动或孤立索引。
+\item[后置事件流] 目标操作完成，资源及目录状态一致。复制产生新对象。 重命名或移动应保留稳定标识。删除应使相关索引不再参与检索，并在历史来源中标明不可访问。关闭面板不属于删除资料。
+\item[对应需求] W-FR02
+\end{description}
+\subsubsection*{UC05\quad 解析资料并建立索引}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 将已保存资料处理为可阅读、可定位和可检索的课程证据。
+\item[参与者] 学生，检索增强服务。
+\item[前置事件流] 满足C1。原始资料已保存。 导入后处理任务启动，或学生请求重新解析、重新索引。 本次所需信息包括资源标识、处理范围、重试或重建选项。
+\item[正常事件流] 1. 系统接受处理请求并返回可查询的任务状态。\newline 2. 系统提取正文和标题结构，保留页码、段落等来源定位。\newline 3. 系统按内容划分知识片段，建立关键词索引并按服务可用性建立向量索引。\newline 4. 系统保存各阶段结果与成功、部分可用或失败状态。\newline 5. 学生查看处理结果，后续问答按实际可用范围检索。
+\item[备选事件流] 无独立备选路径。
+\item[异常事件流] 2a 无法解析。保留原文件，标明失败原因，允许重新提交处理。\newline 3a 向量服务不可用。保留已完成的正文和词法索引，标记降级，不伪装为完整索引。\newline 4a 重建期间资源被删除或权限失效。停止发布结果，避免失效内容重新进入检索。\newline 原始资料不受损。失败阶段可定位，已完成结果可辨认。
+\item[后置事件流] 可用知识片段关联原资源，处理状态与实际结果一致。 索引只能在原课程范围建立。重建不得重复累计同一片段。重试不要求重复上传原始资料。
+\item[对应需求] W-FR03
+\end{description}
+\subsubsection*{UC06\quad 分析音视频资料}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 获得可定位的转写、视频章节与摘要，并保留部分完成结果。
+\item[参与者] 学生，音视频分析服务，大模型服务按需参与摘要。
+\item[前置事件流] 满足C1。媒体资源可读取。所需能力可用或能明确提示缺失。 学生上传音视频后发起分析，或重试既有分析。 本次所需信息包括媒体资源、分析目标、已有任务标识。
+\item[正常事件流] 1. 学生选定媒体资料并发起分析，系统建立后台任务。\newline 2. 系统取得音轨、字幕或转写文本，并保存时间定位。\newline 3. 视频任务继续提取可获得的关键帧并划分章节。音频任务整理转写内容。\newline 4. 系统根据已有内容生成摘要，区分转写与推断性总结。\newline 5. 学生查看章节或转写，跳转对应时段，并按需将内容整理为笔记。
+\item[备选事件流] 处理期间学生取消。停止后续阶段，列出已经保存的结果。离开页面后可重新查询。
+\item[异常事件流] 2a 无字幕且转写服务失败。保留原资源，提示可重试阶段。\newline 3a 部分阶段失败。保留转写等已完成结果，标为部分可用。\newline 原媒体保留，未完成内容不标为完整成功。
+\item[后置事件流] 分析结果与时码关联，可供阅读、问答及后续索引使用。 重试不覆盖有效部分结果。取消不是删除原资料。将转写另存笔记时遵循相应资源保存规则。
+\item[对应需求] W-FR03
+\end{description}
+\subsubsection*{UC07\quad 管理学习工作台}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 为一次复习、实验或实践建立可持续使用的任务现场。
+\item[参与者] 学生。
+\item[前置事件流] 满足C1。被绑定资料属于当前课程且可访问。 学生创建、编辑、绑定资源或删除工作台。 本次所需信息包括任务名称、描述、资源标识、面板类型及布局。
+\item[正常事件流] 1. 学生新建工作台，或打开已有工作台的管理入口。\newline 2. 系统加载课程范围，学生填写或调整任务名称与描述。\newline 3. 学生选择资源并组织资料、笔记、代码或助手面板。\newline 4. 学生调整面板位置、尺寸与显示状态，提交保存。\newline 5. 系统保存工作台与资源绑定、布局，返回可进入的现场。
+\item[备选事件流] 删除分支。学生确认后删除工作台及其布局、绑定。课程共享资料继续保留。
+\item[异常事件流] 3a 资源失效或来自其他课程。拒绝该绑定，允许换选资料。\newline 4a 输入无效或保存失败。保留待保存内容并提示重试。\newline 未保存修改不被描述为已落地。原工作台仍可恢复。
+\item[后置事件流] 工作台配置保存。或指定工作台被删除而共享资料不变。 工作台引用资料而非复制全部内容。关闭面板只改变显示状态。工作台生命周期与课程资料生命周期分别管理。
+\item[对应需求] W-FR04
+\end{description}
+\subsubsection*{UC08\quad 开展现场学习并保存内容}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 恢复学习现场，在阅读与记录间连续工作并保存学习产出。
+\item[参与者] 学生。
+\item[前置事件流] 满足C1。工作台存在。相关资源在当前权限范围内。 学生进入工作台或在其中编辑笔记、代码和布局。 本次所需信息包括工作台标识、文字、代码或布局修改、选中文本。
+\item[正常事件流] 1. 学生进入工作台，系统恢复已保存布局、资源绑定和编辑内容。\newline 2. 系统展示资料、视频或已有学习资源，并注明失效引用。\newline 3. 学生编辑笔记或代码，系统显示修改是否已保存。\newline 4. 学生确认保存，系统持久化相应内容并更新保存状态。\newline 5. 学生重新打开现场时，系统恢复最近已确认保存的版本。
+\item[备选事件流] 学生选区提问时。把选区和资料范围交给UC09，问答是独立用户目标，不据此添加include关系。
+\item[异常事件流] 2a 部分资源已删除。保留现场和其他面板，标明缺失资源。\newline 4a 网络中断或保存失败。保持未保存提示，允许重试，不覆盖最近有效版本。\newline 已有保存版本不丢失，未保存修改的状态清楚。
+\item[后置事件流] 已确认保存的编辑内容和现场状态可重新访问。 打开或阅读资料不代表已掌握概念。页面切换不得将内容保存到其他课程。
+\item[对应需求] W-FR04
+\end{description}
+\subsubsection*{UC09\quad 进行课程或现场问答}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 获得围绕课程或当前任务、带有可核实依据的解释。 包含UC25获取限定范围课程证据。
+\item[参与者] 学生，大模型服务，检索增强服务通过UC25参与。
+\item[前置事件流] 满足C1。当前会话归属明确。已选择或能确认上下文范围。 学生在课程会话或工作台助手提交问题。 本次所需信息包括问题、附件或选区、资料范围、有效历史对话。
+\item[正常事件流] 1. 学生选择课程级或现场级问答，提交问题及允许使用的资料范围。\newline 2. 系统判断指代和范围，必要时先澄清目标，再调用UC25获取课程证据。\newline 3. 系统结合有效历史、本轮证据与经授权的有效画像请求回答，优先遵循本轮明确要求，并区分资料结论和一般性解释。\newline 4. 系统向学生展示回答、来源定位及证据不足或降级提示。\newline 5. 学生打开引用核查，或在同一会话中继续追问。
+\item[备选事件流] 2a 问题指代不清。等待学生补充，不擅自扩展读取范围。\newline UC25未取得足够证据。可说明缺口并给出有标识的一般说明，不虚构引用。\newline 3b 无可用画像。依据本轮要求与课程证据继续问答。
+\item[异常事件流] 3a 模型超时。保留问题和已有证据，提示重试。历史会话不受破坏。\newline 不泄露范围外资料，不把未读取内容当作依据。
+\item[后置事件流] 回答与引用保存于正确会话，学生能核查有效来源。 显式指定资料优先于自动上下文。局部助手优先当前任务。资料变化后须检查历史证据有效性。
+\item[对应需求] W-FR05
+\end{description}
+\subsubsection*{UC10\quad 执行智能体学习任务}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 持续完成需要检索、分析、生成或文件操作的学习目标，并交付实际结果。 UC11在EP1有条件扩展本用例。其他业务能力按任务调用，不建立一律执行的include关系。
+\item[参与者] 学生，所需外部服务按任务参与。
+\item[前置事件流] 满足C1。运行范围及可用能力已确定。 学生向智能体提交自然语言任务。 本次所需信息包括用户目标、课程或工作台范围、附件、输出位置和形式。
+\item[正常事件流] 1. 系统接收目标并确认任务范围、交付要求及必要参数。\newline 2. 系统依据当前资料和执行观察选择下一步。任务涉及调整计划时，向画像与规划子系统请求候选结果，并由学生确认是否采纳。\newline 3. 系统校验本步参数与权限。在扩展点EP1检查拟写入动作是否需要UC11审批。\newline 4. 系统执行已获授权的步骤，记录结果、证据、错误与已产生资源，再决定继续或结束。\newline 5. 系统检查要求的结果是否实际存在，返回完成项、资源引用和未完成事项。
+\item[备选事件流] 1a 目标不清。请求澄清后继续。未明确前不执行有影响的修改。\newline EP1满足审批条件。进入UC11并暂停当前写入。拒绝后停止该动作并说明结果。\newline 4a 学生取消时，系统停止尚未执行的步骤并列明已保存成果。
+\item[异常事件流] 4b 连续失败、重复无进展或预算到限时，系统终止循环并交付已完成部分，说明停止原因。\newline 不把自然语言承诺当成文件交付。部分写入如已发生须如实列明。
+\item[后置事件流] 已完成结果可打开且有执行轨迹。任务以明确原因结束。 内部专业能力不是外部行为者。不是每次任务都需要生成资源、调用所有能力或请求审批。
+\item[对应需求] W-FR06
+\end{description}
+\subsubsection*{UC11\quad 审批智能体写入动作}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 决定是否允许某项具体写入，并使中断任务按决定安全恢复。 以extend关系扩展UC10。扩展点EP1为即将执行有副作用动作。条件为本次具体动作尚未获得有效授权。
+\item[参与者] 学生。
+\item[前置事件流] 满足C1。任务存在有效的待审批动作且尚未执行该动作。 UC10在EP1发现尚未获得针对性授权的写入或覆盖动作。 本次所需信息包括待审批动作、对象、内容或摘要、目标位置、影响范围、批准或拒绝决定。
+\item[正常事件流] 1. 系统展示具体动作、目标课程及对象，覆盖旧内容时展示覆盖影响。\newline 2. 学生检查方案并提交批准或拒绝。\newline 3. 批准时系统重新检查权限、目标状态及审批对象是否一致。\newline 4. 系统仅执行此次批准的动作，保存执行观察并清除已处理待审批状态。\newline 5. 系统恢复UC10后续决策，向学生报告实际执行结果。
+\item[备选事件流] 2a 学生拒绝。清除待执行授权，动作不落地。UC10结束或说明取消结果。\newline 学生离开页面。保持等待审批，恢复后仍可处理同一动作。\newline 3b 同一决定重复提交时，系统沿用已记录决定和执行结果。
+\item[异常事件流] 3a 权限失效、目标变化或动作内容改动时，系统停止执行并要求重新核实和批准。\newline 未获有效批准的动作不执行。已保存任务状态可辨认。
+\item[后置事件流] 批准的动作最多执行一次，或拒绝决定已生效且无该动作的副作用。 扩展条件一旦满足，本次写入必须等待决定。批准不是全课程永久授权。
+\item[对应需求] W-FR06
+\end{description}
+\subsubsection*{UC12\quad 生成个性化学习资源}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 把目标与指定资料转成可持续使用的个性化学习资源。 包含UC25获取限定范围课程证据及UC26校验并保存生成资源。
+\item[参与者] 学生，大模型服务，检索增强服务通过UC25参与。
+\item[前置事件流] 满足C1。模板和目标明确。保存动作已获本次有效授权。 学生在AI Studio确认生成，或UC10提交已获授权的生成请求。 本次所需信息包括资料范围、资源类型、学习目标、题型、数量、难度或代码语言等类型参数。
+\item[正常事件流] 1. 系统展示资源类型及必需参数，学生补充并确认本次生成要求。\newline 2. 系统调用UC25获取范围内证据，结合有效画像。本次明确要求优先于历史偏好。\newline 3. 系统组织所选类型内容，向模型请求生成，并返回可查询的处理状态。\newline 4. 系统调用UC26校验内容与来源，保存有效产物并返回预览及资源标识。\newline 5. 学生查看来源和质量提示，将资源打开到工作台或继续使用。
+\item[备选事件流] 2a 资料不足。标明不足。若无法满足基于指定资料的要求，停止该生成并提示补充。\newline 2b 无可用画像。按本次要求及可说明的默认设置生成。
+\item[异常事件流] 1a 参数缺失或矛盾。指出具体问题，保留输入等待调整。\newline 3a 模型失败。记录失败阶段并允许重试。UC26不通过时不得发布为可用资源。\newline 原资料及人工修改不受损。无效产物不冒充可用结果。
+\item[后置事件流] 资源符合确认的类型和参数，已实际保存且可定位到来源。 使用画像调整难度或形式时应说明依据。学生提交已展示的具体生成参数可构成本次授权。
+\item[对应需求] W-FR07
+\end{description}
+\subsubsection*{UC13\quad 管理与导出生成资源}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 重新打开、编辑、复用或导出已有学习产物，并保护历史内容。
+\item[参与者] 学生，渲染导出服务仅参与需要外部渲染的类型。
+\item[前置事件流] 满足C1。资源已保存。编辑或导出能力对该类型可用。 学生从资源集合或工作台打开已生成资源。 本次所需信息包括产物标识、修改内容、导出格式或新版本要求。
+\item[正常事件流] 1. 系统读取资源类型、来源、内容和渲染状态，展示预览。\newline 2. 学生选择编辑、另存、重新生成、加入工作台或导出支持格式。\newline 3. 编辑保存时系统保留新版本或独立副本，明确已有版本关系。\newline 4. 导出时系统检查内容并按需要调用渲染导出服务，返回可下载文件。\newline 5. 系统展示实际保存或导出结果，原资源仍可继续打开。
+\item[备选事件流] 1a 来源已删除。标记不可访问，不伪造新的来源内容。\newline 2a 类型不支持所选格式。展示可用格式，不生成错误扩展名文件。\newline 4b 学生希望重新生成时，可转入UC12，原件及人工修改继续保留。
+\item[异常事件流] 4a 渲染失败或超时时，系统保留已保存的结构化内容，允许单独重试导出。\newline 导出失败不破坏内容。未保存修改不标为保存成功。
+\item[后置事件流] 新版本、工作台引用或导出文件可用，原资源可追溯。 预览可用与导出成功分别记录。保存编辑不重新推断学生知识掌握程度。
+\item[对应需求] W-FR08
+\end{description}
+\subsubsection*{UC14\quad 完成练习并获取反馈}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 完成课程练习并获得答案解析与可追溯的学习反馈。 包含UC27记录学习活动反馈。
+\item[参与者] 学生，大模型服务仅在需模型评阅时参与。
+\item[前置事件流] 满足C1。练习题结构可用。作答对象及题目版本明确。 学生打开练习资源并提交作答。 本次所需信息包括练习标识、题目版本、答案和提交确认。
+\item[正常事件流] 1. 系统展示题目、作答要求及本次作答进度。\newline 2. 学生逐题输入答案并确认提交，系统检查答案格式和完整性。\newline 3. 系统按题型提供判定、参考答案与解析。不确定的评阅结果应说明限制。\newline 4. 系统调用UC27保存本次作答结果，关联题目版本、可核对的知识点及来源。\newline 5. 学生查看结果与解析，按需回顾错题或提出新练习要求。
+\item[备选事件流] 2a 尚有未答题。提示未答范围，允许补答或确认按未答处理。\newline 网络重试同一提交。返回既有处理结果，不重复累计证据。
+\item[异常事件流] 3a 无法可靠评阅。展示参考解析或待确认状态，不编造确定分数。\newline 保存失败时明确标记并允许重试。画像处理延迟时仍可查看已保存的作答结果。
+\item[后置事件流] 作答与解析可回查，活动记录可供画像侧按权限接收。 反馈仅用于学习诊断。再次练习是新尝试，同一提交重试不是新尝试。
+\item[对应需求] W-FR09
+\end{description}
+\subsubsection*{UC15\quad 开展记忆卡片复习}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 以主动回忆方式复习卡片，并保留逐次反馈。 包含UC27记录学习活动反馈。
+\item[参与者] 学生。
+\item[前置事件流] 满足C1。卡片组含有效问题面与答案面。 学生打开卡片组开始复习。 本次所需信息包括卡片组、卡片版本、掌握反馈。
+\item[正常事件流] 1. 系统载入卡片组，展示当前待复习卡片的问题面。\newline 2. 学生完成回忆后翻看答案及解释，核查必要来源。\newline 3. 学生对本次回忆提交掌握情况或复习反馈。\newline 4. 系统调用UC27保存该次反馈，更新相关复习记录。\newline 5. 系统显示下一张卡片或本轮结果，学生可退出并以后继续。
+\item[备选事件流] 2a 答案或来源有误。允许转入UC13编辑或标记问题，本轮不伪装已验证。\newline 3a 未提交反馈即退出。不把翻面或阅读视为掌握。
+\item[异常事件流] 4a 保存失败。提示重试。重复发送同一次反馈不得重复计数。\newline 未提交卡片不被错误认定为已掌握。
+\item[后置事件流] 已提交反馈形成可追溯记录，可用于后续复习建议。 卡片展示、阅读时长和明确掌握反馈属于不同证据。
+\item[对应需求] W-FR09
+\end{description}
+\subsubsection*{UC16\quad 运行代码实验}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 在受限环境验证代码，查看运行与测试结果。 包含UC27记录学习活动反馈。
+\item[参与者] 学生，代码执行服务。
+\item[前置事件流] 满足C1。实验结构有效。代码执行能力已配置。 学生打开代码实验并提交运行。 本次所需信息包括实验标识、代码、语言、输入与测试用例。
+\item[正常事件流] 1. 系统展示题意、代码、输入输出要求与验收标准。\newline 2. 学生编辑代码并选择运行或测试。\newline 3. 系统校验请求并提交受限执行环境，显示运行状态。\newline 4. 代码执行服务返回输出、编译错误、超时或测试结果，系统展示对应信息。\newline 5. 系统调用UC27记录实际运行结果及实验版本，学生据此继续修改。
+\item[备选事件流] 学生取消或重试。取消尚可终止的任务。同一执行结果不重复写入学习证据。
+\item[异常事件流] 3a 服务不可用。保留编辑内容并提示，不能回报虚构运行成功。\newline 4a 编译错误、死循环超时或用例不通过。返回实际错误及已完成结果。\newline 主系统、账户与课程文件不受用户代码影响。
+\item[后置事件流] 运行结果可查看，反馈绑定本次代码与实验版本。 运行通过只证明该次测试条件下满足要求，不直接等同于概念完全掌握。
+\item[对应需求] W-FR09
+\end{description}
+\subsubsection*{UC17\quad 构建与更新课程知识图谱}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 从指定课程材料组织有来源的概念与关系。 包含UC25获取限定范围课程证据。
+\item[参与者] 学生，大模型服务，检索增强服务通过UC25参与。
+\item[前置事件流] 满足C1。选择范围明确，资料可处理。 学生选择资料并启动图谱构建或更新。 本次所需信息包括来源资料范围、构建或更新目标。
+\item[正常事件流] 1. 系统确认课程与来源范围，建立可查询的构建任务。\newline 2. 系统调用UC25取得来源片段，识别概念、别名、关系及证据。\newline 3. 系统归并重复或同义概念，检查关系类型、方向和重复情况。\newline 4. 系统保存可核对的概念、来源和关系，对证据不足或冲突的关系标记待核查，并向规划侧提供先修关系的核查状态。\newline 5. 学生查看构建结果、差异和质量提示，可进入UC18进一步检查。
+\item[备选事件流] 2a 资料不足或解析未完成。提示补充或处理资料，不构建无依据关系。
+\item[异常事件流] 3a 关系矛盾或模型输出无效。保留可核查候选，修复或排除无效项。\newline 构建失败。保留原有效图谱及已保存记录，提示失败阶段，不清空旧图谱。 原有效结构不被失败任务破坏，未校验结果不冒充事实。
+\item[后置事件流] 图谱在当前课程范围更新，概念和关系有可追踪来源。 概念存在不代表学生已掌握。图谱展示结构与学习状态估计分别处理。
+\item[对应需求] W-FR10
+\end{description}
+\subsubsection*{UC18\quad 探索与维护知识概念}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 理解概念关系并核查来源，为复习或进一步学习提供入口。
+\item[参与者] 学生。
+\item[前置事件流] 满足C1。课程已有图谱或能明确展示空状态。 学生进入图谱并搜索或选择某概念。 本次所需信息包括概念、筛选条件、标签或关注范围。
+\item[正常事件流] 1. 系统展示课程概念和关系，学生搜索、筛选或选中节点。\newline 2. 系统显示概念解释、邻接关系、先修路径及质量状态。\newline 3. 学生展开关联资料与证据，返回原文或相关学习资源。\newline 4. 学生修改标签或标注重点，系统校验后保存。\newline 5. 学生按需从节点发起提问、练习或规划，携带已选概念与范围。
+\item[备选事件流] 1a 无匹配概念。显示空结果，允许换词，不生成虚构节点。
+\item[异常事件流] 3a 来源失效。保留节点已有记录并标明不可访问。\newline 4a 标签保存失败。提示重试，原标签不变。\newline 不把搜索失败或节点缺失误判为学习能力不足。
+\item[后置事件流] 概念来源可核查，已确认标签保存，后续目标范围明确。 提问、练习和规划是可选择的后续目标，不是每次查看图谱都必须执行的包含行为。
+\item[对应需求] W-FR10
+\end{description}
+\subsubsection*{UC24\quad 维护运行能力与备份恢复}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 核查支撑工作台的运行能力，并可备份、恢复相互对应的课程资源和业务记录。
+\item[参与者] 维护人员。相应外部能力服务按检查目标参与。
+\item[前置事件流] 维护人员具有部署管理权限。恢复前已停止冲突写入并有可用备份。 维护人员检查服务、调整配置、发起备份或恢复。 本次所需信息包括服务配置或检查目标、备份范围、快照与恢复目标。
+\item[正常事件流] 1. 维护人员选择备份并确认课程业务数据及资源文件范围。\newline 2. 系统检查保存位置与可用空间，协调一致的快照边界。\newline 3. 系统保存相互对应的业务数据、上传文件及生成资源。\newline 4. 系统核对备份清单与完整性，记录快照时间及恢复所需信息。\newline 5. 维护人员核查结果，系统只将完整快照登记为可用备份。
+\item[备选事件流] 1a 维护人员发起能力检查或配置时，系统检查服务可用性。配置调整后重新检查并说明影响。\newline 1b 数据恢复。停止冲突写入，核对备份，恢复对应数据与文件，检查引用并按需重建索引。核查通过后开放写入。
+\item[异常事件流] 1c 配置调整失败时，系统保留原有效配置并说明失败原因。\newline 2a 目标不可写或快照不完整。报告失败，不登记为可用备份。\newline 恢复检查失败。停止切换，保留恢复前有效数据与诊断信息。外部能力不可用时，不停用可独立工作的本地功能。 失败结果明确。未经验证的恢复数据不作为正常业务状态发布。
+\item[后置事件流] 所选能力检查、配置或备份恢复操作完成且结果可核查。 维护人员是部署职责角色，可由项目负责人兼任。此用例表达实验一的运行需求，可由受控部署工具完成，不据此宣称已有学生端备份页面。
+\item[对应需求] W-FR12
+\end{description}
+\subsubsection*{UC25\quad 获取限定范围课程证据}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 提供只来自授权范围、可定位且状态可辨认的证据集合。 被UC09、UC12、UC17、UC21以include关系包含。由工作台提供。
+\item[参与者] 检索增强服务按可用性参与。
+\item[前置事件流] 调用方已提供账户、课程及目标范围。资料可能不足。 UC09、UC12、UC17或UC21进入证据获取步骤。 本次所需信息包括查询或分析目标、允许资料集、附件或选区、内容预算。
+\item[正常事件流] 1. 系统校验课程与资料归属，规范化本次允许使用的范围。\newline 2. 系统优先读取明确指定的资料或选区，并按任务查找相关知识片段。\newline 3. 系统按可用性组合关键词与向量检索，筛选相关内容并控制重复与长度。\newline 4. 系统检查片段来源是否仍有效，保留资源标识及页段或时间定位。\newline 5. 系统将证据、缺口和降级原因交回包含用例，由其决定后续处理。
+\item[备选事件流] 2a 资料未索引或无命中。返回不足状态，不虚构证据。
+\item[异常事件流] 1a 请求含越权资料。拒绝对应部分或整个无效请求，不泄露其元数据。\newline 3a 向量或重排服务不可用。保留允许的其他检索结果并明确降级。\newline 不返回其他课程内容，不把失效片段作为有效来源。
+\item[后置事件流] 返回有定位的有效证据，或明确的无证据、降级结果。 无证据也是证据获取过程的有效结果，由调用方处理。include不意味着每次必有命中。
+\item[对应需求] W-FR05、W-FR10
+\end{description}
+\subsubsection*{UC26\quad 校验并保存生成资源}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 使生成结果具备可用结构、明确归属及真实资源标识。 被UC12以include关系包含。
+\item[参与者] 渲染导出服务按资源的预览类型参与。
+\item[前置事件流] 调用方已获本次保存授权。候选内容及课程范围明确。 UC12取得候选生成内容后进入校验发布步骤。 本次所需信息包括候选资源、类型参数、来源引用、目标位置、已有版本信息。
+\item[正常事件流] 1. 系统检查类型所需字段、数量、答案一致性及来源范围。\newline 2. 系统修复可修复的结构问题，保留质量提示。不可修复则返回失败。\newline 3. 系统按类型准备可用预览，检查无法渲染的内容。\newline 4. 系统保存有效结构、来源、模板信息及版本，建立课程资源引用。\newline 5. 系统返回真实产物标识、可用状态和提示，由UC12向学生交付。
+\item[备选事件流] 无独立备选路径。
+\item[异常事件流] 1a 引用越界或关键字段缺失。拒绝发布并返回具体原因。\newline 3a 预览依赖失败。内容可保存时标为待渲染或部分可用，不标为完整可用。\newline 4a 保存失败。返回失败，不给出虚构文件路径。再次生成不得无提示覆盖人工内容。\newline 原有资源与版本不受损，未保存内容不被宣称为交付。
+\item[后置事件流] 生成资源已保存，结构与状态一致。或明确返回未发布原因。 该包含过程始终执行，是否需要外部渲染依类型而定。导出可在UC13另行完成。
+\item[对应需求] W-FR07、W-FR08
+\end{description}
+\subsubsection*{UC27\quad 记录学习活动反馈}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 保存练习、卡片或代码实验的实际结果，供学生回查和画像侧接收。 被UC14、UC15、UC16包含。UC29在画像侧接收记录并判断其证据价值。
+\item[参与者] 无独立外部参与者，由学习实践用例内部调用。
+\item[前置事件流] 实际活动已发生，当前账户、课程、对象及其版本明确。 UC14、UC15或UC16取得需要保存的实际反馈。 本次所需信息包括事件或提交标识、课程、活动类型、发生时间、对象及版本、实际结果、来源和可核对的概念关联。
+\item[正常事件流] 1. 校验账户、课程和对象归属，按活动类型核对实际反馈。\newline 2. 按事件标识查询已有记录。同一次提交或交付重试使用原标识。\newline 3. 保存记录及来源。学生主动重做时以新的标识保存新的尝试。\newline 4. 向学生返回保存状态，将已保存记录提供给画像侧UC29，并保留可供重试的来源引用。
+\item[备选事件流] 1a 无法核对关联概念。保留活动事实并标明关联缺失。\newline 2a 同一反馈再次送达。返回已有记录。\newline 4a 画像侧暂未处理。原结果仍可查看，交付恢复时使用原标识。
+\item[异常事件流] 3a 保存失败。明确显示未保存，允许使用原标识重试。\newline 保留已有尝试。未落地的反馈显示为待补救或失败。
+\item[后置事件流] 活动事实和来源可回查，同一事件只有一份活动记录。 区分作答结果、明确的卡片自评和代码运行状态。资源打开记录与活动反馈分别保存。
+\item[对应需求] W-FR09
+\end{description}
+\subsubsection*{UC28\quad 打开计划推荐资源}
+\begin{description}[style=sameline,leftmargin=5.6em,labelwidth=5em,labelsep=.6em,font=\heiti\bfseries,itemsep=.3ex,parsep=0pt,topsep=.5ex]
+\item[用例简述] 从计划步骤进入指定课程的资料、练习或工作台。 由UC22中的学生选用入口触发。使用活动由UC08或UC14至UC16承接。
+\item[参与者] 学生。
+\item[前置事件流] 满足C1，对计划关联的课程和目标资源有访问权。 学生在UC22中选择某一步的资源入口。 本次所需信息包括计划课程、目标资源标识及可选的工作台标识。
+\item[正常事件流] 1. 工作台接收计划入口携带的课程及资源引用。\newline 2. 系统核对课程归属、访问权限和资源当前状态。\newline 3. 系统打开指定资料、练习或工作台，并保留返回原计划步骤的入口。
+\item[备选事件流] 无独立备选路径。
+\item[异常事件流] 2a 资源失效或不可读。返回当前可说明的原因，保留计划中的其他步骤。\newline 2b 请求越权。拒绝访问，避免泄露目标内容。\newline 资源跳转失败时保留可返回的计划位置。
+\item[后置事件流] 学生进入授权目标，可返回来源步骤继续操作。 进入资源可记为浏览活动。计划进度由学生在UC22确认。
+\item[对应需求] W-FR11
+\end{description}
+\section{领域静态建模}
+\FloatBarrier
+\subsection{从业务过程识别对象}
+领域对象从用例规约的输入、业务决定和后置状态中提取，沿用实验三的类型编号（D 为实体，V 为值对象，S 为领域服务）和关系编号（R）。具有稳定标识、需要跟踪生命周期的对象建为实体，如课程空间、学习工作台、制品版本；只按取值比较、本身没有身份的描述建为值对象，如来源定位、资料范围、生成规格；需要协调多个对象、自身不保存业务数据的行为建为领域服务，如课程证据获取。
+
+本子系统的对象按业务过程分为十组，见表~\ref{tab:groups}。每组在 4.2 节对应一张类图，并逐一说明类的含义、关系及其多重性；类上需要始终成立的约束（不变式）也在对应小节中与相关的类和关系一起给出。
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1488\tablew}P{0.1964\tablew}P{0.4226\tablew}P{0.1190\tablew}P{0.1131\tablew}@{}}
+\caption{领域对象分组}\label{tab:groups}\\
+\toprule
+\textbf{分组} & \textbf{对象集合} & \textbf{责任与生命周期} & \textbf{类型编号} & \textbf{关系编号} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small 续表~\thetable\quad 领域对象分组}\\
+\toprule
+\textbf{分组} & \textbf{对象集合} & \textbf{责任与生命周期} & \textbf{类型编号} & \textbf{关系编号} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+账户、课程与资源目录 & 用户、课程空间、资源节点（抽象）、文件夹、学习资源 & 用户拥有若干课程空间，课程空间是资料和全部学习数据的归属边界。目录中的节点统一抽象为资源节点，分为文件夹和学习资源；重命名和同课程移动不改变节点身份，跨课程复制产生新对象。归档课程只限制使用，不删除内容。 & D01–D05 & R01–R05 \\
+资源修订与知识加工 & 学习资源、资源修订、资源处理任务、知识片段、来源定位 & 资源内容每变化一次形成一个修订，修订随资源存在。解析、索引或音视频分析任务固定处理某一修订，可以重试或取消而不影响原件。知识片段由修订派生并携带定位，修订失效后不再作为检索依据。 & D05–D08、V01 & R06–R09 \\
+学习工作台与课程会话 & 学习工作台、资源绑定、面板、面板布局、课程会话、会话消息 & 工作台是一次学习任务的现场，组合拥有资源绑定和面板，删除工作台只清理这些组成部分，不删除课程资料。会话属于课程，可选关联一个工作台，工作台删除后会话仍可回查；消息从属于会话。 & D09–D13、V06 & R10–R18 \\
+智能体任务与写入审批 & 智能体任务、资料范围、动作提议、审批决定、执行记录、智能体行动协调 & 任务在会话中发起，开始时冻结资料范围和预算，结束时记录停止原因。每个写入动作先形成提议，提议至多得到一个决定、对应至多一次业务写入；读取只留下执行记录。动作内容变化即成为新提议。 & D14–D17、V02、S02 & R19–R25 \\
+课程证据获取 & 证据集合、证据条目、资料范围、来源定位、课程证据获取服务 & 一次证据获取形成一个证据集合，记录当时的资料范围、证据条目以及缺口和降级原因，允许为空。集合可被任务、制品版本和计划版本引用；历史定位允许失效，回查时重新校验。 & D18、V01、V02、V04、S01 & R26–R29、R33、R76 \\
+生成制品与版本 & 生成制品、制品版本、生成规格、学习资源生成服务 & 制品属于课程，组合拥有至少一个已校验的版本，并指向其中一个当前版本。版本保存确认的生成规格和所用证据，重新生成形成派生版本，旧版本不被覆盖。目录中的文件载体是可选的。 & D19、D20、V03、S03 & R30–R36 \\
+学习实践与活动事实 & 练习作答、题目作答项、卡片组、记忆卡片、卡片复习记录、代码运行、学习事件 & 练习作答和代码运行固定使用某个制品版本；卡片组拥有卡片，复习记录关联一张卡片。三类实践结果各自至多形成一条学习事件，按原标识幂等保存并交付画像侧。 & D21–D25、D29、D41 & R37–R45、R70 \\
+课程知识图谱 & 课程概念、概念关系、概念来源绑定、来源定位 & 概念属于课程，课程内概念键唯一。概念关系是有方向、有类型的独立对象，先修关系由前置概念指向后继概念且无环。概念来源绑定指向资料位置，来源失效时保留定位摘要。 & D26–D28、V01 & R47–R52 \\
+计划推荐入口 & 计划步骤（规划侧）、学习资源、学习工作台、生成制品、课程概念 & 计划步骤由规划侧拥有，通过普通关联引用工作台中的资源、制品、工作台和概念。引用不转移所有权，打开时重新检查权限和目标状态。 & D37（引用）、D05、D09、D19、D26 & R64、R67、R68、R74、R75 \\
+运行维护与备份 & 服务能力、备份快照、备份清单项 & 服务能力描述各项外部能力及其可用状态。备份快照组合拥有清单项，清单项按对象键和指纹记录在线对象，只有完整性核验通过的快照才能用于恢复。 & D39、D40、V07 & R69 \\
+\end{longtable}
+\endgroup
+\FloatBarrier
+\subsection{类图与结构说明}
+各类图采用统一的表示方法：类框分为名称、属性和操作三栏；虚线框表示其他分组或其他子系统中的类，只画出必要的属性；粗边框标出该图的核心类；带 «值对象» 和 «领域服务» 标记的类分别为值对象和领域服务。关系线上标注实验三的关系编号和名称，两端的数字为多重性，“1”表示恰好一个，“0..1”表示至多一个，“0..*”表示任意多个，“1..*”表示至少一个；实心菱形位于组合关系的整体一端，空心三角位于泛化关系的父类一端，虚线箭头表示依赖。
+
+\subsubsection{账户、课程与资源目录}
+本图描述学生的课程资料如何组织，对应 UC01–UC04。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_resource.png}
+\caption{账户、课程与资源目录类图}\label{fig:w_cd_resource}
+\end{figure}
+\noindent\textbf{用户（D01）}\quad 使用平台的学生账户，是所有学习数据的所有者，保存用户标识、用户名和账户状态；口令、令牌等认证细节在设计阶段展开。切换课程不会改变历史数据的所有者。
+
+\noindent\textbf{课程空间（D02）}\quad 学生为一门课程建立的学习空间，例如“数据结构”。保存课程名称、描述和归档状态，是资料、工作台、会话、制品、概念和学习事件共同的归属边界。归档只限制继续使用，不删除其中的内容。
+
+\noindent\textbf{资源节点（D03）}\quad 抽象类，表示课程目录树中的一个节点，提炼了文件夹和学习资源共有的标识、名称、路径以及“重命名或移动”的行为。它本身不能实例化，任何节点要么是文件夹，要么是学习资源。
+
+\noindent\textbf{文件夹（D04）}\quad 用于组织目录的节点，可以包含子文件夹和学习资源。移动文件夹前要检查目标位置，防止把它移到自己的子目录下。
+
+\noindent\textbf{学习资源（D05）}\quad 有实际内容的节点，如课件、网页正文、笔记、代码文件、音视频或导出的制品文件。记录资源类型、来源（上传、网页、生成等）和可用状态；内容每变化一次，就通过“登记内容修订”形成新的资源修订（见 4.2.2）。
+
+\textbf{关系说明}　R01 表示用户拥有课程：一个用户可以有零到多个课程空间，每个课程空间恰好属于一个用户。R02 表示资源节点归属课程：每个节点恰好属于一个课程空间，一个课程空间可以有任意多个节点；把资料复制到另一门课程会产生新节点，而不是改变原节点的归属。R04、R05 是泛化关系，文件夹和学习资源都继承资源节点，两者互斥并覆盖了全部节点类型。R03 描述目录层次：每个节点至多有一个父文件夹（位于根目录的节点没有父文件夹），一个文件夹可以包含任意多个子节点。
+
+\textbf{约束}　父文件夹必须与子节点属于同一课程，目录树中不能出现环，课程内的路径唯一。重命名和同课程内移动都不改变节点标识，因此工作台绑定、知识片段和概念来源对它的引用在移动后依然有效。
+
+\subsubsection{资源修订与知识加工}
+本图描述资料导入后如何被加工成可检索的内容，对应 UC03、UC05、UC06 和 UC25。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_processing.png}
+\caption{资源修订与知识加工类图}\label{fig:w_cd_processing}
+\end{figure}
+\noindent\textbf{资源修订（D06）}\quad 学习资源某一次内容的版本记录，保存修订标识、内容指纹、形成时间和可访问性。证据引用和知识片段都定位到具体修订，这样资料改版后仍能判断旧引用指向哪一版内容。系统不承诺永久保存全部历史正文，正文不可读时修订标记为不可访问。
+
+\noindent\textbf{资源处理任务（D07）}\quad 对某一修订进行的一次解析、索引或音视频分析，记录任务类型、阶段状态和失败原因。任务可以重试或取消：重试不需要重新上传原件，取消只停止后续阶段，已完成的结果和原件都保留。
+
+\noindent\textbf{知识片段（D08）}\quad 从某一修订中切分出的检索单元，保存片段标识、序号和正文。片段是为检索生成的派生数据，不等于原始资料本身。
+
+\noindent\textbf{来源定位（V01）}\quad 值对象，描述一段内容来自哪里，包括来源类别与对象键、页码段落或时码，以及可用时的内容指纹。它按取值比较，没有自己的身份；来源失效后仍可作为历史摘要显示，但不能再当作有效正文。
+
+\textbf{关系说明}　R06 是组合关系：学习资源拥有一到多个资源修订，修订随资源存在，不能脱离资源单独存在。R07 表示处理目标：每个处理任务恰好针对一个修订，一个修订可以被处理多次，例如首次索引失败后重试。R08 是组合关系：知识片段由修订派生并独占属于该修订，不同修订之间不共享片段对象，资料改版后旧片段随旧修订一起失效。R09 是组合关系：每个片段嵌入恰好一个来源定位值，回答和证据据此回跳到原文。
+
+\textbf{约束}　任务发布结果前必须复核目标修订仍是资源的当前修订且资源未被删除，否则本次结果作废，避免失效内容进入检索；同一修订重建索引不能重复累计片段。向量服务不可用时，任务可以只发布关键词索引并标记为部分可用。
+
+\subsubsection{学习工作台与课程会话}
+本图描述学习现场的组成以及问答历史的归属，对应 UC07、UC08、UC09。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_workbench.png}
+\caption{学习工作台与课程会话类图}\label{fig:w_cd_workbench}
+\end{figure}
+\noindent\textbf{学习工作台（D09）}\quad 围绕一次学习任务建立的现场，例如“第 5 章图的遍历复习”。保存工作台标识、任务名称与描述、最近打开时间，负责保存和恢复现场。它只引用课程资料，不复制资料内容。
+
+\noindent\textbf{资源绑定（D10）}\quad 表示某个课程资源被放进某个工作台，记录它在现场中的角色（参考资料、笔记、生成结果等）以及置顶和显示顺序。绑定表达“这个现场用到了这份资料”，不是资料的副本。
+
+\noindent\textbf{面板（D11）}\quad 工作台中的一个交互单元，如资料预览、笔记编辑、代码编辑或 AI 助手面板，记录面板类型和显示状态。预览类面板展示一个资源，助手面板可以不关联任何资源。
+
+\noindent\textbf{面板布局（V06）}\quad 值对象，描述面板的位置、尺寸、所在容器和显示配置。它只影响界面布局，变化不会改动资料内容，也不能据此推断学习进度。
+
+\noindent\textbf{课程会话（D12）}\quad 同一课程中的一段问答历史，保存会话标识和标题。会话可以是课程级的，也可以关联某个工作台成为“现场助手”。
+
+\noindent\textbf{会话消息（D13）}\quad 会话中的一条用户输入、助手回答或工具消息，保存角色、内容与时间，以及回答所依据的证据引用和资料范围。
+
+\textbf{关系说明}　R10：课程空间拥有零到多个工作台，每个工作台属于一个课程。R11 是组合关系：工作台拥有零到多个资源绑定，绑定随工作台建立和删除。R12：每个绑定恰好引用一个学习资源，而一个资源可以同时被多个工作台的绑定引用，这正是“同一份讲义可以出现在多个现场”的含义。R13 是组合关系：面板是工作台的独占组成部分。R14：每个面板至多展示一个学习资源，一个资源可以同时在多个面板中打开。R15 是组合关系：每个面板保存恰好一份布局值。R16：每个会话属于一个课程空间。R17：每个会话至多关联一个工作台，一个工作台可以有多个会话。R18 是组合关系：消息从属于唯一的会话。
+
+\textbf{约束}　同一工作台、资源和角色的组合只能有一个绑定。删除工作台时按组合关系删除它的绑定、面板和布局，沿普通关联 R12、R14 引用的课程资料不受影响；会话不是工作台的组成部分，也会保留下来，只是不再关联该工作台。消息不随课程切换迁移到其他课程。
+
+\subsubsection{智能体任务与写入审批}
+本图描述智能体任务的执行过程以及学生对写入动作的审批，对应 UC10、UC11。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_agent.png}
+\caption{智能体任务与写入审批类图}\label{fig:w_cd_agent}
+\end{figure}
+\noindent\textbf{智能体任务（D14）}\quad 学生交给智能体的一次多步学习任务，例如“根据第 5 章讲义生成一套练习并放进复习工作台”。保存任务标识、目标与交付要求、步数与预算、状态与停止原因，负责推进任务。
+
+\noindent\textbf{资料范围（V02）}\quad 值对象，记录任务允许使用的课程、资料集合和排除项。任务开始时按值冻结，之后学生切换页面也不会扩大任务可以读写的范围。
+
+\noindent\textbf{动作提议（D15）}\quad 智能体准备执行的一个具体写入动作，例如“在‘复习’目录中新建练习文件”。保存动作标识、目标对象、拟写入内容的指纹和影响范围，供学生审批。
+
+\noindent\textbf{审批决定（D16）}\quad 学生对某个动作提议作出的批准或拒绝，记录决定时间和决定时看到的对象摘要。它只对这一个提议有效，不是对后续动作的长期授权。
+
+\noindent\textbf{执行记录（D17）}\quad 任务中一次工具或业务能力调用的结果，保存输入摘要、结果状态和真实产生的资源或制品引用。读取资料也会留下执行记录。
+
+\noindent\textbf{智能体行动协调（S02）}\quad 领域服务，协调模型决策、动作提议、审批核对、执行和交付检查的整个过程。它不保存业务数据，也不能绕过审批直接写入。
+
+\textbf{关系说明}　R19：任务在会话中发起，一个会话可以先后承载多个任务，每个任务属于一个会话。R20 是组合关系：每个任务固定一份资料范围值。R21 是组合关系：任务拥有零到多个动作提议，只读的任务可以没有提议。R22 是组合关系：每个提议至多有一个审批决定，等待审批时为零。R23：每个决定恰好由一个用户作出。R24 是组合关系：任务拥有零到多条执行记录。R25 连接提议与执行记录，两端都是 0..1：读取类执行记录没有对应提议，被拒绝或已失效的提议没有执行记录，获批的提议至多对应一次业务执行。S02 通过两条依赖分别推进任务、在核对审批后执行提议。
+
+\textbf{约束}　只有当批准与当时展示的用户、课程、动作标识、目标对象和内容指纹全部一致时，动作才可以执行；动作内容一旦变化就要形成新提议，原决定不能沿用。底层网络重试复用同一动作标识，不能产生第二次业务写入。任务在连续失败、重复无进展或预算耗尽时结束，并如实报告已经完成的部分。
+
+\subsubsection{课程证据获取}
+本图描述一次证据获取的结果及其使用方，对应 UC25，以及复用它的 UC09、UC12、UC17 和画像侧的 UC21。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_evidence.png}
+\caption{课程证据获取类图}\label{fig:w_cd_evidence}
+\end{figure}
+\noindent\textbf{证据集合（D18）}\quad 一次证据获取的结果，保存集合标识、结果状态（充分、不足、降级）以及缺口和降级原因。允许为空集合，此时缺口说明本身就是有效的结果。
+
+\noindent\textbf{证据条目（V04）}\quad 值对象，表示集合中的一条引用材料，包括支持片段、来源定位和有效状态。它与画像侧描述学生学习表现的“学习者证据”（D30）是不同的概念。
+
+\noindent\textbf{资料范围（V02）}\quad 在本图中记录获取证据时实际使用的范围快照，与任务的资料范围分别保存，但二者必须相容。
+
+\noindent\textbf{课程证据获取（S01）}\quad 领域服务，校验课程与资料归属、读取指定资料、组合关键词与向量检索并核验来源有效性，最后创建证据集合。
+
+\textbf{关系说明}　R26：智能体任务可以使用零到多个证据集合；独立问答或生成时取得的集合不属于任何任务，因此任务一端为 0..1。R27 是组合关系：集合包含零到多个证据条目。R28 是组合关系：每个集合记录恰好一份获取范围。R29 是组合关系：每个证据条目嵌入一份来源定位。R33：制品版本可以引用多个证据集合，一个集合也可以被多个结果复用。R76：画像侧的计划版本引用其采用的课程证据，用来说明计划依据；这条关联跨越子系统，图中以虚线表示。S01 的依赖表示证据集合由该服务创建。
+
+\textbf{约束}　证据条目只能来自集合范围之内、当前用户有权访问的资料；请求中包含越权资料时，拒绝对应部分且不泄露其元数据。失效来源不能进入新的证据集合；历史集合中的定位允许失效，回查时重新校验并标明不可访问。
+
+\subsubsection{生成制品与版本}
+本图描述学习制品及其版本，对应 UC12、UC13、UC26。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_artifact.png}
+\caption{生成制品与版本类图}\label{fig:w_cd_artifact}
+\end{figure}
+\noindent\textbf{生成制品（D19）}\quad 一份持续使用的学习产物，例如一套“广度优先遍历”练习或一份第 5 章思维导图。保存制品标识、类型与模板、标题。制品与目录中的文件是两个对象，文件只是制品的一种载体。
+
+\noindent\textbf{制品版本（D20）}\quad 制品某一次确认保存的内容，保存版本标识、结构化内容、审查结果和渲染状态。版本经过校验才能发布，其内容不会被无提示覆盖。
+
+\noindent\textbf{生成规格（V03）}\quad 值对象，记录本次确认的制品类型、模板、学习目标和类型参数（题型、数量、难度、代码语言等）。学生的明确参数优先于历史偏好。
+
+\noindent\textbf{学习资源生成（S03）}\quad 领域服务，使用课程证据和有效学习状态生成候选内容，校验通过后保存为制品版本。它不会把模型输出直接当作已发布的结果。
+
+\textbf{关系说明}　R30：每个制品恰好属于一个课程空间。R31 是组合关系：制品拥有一到多个版本，未通过校验的候选不是正式版本。R36：制品指向恰好一个当前版本，该版本必须属于 R31 的版本集合；这条关联只说明“哪一个是当前版本”，不增加第二个所有者。R35 是版本之间的自关联：每个版本至多有一个前版，一个版本可以派生出多个后继版本，例如从同一旧版分别做两种修改。R34 是组合关系：每个版本保存恰好一份生成规格，新的规格不改变旧版本。R33：版本引用生成时使用的证据集合。R32：制品至多关联一个目录中的文件载体，文件被删除后关联为空，结构化内容仍然保留。
+
+\textbf{约束}　前版必须与本版本属于同一制品，前版链不能形成环。重新生成或修改结构形成新版本，学生的人工修改留在原版本中，可以找回。渲染或导出失败不影响已保存的结构化内容，只把渲染状态标为失败并允许单独重试。
+
+\subsubsection{学习实践与活动事实}
+本图描述练习、卡片复习和代码实验的结果如何形成学习事件，对应 UC14、UC15、UC16、UC27。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_practice.png}
+\caption{学习实践与活动事实类图}\label{fig:w_cd_practice}
+\end{figure}
+\noindent\textbf{练习作答（D21）}\quad 学生针对某个练习版本完成的一轮作答，保存提交标识、提交时间和评阅限制（例如模型评阅不确定时的说明）。
+
+\noindent\textbf{题目作答项（D22）}\quad 一轮作答中的单题答案、判定与解析。题目正文仍属于制品版本，作答项只保存学生的回答和判定结果。
+
+\noindent\textbf{卡片组（D41）}\quad 一组记忆卡片及其复习设置，可以由某个制品版本生成，也可以由学生手工创建。
+
+\noindent\textbf{记忆卡片（D23）}\quad 卡片组中的一张卡片，包含问题面、答案面、解释和复习状态。
+
+\noindent\textbf{卡片复习记录（D24）}\quad 学生对一张卡片的一次真实回忆反馈，保存掌握评价和复习时间。只翻面而不提交反馈不会形成复习记录。
+
+\noindent\textbf{代码运行（D25）}\quad 学生在代码实验中的一次运行，保存代码指纹、输出与用例结果以及超时状态。
+
+\noindent\textbf{学习事件（D29）}\quad 从上述实践结果中整理出的“已经发生的学习事实”，保存事件标识、事件类型、幂等键、发生时间与实际结果，是交付给画像侧的数据单元。
+
+\textbf{关系说明}　R37：每轮作答恰好使用一个练习版本，一个版本可以被作答多次；制品之后升级版本时，旧作答仍按原版本判定。R39：每次代码运行恰好使用一个代码实验版本。R40：卡片组至多有一个生成来源版本，手工创建的卡片组没有。R38 是组合关系：一轮作答至少包含一个题目作答项。R41 是组合关系：卡片组拥有零到多张卡片。R42：一张卡片可以有多条复习记录，每条记录恰好对应一张卡片。R43、R44、R45 分别把练习作答、卡片复习记录和代码运行与学习事件连接起来，两端都是 0..1：每个实践结果至多形成一条学习事件，尚未保存时为空；一条学习事件只来自其中一种来源。R70：每条学习事件属于一个课程空间。
+
+\textbf{约束}　同一次提交在网络重试时复用原提交标识和幂等键，不会重复形成学习事件；学生主动重做才是新一轮作答。打开资料、只翻面或运行超时等情况可以留作活动事实，但不能直接当作掌握证据，是否用于诊断由画像侧判定。
+
+\subsubsection{课程知识图谱}
+本图描述课程概念、概念之间的关系及其资料来源，对应 UC17、UC18。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_graph.png}
+\caption{课程知识图谱类图}\label{fig:w_cd_graph}
+\end{figure}
+\noindent\textbf{课程概念（D26）}\quad 课程中的一个规范化知识点，例如“队列”“广度优先遍历”，保存概念键、名称与别名、标签与状态。概念存在只说明课程涉及这个知识点，不说明学生已经掌握。
+
+\noindent\textbf{概念关系（D27）}\quad 两个概念之间有方向、有类型的关系，如“先修”“相关”，保存关系类型、置信度和依据。之所以建成独立的类而不是简单连线，是因为关系本身带有置信度、依据和待核查状态。
+
+\noindent\textbf{概念来源绑定（D28）}\quad 说明某个概念在哪份资料的什么位置得到支持，保存支持角色和置信度。
+
+\textbf{关系说明}　R47：课程空间拥有零到多个概念。R48、R49 分别是概念关系的起点和终点：每条关系恰好有一个起点概念和一个终点概念，一个概念可以作为多条关系的起点或终点。对先修关系而言，起点是前置概念，终点是后继概念，例如“队列 → 广度优先遍历”。R50：一个概念可以有多条来源绑定，每条绑定支持一个概念。R51 是组合关系：每条绑定保存一份来源定位。R52：文件型来源在修订仍可用时定位到一个资源修订，非文件来源或资料已删除时为空。
+
+\textbf{约束}　关系两端的概念必须属于同一课程；同一课程中起点、终点和关系类型的组合不重复；先修关系构成的子图不能有环，一般相关关系不受此限制。证据不足或相互冲突的关系标记为待核查，图谱构建失败时已确认的图谱保持不变。
+
+\subsubsection{计划推荐入口}
+本图描述学习计划中的步骤如何指向本子系统的对象，对应 UC28。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_entry.png}
+\caption{计划推荐入口类图}\label{fig:w_cd_entry}
+\end{figure}
+\noindent\textbf{计划版本与计划步骤（D36、D37）}\quad 属于画像与规划子系统，图中以虚线框表示，详细定义见同组成员的说明书。计划步骤是计划中的一项具体学习任务，带有目标、完成条件和预计耗时。
+
+\noindent\textbf{被推荐的目标}\quad 学习资源（D05）、学习工作台（D09）、生成制品（D19）和课程概念（D26）是本子系统中可被步骤推荐的对象，它们的含义分别见 4.2.1、4.2.3、4.2.6 和 4.2.8。
+
+\textbf{关系说明}　R64 是组合关系：计划版本包含一到多个步骤，属于规划侧的关系，此处用来说明步骤的来源。R67：步骤可以推荐零到多个学习资源，一份资源也可以被多个步骤推荐。R74：步骤至多指定一个学习工作台作为学习现场。R75：步骤可以推荐零到多个生成制品，例如某套练习；学生实际作答所用的版本另由 R37 记录。R68：步骤可以指向零到多个目标概念，概念本身不保存学习进度。
+
+\textbf{约束}　这些都是普通关联：步骤引用目标但不拥有它们，工作台侧删除资料不会删除计划步骤，只会使引用失效。打开推荐目标前必须检查课程归属、访问权限和目标当前状态；目标失效时说明原因并保留返回原步骤的位置。浏览推荐资源不会自动改变步骤进度。
+
+\subsubsection{运行维护与备份}
+本图描述运行能力和备份快照，对应 UC24。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_cd_ops.png}
+\caption{运行维护与备份类图}\label{fig:w_cd_ops}
+\end{figure}
+\noindent\textbf{服务能力（D39）}\quad 部署所提供的一项外部能力（大模型、检索、音视频、渲染或代码执行）的描述，保存能力类别、提供方与配置、可用状态和诊断结果。它是系统掌握的能力信息，不是对应外部参与者的副本。
+
+\noindent\textbf{备份快照（D40）}\quad 一次完整的备份，保存快照标识、快照时间和完整性状态。
+
+\noindent\textbf{备份清单项（V07）}\quad 值对象，表示快照中的一个对象，记录对象键与相对位置、版本与指纹、对象类型。
+
+\textbf{关系说明}　R69 是组合关系：每个快照拥有一到多个清单项，清单项不能脱离快照存在。清单项与课程空间、学习资源、生成制品等在线对象之间只是按对象键和指纹的依赖，快照并不组合拥有在线对象，所以删除快照不影响在线数据。服务能力与其他业务对象之间没有结构关系。
+
+\textbf{约束}　只有业务数据、上传文件和生成资源相互对应且完整性核验通过的快照才能登记为可用备份。恢复期间暂停冲突写入，恢复后复核引用并按需重建索引；核查失败时保留恢复前的数据和诊断信息。
+
+\section{数据建模}
+\FloatBarrier
+\subsection{持久化对象与键}
+数据建模针对具有持久性存储需求的实体类：凡是需要跨会话查询、在刷新或重新登录后恢复、或者被其他对象长期引用的实体，都映射为持久化表。值对象不单独建表，作为所属表的字段（多为 JSON 字段）保存；领域服务不需要持久化。映射以项目现有的数据结构 backend/prisma/schema.prisma 为基础：已有对应表的实体直接沿用；在现有实现中嵌在 JSON 字段里的实体（如智能体任务的审批检查点）以“逻辑结构”给出其应有的键和字段；为满足本说明书需求而新增的少量字段在图表中以 ※ 标出。
+
+表~\ref{tab:keys}列出本子系统全部持久化表与领域对象的对应关系及其键。表中的组合唯一约束用括号表示，例如（workspaceId, path）表示两列组合唯一。
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2381\tablew}P{0.1369\tablew}P{0.1548\tablew}P{0.2738\tablew}P{0.1964\tablew}@{}}
+\caption{持久化对象与键}\label{tab:keys}\\
+\toprule
+\textbf{持久化表} & \textbf{领域对象} & \textbf{主键} & \textbf{外键} & \textbf{唯一约束} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small 续表~\thetable\quad 持久化对象与键}\\
+\toprule
+\textbf{持久化表} & \textbf{领域对象} & \textbf{主键} & \textbf{外键} & \textbf{唯一约束} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+User & D01 & id & — & username；email \\
+Workspace & D02 & id & user\hspace{0pt}Id → User & — \\
+File\hspace{0pt}System\hspace{0pt}Object & D03–D05 & id & workspace\hspace{0pt}Id → Workspace；parent\hspace{0pt}Id → 本表；owner\hspace{0pt}Workbench\hspace{0pt}Id → Workbench & （workspace\hspace{0pt}Id, path） \\
+Resource\hspace{0pt}Revision（逻辑） & D06 & revision\hspace{0pt}Id & file\hspace{0pt}Object\hspace{0pt}Id → File\hspace{0pt}System\hspace{0pt}Object & — \\
+Knowledge\hspace{0pt}Index\hspace{0pt}Job & D07 & id & workspace\hspace{0pt}Id；file\hspace{0pt}Object\hspace{0pt}Id；revision\hspace{0pt}Id※ & — \\
+Knowledge\hspace{0pt}Chunk & D08、V01 & id & workspace\hspace{0pt}Id；file\hspace{0pt}Object\hspace{0pt}Id & （file\hspace{0pt}Object\hspace{0pt}Id, chunk\hspace{0pt}Index） \\
+Workbench & D09 & id & workspace\hspace{0pt}Id → Workspace & — \\
+Workbench\hspace{0pt}Resource & D10 & id & workbench\hspace{0pt}Id；file\hspace{0pt}Object\hspace{0pt}Id & （workbench\hspace{0pt}Id, file\hspace{0pt}Object\hspace{0pt}Id, role） \\
+Panel & D11、V06 & id & workbench\hspace{0pt}Id；file\hspace{0pt}Object\hspace{0pt}Id（可空） & — \\
+Conversation\hspace{0pt}Session & D12 & id & workspace\hspace{0pt}Id；workbench\hspace{0pt}Id（可空）；user\hspace{0pt}Id & — \\
+Conversation\hspace{0pt}Message & D13 & id & session\hspace{0pt}Id → Conversation\hspace{0pt}Session & （session\hspace{0pt}Id, content\hspace{0pt}Hash） \\
+Agent\hspace{0pt}Task（逻辑） & D14、V02 & checkpoint\hspace{0pt}Thread\hspace{0pt}Id & session\hspace{0pt}Id → Conversation\hspace{0pt}Session & — \\
+Action\hspace{0pt}Proposal（逻辑） & D15 & id & task\hspace{0pt}Id → Agent\hspace{0pt}Task & — \\
+Approval\hspace{0pt}Decision（逻辑） & D16 & action\hspace{0pt}Id & action\hspace{0pt}Id → Action\hspace{0pt}Proposal；decided\hspace{0pt}By → User & — \\
+Tool\hspace{0pt}Call\hspace{0pt}Record（逻辑） & D17 & id & task\hspace{0pt}Id；action\hspace{0pt}Id（可空） & action\hspace{0pt}Id（非空时） \\
+Evidence\hspace{0pt}Item（逻辑） & D18、V04 & id & set\hspace{0pt}Id（任务或问答轮次） & — \\
+Studio\hspace{0pt}Artifact & D19、D20、V03 & id & workspace\hspace{0pt}Id；parent\hspace{0pt}Artifact\hspace{0pt}Id → 本表；workbench\hspace{0pt}Id；file\hspace{0pt}Object\hspace{0pt}Id & （workspace\hspace{0pt}Id, artifact\hspace{0pt}Key） \\
+Quiz\hspace{0pt}Attempt（逻辑） & D21、D22 & submission\hspace{0pt}Id & artifact\hspace{0pt}Id → Studio\hspace{0pt}Artifact & — \\
+Code\hspace{0pt}Run（逻辑） & D25 & run\hspace{0pt}Id & artifact\hspace{0pt}Id → Studio\hspace{0pt}Artifact & — \\
+Flashcard\hspace{0pt}Deck & D41 & id & workspace\hspace{0pt}Id；workbench\hspace{0pt}Id；file\hspace{0pt}Object\hspace{0pt}Id & — \\
+Flashcard & D23 & id & deck\hspace{0pt}Id → Flashcard\hspace{0pt}Deck & — \\
+Flashcard\hspace{0pt}Review\hspace{0pt}Log & D24 & id & card\hspace{0pt}Id → Flashcard & — \\
+Learning\hspace{0pt}Event & D29 & id & workspace\hspace{0pt}Id；workbench\hspace{0pt}Id；goal\hspace{0pt}Id & idempotency\hspace{0pt}Key \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Concept & D26 & id & workspace\hspace{0pt}Id → Workspace & （workspace\hspace{0pt}Id, concept\hspace{0pt}Key） \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Concept\hspace{0pt}Tag & D26 的标签 & id & concept\hspace{0pt}Id → Course\hspace{0pt}Knowledge\hspace{0pt}Concept & （workspace\hspace{0pt}Id, concept\hspace{0pt}Id, normalized\hspace{0pt}Label） \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Relation & D27 & id & from\hspace{0pt}Concept\hspace{0pt}Id；to\hspace{0pt}Concept\hspace{0pt}Id & （workspace\hspace{0pt}Id, from\hspace{0pt}Concept\hspace{0pt}Id, to\hspace{0pt}Concept\hspace{0pt}Id, relation\hspace{0pt}Type） \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Binding & D28、V01 & id & concept\hspace{0pt}Id；file\hspace{0pt}Object\hspace{0pt}Id（可空） & （workspace\hspace{0pt}Id, concept\hspace{0pt}Id, target\hspace{0pt}Type, target\hspace{0pt}Id, role） \\
+Service\hspace{0pt}Capability（逻辑） & D39 & capability\hspace{0pt}Key & — & — \\
+Backup\hspace{0pt}Snapshot（逻辑） & D40 & snapshot\hspace{0pt}Id & — & — \\
+Backup\hspace{0pt}Manifest\hspace{0pt}Item（逻辑） & V07 & （snapshot\hspace{0pt}Id, object\hspace{0pt}Key） & snapshot\hspace{0pt}Id → Backup\hspace{0pt}Snapshot & — \\
+\end{longtable}
+\endgroup
+\FloatBarrier
+\subsection{逻辑数据模型}
+以下按领域对象分组给出逻辑数据模型。图中每个框是一张表，左侧标出主键（PK）、外键（FK）和唯一约束（UQ）字段，右侧为字段类型，“?”表示可空；虚线框为逻辑结构。表之间的连线采用乌鸦脚记法，线端的符号表示对端的数量：两条短竖线为“恰好一个”，圆圈加短竖线为“零或一个”，圆圈加分叉为“零或多个”，短竖线加分叉为“一或多个”。
+
+\subsubsection{账户、课程与资源目录}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_account.png}
+\caption{账户、课程与资源目录数据模型}\label{fig:w_er_account}
+\end{figure}
+本组由 User、Workspace 和 FileSystemObject 三张表组成。User 以 id 为主键，用户名唯一，邮箱非空时唯一。Workspace 通过外键 userId 指向所属用户，对应领域模型中的 R01；需求要求课程可以归档和恢复，现有表没有对应字段，因此新增可空的 archivedAt，为空表示课程处于正常使用状态。
+
+领域模型中的抽象类“资源节点”及其两个子类采用单表继承映射到 FileSystemObject：nodeType 取 folder 或 file 区分文件夹和学习资源，两类共有的标识、名称和路径存放在同一行中，学习资源特有的类型、来源和存储键对文件夹为空。目录层次 R03 用自引用外键 parentId 表示，根目录下的节点 parentId 为空。workspaceId 与 path 组成唯一键，保证同一课程中路径不重复；由于 id 在移动和重命名时保持不变，其他表引用资源时都使用 id 而不是路径。ownerWorkbenchId 标记只在某个工作台内使用的私有资源，可以为空。“父目录必须属于同一课程、目录树不能成环”无法只靠外键保证，由移动操作中的业务逻辑检查。
+
+\subsubsection{资料加工与知识片段}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_processing.png}
+\caption{资料加工与知识片段数据模型}\label{fig:w_er_processing}
+\end{figure}
+KnowledgeIndexJob 记录资源处理任务，主键为 id，外键 fileObjectId 指向被处理的资源；status 记录 pending、running、completed、partial、failed、cancelled 等阶段状态，errorMessage 保存失败阶段与原因，startedAt 和 completedAt 记录起止时间。KnowledgeChunk 保存知识片段，fileObjectId 与 chunkIndex 组成唯一键，保证同一资源的片段序号不重复、重建索引不会重复累计；页码、段落或时码等来源定位保存在 metadataJson 中，对应值对象 V01。两张表都冗余保存 workspaceId，使检索可以直接按课程限定范围。
+
+领域模型要求任务和片段都绑定到具体的资源修订。现有实现以资源元数据中的内容指纹标识当前修订，没有独立的修订表，因此本说明书把资源修订给出为逻辑结构 ResourceRevision，并在 KnowledgeIndexJob 中新增 revisionId，使任务在发布结果前能够核对目标修订是否仍是当前修订；片段则通过 metadataJson 中记录的修订指纹与修订对应。
+
+\subsubsection{学习工作台与课程会话}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_workbench.png}
+\caption{学习工作台与课程会话数据模型}\label{fig:w_er_workbench}
+\end{figure}
+Workbench 以 id 为主键、通过 workspaceId 归属课程，layout 和 stateJson 保存整体布局与最近一次保存的现场状态，lastOpenedAt 用于排序。WorkbenchResource 实现资源绑定，workbenchId、fileObjectId、role 三列组合唯一，对应“同一工作台、资源和角色只绑定一次”。领域模型中工作台对绑定和面板的组合关系，在数据层表现为删除工作台时一并删除这两张表中的对应行，而 FileSystemObject 中的资料行不受影响。Panel 通过 workbenchId 属于工作台，fileObjectId 可空，对应面板“至多展示一个资源”；面板布局值 V06 保存在 layoutInfo 字段中，不单独建表。
+
+ConversationSession 保存课程会话，workspaceId 和 userId 不能为空，workbenchId 可空并在工作台删除时置空，这正是“工作台删除后会话仍可回查”在数据层的实现。ConversationMessage 通过 sessionId 从属于会话并随会话级联删除，sessionId 与 contentHash 组成唯一键，防止同一条消息因重试被重复写入；回答所用的证据引用和资料范围保存在 metadataJson 中。
+
+\subsubsection{智能体任务与写入审批}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_agent.png}
+\caption{智能体任务与写入审批数据模型}\label{fig:w_er_agent}
+\end{figure}
+现有实现把智能体任务的完整状态作为一个检查点，序列化保存在 ConversationSession.metadataJson 中，以 checkpointThreadId 区分不同任务；学生离开页面后可以凭该标识恢复待审批的任务。为了让审批和执行的约束可以检查，本说明书把检查点拆成五个逻辑结构：AgentTask 以 checkpointThreadId 为键，保存冻结的资料范围、步数与预算和停止原因；ActionProposal 保存待审批的写入动作，并新增 inputDigest 作为内容指纹；ApprovalDecision 以 actionId 同时作为主键和外键，保证一个动作至多有一个决定；ToolCallRecord 记录每次调用，其 actionId 可空且非空时唯一，保证一个获批动作至多对应一次执行；EvidenceItem 保存任务取得的证据条目。
+
+这些结构目前没有独立的表，键之间的约束由检查点的读写逻辑保证。若之后需要按动作统计或审计，可以按图中结构直接拆分为独立表。
+
+\subsubsection{生成制品}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_artifact.png}
+\caption{生成制品数据模型}\label{fig:w_er_artifact}
+\end{figure}
+现有实现中 StudioArtifact 的一行对应领域模型中的一个制品版本：structuredJson 保存校验后的结构化内容，renderedContent 保存渲染结果，sourceRefsJson 保存引用的证据与来源定位，reviewJson 保存质量审查结果，确认的生成规格（V03）记录在模板字段 templateId 和 metadataJson 中。版本之间的派生关系 R35 用自引用外键 parentArtifactId 表示，首版为空。
+
+workspaceId 与 artifactKey 组成唯一键，artifactKey 是制品的业务键。fileObjectId 指向目录中的文件载体，载体被删除时置空，结构化内容不受影响；workbenchId 记录生成时所在的工作台，同样在工作台删除时置空。“当前版本必须属于同一制品、前版链无环”的约束由业务层在保存新版本时检查。
+
+\subsubsection{学习实践与活动事实}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_practice.png}
+\caption{学习实践与活动事实数据模型}\label{fig:w_er_practice}
+\end{figure}
+卡片复习有完整的表结构：FlashcardDeck 保存卡片组及复习设置，生成来源记录在 sourceRefsJson 中；Flashcard 通过 deckId 属于卡片组并随组级联删除，state 和 dueAt 记录复习调度状态；FlashcardReviewLog 通过 cardId 记录每一次真实复习，保存学生提交的评价以及复习前后的状态。练习作答和代码运行在现有实现中没有独立的表，实际结果写入学习事件的 payloadJson，本说明书把二者给出为逻辑结构 QuizAttempt 和 CodeRun，分别以提交标识和运行标识为键，并通过 artifactId 指向所用的练习或代码实验版本。
+
+LearningEvent 是三类实践结果交付画像侧的统一载体：objectType 与 objectId 指向来源对象，payloadJson 保存对象版本和实际结果，idempotencyKey 由来源类型与原记录标识构成，非空时唯一。网络重试时使用同一个幂等键，数据库会拒绝重复插入，从而保证同一事件只有一份记录。
+
+\subsubsection{课程知识图谱}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_graph.png}
+\caption{课程知识图谱数据模型}\label{fig:w_er_graph}
+\end{figure}
+CourseKnowledgeConcept 以 workspaceId 与 conceptKey 组成唯一键，别名保存在 aliasesJson 中，标签单独存放在 CourseKnowledgeConceptTag 并按概念和规范化标签去重。CourseKnowledgeRelation 用 fromConceptId 和 toConceptId 两个外键分别实现领域模型的 R48 和 R49，以课程、起点、终点和关系类型四列组合唯一，保证同类关系不重复，confidence 与 evidenceJson 保存置信度和依据。CourseKnowledgeBinding 保存概念来源，targetType 与 targetId 组合可以指向文件、练习等不同类型的来源对象，fileObjectId 在资料删除时置空，失效原因记录在 evidenceJson 中。
+
+概念、关系、标签和绑定都随课程空间的删除而级联删除。“先修关系无环”无法用外键表达，在保存先修关系时由业务逻辑进行环检测。
+
+\subsubsection{运行维护与备份}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_需规说明书_figures/w_er_ops.png}
+\caption{运行维护与备份数据模型}\label{fig:w_er_ops}
+\end{figure}
+服务能力、备份快照和清单项属于部署层面的数据，现有实现以部署配置、健康检查结果和备份清单文件承载。逻辑上，ServiceCapability 以能力标识为键，记录提供方、可用状态和最近一次诊断；BackupSnapshot 以快照标识为键，记录时间、范围、完整性和保存位置；BackupManifestItem 以快照标识和对象键组成复合主键，记录对象类型、快照内的相对位置和版本指纹。恢复时逐项比对清单中的指纹与快照中的实际内容，全部一致才允许恢复。
+
+\FloatBarrier
+\subsection{数据字典}
+表~\ref{tab:dict}按表列出全部字段的类型、键和含义，表的顺序与 5.2 节一致。类型中的“?”表示可空，“※”表示本说明书新增的字段；逻辑结构在表名后注明当前的承载位置。
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2143\tablew}P{0.1548\tablew}P{0.0952\tablew}P{0.5357\tablew}@{}}
+\caption{数据字典}\label{tab:dict}\\
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{键} & \textbf{说明} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small 续表~\thetable\quad 数据字典}\\
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{键} & \textbf{说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{User（用户）}}\\*
+id & String & PK & 用户标识，UUID \\
+username & String & UQ & 登录名，全局唯一 \\
+email & String? & UQ & 邮箱，可空；非空时唯一 \\
+password & String &  & 口令散列值，不保存明文 \\
+email\hspace{0pt}Verified\hspace{0pt}At & Date\hspace{0pt}Time? &  & 邮箱验证时间 \\
+created\hspace{0pt}At & Date\hspace{0pt}Time &  & 注册时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Workspace（课程空间）}}\\*
+id & String & PK & 课程空间标识 \\
+user\hspace{0pt}Id & String & FK & 所属用户，引用 User.\hspace{0pt}id \\
+name & String &  & 课程名称，不能为空 \\
+description & String? &  & 课程描述 \\
+major & String? &  & 专业或方向 \\
+archived\hspace{0pt}At & Date\hspace{0pt}Time? ※ &  & 归档时间；为空表示正常使用 \\
+created\hspace{0pt}At & Date\hspace{0pt}Time &  & 创建时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{File\hspace{0pt}System\hspace{0pt}Object（资源节点）}}\\*
+id & String & PK & 资源节点标识，移动与重命名时不变 \\
+workspace\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 所属课程空间；与 path 组成唯一键 \\
+parent\hspace{0pt}Id & String? & FK & 父文件夹，引用本表；为空表示位于根目录 \\
+owner\hspace{0pt}Workbench\hspace{0pt}Id & String? & FK & 仅属于某工作台的私有资源，引用 Workbench.\hspace{0pt}id \\
+path & String & UQ & 课程内的目录路径 \\
+name & String &  & 显示名称 \\
+node\hspace{0pt}Type & String &  & file 或 folder，区分学习资源与文件夹 \\
+resource\hspace{0pt}Type & String &  & source、note、generated、artifact 等资源类别 \\
+origin & String &  & 来源：upload、web、ai、user 等 \\
+storage\hspace{0pt}Key & String? &  & 二进制原件的存储键 \\
+metadata\hspace{0pt}Json & String &  & 原始地址、内容指纹、处理状态等元数据 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Resource\hspace{0pt}Revision（资源修订）　逻辑结构，现由 File\hspace{0pt}System\hspace{0pt}Object.\hspace{0pt}metadata\hspace{0pt}Json 承载}}\\*
+revision\hspace{0pt}Id & String & PK & 修订标识 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String & FK & 所属学习资源 \\
+content\hspace{0pt}Hash & String &  & 该修订的内容指纹 \\
+created\hspace{0pt}At & Date\hspace{0pt}Time &  & 修订形成时间 \\
+available & Boolean &  & 历史正文是否仍可读取 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Knowledge\hspace{0pt}Index\hspace{0pt}Job（资源处理任务）}}\\*
+id & String & PK & 处理任务标识 \\
+workspace\hspace{0pt}Id & String & FK & 所属课程空间 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String & FK & 处理目标资源 \\
+revision\hspace{0pt}Id & String ※ & FK & 固定的目标修订，发布前据此复核 \\
+status & String &  & pending、running、completed、partial、failed、cancelled \\
+extractor & String? &  & 使用的解析器 \\
+error\hspace{0pt}Message & String? &  & 失败阶段与原因 \\
+chunk\hspace{0pt}Count & Int &  & 已生成的片段数 \\
+started\hspace{0pt}At & Date\hspace{0pt}Time? &  & 开始时间 \\
+completed\hspace{0pt}At & Date\hspace{0pt}Time? &  & 结束时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Knowledge\hspace{0pt}Chunk（知识片段）}}\\*
+id & String & PK & 片段标识 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 来源资源；与 chunk\hspace{0pt}Index 组成唯一键 \\
+chunk\hspace{0pt}Index & Int & UQ & 片段在资源中的序号 \\
+workspace\hspace{0pt}Id & String & FK & 所属课程空间，检索时限定范围 \\
+text & String &  & 片段正文 \\
+summary & String? &  & 片段摘要 \\
+metadata\hspace{0pt}Json & String &  & 页码、段落或时码等来源定位及修订指纹 \\
+token\hspace{0pt}Estimate & Int &  & 估计长度，用于控制上下文预算 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Workbench（学习工作台）}}\\*
+id & String & PK & 工作台标识 \\
+workspace\hspace{0pt}Id & String & FK & 所属课程空间 \\
+name & String &  & 任务名称 \\
+description & String &  & 任务描述 \\
+layout & String? &  & 整体布局配置（JSON） \\
+state\hspace{0pt}Json & String? &  & 最近一次保存的现场状态 \\
+last\hspace{0pt}Opened\hspace{0pt}At & Date\hspace{0pt}Time? &  & 最近打开时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Workbench\hspace{0pt}Resource（资源绑定）}}\\*
+id & String & PK & 绑定标识 \\
+workbench\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 所属工作台 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 引用的课程资源 \\
+role & String & UQ & 资源在现场中的角色；三列联合唯一 \\
+source & String &  & shared、copied、generated 等引用方式 \\
+pinned & Boolean &  & 是否置顶 \\
+order\hspace{0pt}Index & Int &  & 显示顺序 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Panel（面板）}}\\*
+id & String & PK & 面板标识 \\
+workbench\hspace{0pt}Id & String & FK & 所属工作台 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String? & FK & 展示的资源，助手等面板可为空 \\
+panel\hspace{0pt}Type & String &  & 预览、笔记、代码、助手等面板类型 \\
+layout\hspace{0pt}Info & String? &  & 位置、尺寸与显示状态（面板布局值） \\
+config & String? &  & 面板专属配置 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Conversation\hspace{0pt}Session（课程会话）}}\\*
+id & String & PK & 会话标识 \\
+workspace\hspace{0pt}Id & String & FK & 所属课程空间 \\
+workbench\hspace{0pt}Id & String? & FK & 关联的工作台；删除工作台时置空 \\
+user\hspace{0pt}Id & String & FK & 会话所属用户 \\
+title & String &  & 会话标题 \\
+source & String &  & 会话入口 \\
+metadata\hspace{0pt}Json & String &  & 会话元数据，含智能体任务检查点 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Conversation\hspace{0pt}Message（会话消息）}}\\*
+id & String & PK & 消息标识 \\
+session\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 所属会话；与 content\hspace{0pt}Hash 组成唯一键 \\
+content\hspace{0pt}Hash & String & UQ & 内容摘要，防止重复写入同一消息 \\
+role & String &  & user、assistant 或 tool \\
+content & String &  & 消息正文 \\
+metadata\hspace{0pt}Json & String &  & 证据引用、资料范围与降级提示 \\
+created\hspace{0pt}At & Date\hspace{0pt}Time &  & 消息时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Agent\hspace{0pt}Task（智能体任务）　逻辑结构，现由 Conversation\hspace{0pt}Session.\hspace{0pt}metadata\hspace{0pt}Json 承载}}\\*
+checkpoint\hspace{0pt}Thread\hspace{0pt}Id & String & PK & 任务检查点标识 \\
+session\hspace{0pt}Id & String & FK & 承载任务的会话 \\
+workspace\hspace{0pt}Id & String &  & 任务所属课程 \\
+context\hspace{0pt}Control & JSON &  & 冻结的资料范围（V02） \\
+step\hspace{0pt}Count & Int &  & 已执行步数 \\
+max\hspace{0pt}Steps & Int &  & 步数预算上限 \\
+stop\hspace{0pt}Reason & String? &  & 结束原因 \\
+final\hspace{0pt}Reply & String? &  & 最终交付说明 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Action\hspace{0pt}Proposal（动作提议）　逻辑结构，现由 Conversation\hspace{0pt}Session.\hspace{0pt}metadata\hspace{0pt}Json 承载}}\\*
+id & String & PK & 动作标识 \\
+task\hspace{0pt}Id & String & FK & 所属任务 \\
+tool & String &  & 拟调用的写入能力 \\
+input\hspace{0pt}Json & JSON &  & 目标对象与拟写入内容 \\
+input\hspace{0pt}Digest & String ※ &  & 内容指纹，批准时核对 \\
+risk & String &  & 影响范围与风险等级 \\
+created\hspace{0pt}At & Date\hspace{0pt}Time &  & 提议时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Approval\hspace{0pt}Decision（审批决定）　逻辑结构，现由 Conversation\hspace{0pt}Session.\hspace{0pt}metadata\hspace{0pt}Json 承载}}\\*
+action\hspace{0pt}Id & String & PK,\hspace{0pt}FK & 被决定的动作，一个动作至多一个决定 \\
+decision & String &  & approve 或 reject \\
+decided\hspace{0pt}By & String & FK & 作出决定的用户 \\
+object\hspace{0pt}Digest & String &  & 决定时看到的对象摘要 \\
+decided\hspace{0pt}At & Date\hspace{0pt}Time &  & 决定时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Tool\hspace{0pt}Call\hspace{0pt}Record（执行记录）　逻辑结构，现由 Conversation\hspace{0pt}Session.\hspace{0pt}metadata\hspace{0pt}Json 承载}}\\*
+id & String & PK & 执行标识 \\
+task\hspace{0pt}Id & String & FK & 所属任务 \\
+action\hspace{0pt}Id & String? & FK,\hspace{0pt}UQ & 对应的获批动作，读取类调用为空；非空时唯一 \\
+tool & String &  & 调用的能力 \\
+status & String &  & success、failed、skipped \\
+artifact\hspace{0pt}Refs & JSON &  & 真实产生的资源或制品引用 \\
+finished\hspace{0pt}At & Date\hspace{0pt}Time &  & 完成时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Evidence\hspace{0pt}Item（证据条目）　逻辑结构，现由 Conversation\hspace{0pt}Session.\hspace{0pt}metadata\hspace{0pt}Json / Conversation\hspace{0pt}Message.\hspace{0pt}metadata\hspace{0pt}Json 承载}}\\*
+id & String & PK & 证据条目标识 \\
+set\hspace{0pt}Id & String & FK & 所属证据集合（任务或问答轮次） \\
+kind & String &  & 证据类别 \\
+source & String &  & 来源定位（资源、修订、页段或时码） \\
+summary & String &  & 支持片段摘要 \\
+score & Float? &  & 相关度 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Studio\hspace{0pt}Artifact（生成制品版本）}}\\*
+id & String & PK & 版本标识（一行即一个制品版本） \\
+workspace\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 所属课程；与 artifact\hspace{0pt}Key 组成唯一键 \\
+artifact\hspace{0pt}Key & String & UQ & 制品业务键 \\
+parent\hspace{0pt}Artifact\hspace{0pt}Id & String? & FK & 前一版本，引用本表；首版为空 \\
+workbench\hspace{0pt}Id & String? & FK & 生成时所在工作台 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String? & FK & 目录中的文件载体，删除后置空 \\
+template\hspace{0pt}Id & String &  & 制品类型模板 \\
+status & String &  & ready、pending\_render、failed 等 \\
+structured\hspace{0pt}Json & String &  & 校验后的结构化内容 \\
+rendered\hspace{0pt}Content & String &  & 渲染结果 \\
+source\hspace{0pt}Refs\hspace{0pt}Json & String &  & 引用的证据与来源定位 \\
+review\hspace{0pt}Json & String &  & 质量审查结果与提示 \\
+metadata\hspace{0pt}Json & String &  & 确认的生成规格（V03） \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Quiz\hspace{0pt}Attempt（练习作答）　逻辑结构，现由 Learning\hspace{0pt}Event.\hspace{0pt}payload\hspace{0pt}Json 承载}}\\*
+submission\hspace{0pt}Id & String & PK & 提交标识，网络重试时复用 \\
+artifact\hspace{0pt}Id & String & FK & 所用练习版本，引用 Studio\hspace{0pt}Artifact.\hspace{0pt}id \\
+answers\hspace{0pt}Json & JSON &  & 逐题答案（题目作答项） \\
+grading\hspace{0pt}Json & JSON &  & 判定、解析与评阅限制 \\
+submitted\hspace{0pt}At & Date\hspace{0pt}Time &  & 提交时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Code\hspace{0pt}Run（代码运行）　逻辑结构，现由 Learning\hspace{0pt}Event.\hspace{0pt}payload\hspace{0pt}Json 承载}}\\*
+run\hspace{0pt}Id & String & PK & 运行标识 \\
+artifact\hspace{0pt}Id & String & FK & 所用代码实验版本 \\
+code\hspace{0pt}Digest & String &  & 提交代码的指纹 \\
+input\hspace{0pt}Json & JSON &  & 输入与测试用例 \\
+result\hspace{0pt}Json & JSON &  & 编译、输出、用例结果与超时状态 \\
+executed\hspace{0pt}At & Date\hspace{0pt}Time &  & 执行时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Flashcard\hspace{0pt}Deck（卡片组）}}\\*
+id & String & PK & 卡片组标识 \\
+workspace\hspace{0pt}Id & String & FK & 所属课程空间 \\
+workbench\hspace{0pt}Id & String? & FK & 关联工作台 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String? & FK & 目录中的文件载体 \\
+title & String &  & 标题 \\
+source\hspace{0pt}Refs\hspace{0pt}Json & String &  & 生成来源（制品版本与资料定位） \\
+settings\hspace{0pt}Json & String &  & 复习设置 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Flashcard（记忆卡片）}}\\*
+id & String & PK & 卡片标识 \\
+deck\hspace{0pt}Id & String & FK & 所属卡片组，组删除时级联删除 \\
+front & String &  & 问题面 \\
+back & String &  & 答案面 \\
+explanation & String &  & 解释 \\
+state & String &  & new、learning、review 等复习状态 \\
+due\hspace{0pt}At & Date\hspace{0pt}Time &  & 下次复习时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Flashcard\hspace{0pt}Review\hspace{0pt}Log（卡片复习记录）}}\\*
+id & String & PK & 复习记录标识 \\
+card\hspace{0pt}Id & String & FK & 被复习的卡片 \\
+rating & String &  & 学生提交的掌握评价 \\
+previous\hspace{0pt}State & String &  & 复习前状态 \\
+next\hspace{0pt}State & String &  & 复习后状态 \\
+reviewed\hspace{0pt}At & Date\hspace{0pt}Time &  & 复习时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Learning\hspace{0pt}Event（学习事件）}}\\*
+id & String & PK & 事件标识 \\
+workspace\hspace{0pt}Id & String & FK & 所属课程空间 \\
+workbench\hspace{0pt}Id & String? & FK & 发生时所在工作台 \\
+goal\hspace{0pt}Id & String? & FK & 关联的学习目标 \\
+idempotency\hspace{0pt}Key & String? & UQ & 幂等键（来源类型 + 原记录标识），非空时唯一 \\
+event\hspace{0pt}Type & String &  & 作答、卡片复习、代码运行、步骤反馈等 \\
+object\hspace{0pt}Type & String? &  & 来源对象类型 \\
+object\hspace{0pt}Id & String? &  & 来源对象标识（提交、复习记录、运行或反馈） \\
+payload\hspace{0pt}Json & String &  & 对象版本与实际结果 \\
+observed\hspace{0pt}At & Date\hspace{0pt}Time &  & 发生时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Course\hspace{0pt}Knowledge\hspace{0pt}Concept（课程概念）}}\\*
+id & String & PK & 概念标识 \\
+workspace\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 所属课程；与 concept\hspace{0pt}Key 组成唯一键 \\
+concept\hspace{0pt}Key & String & UQ & 规范化概念键 \\
+title & String &  & 概念名称 \\
+aliases\hspace{0pt}Json & String &  & 别名列表 \\
+status & String &  & active、candidate 等 \\
+evidence\hspace{0pt}Json & String &  & 形成该概念的依据摘要 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Course\hspace{0pt}Knowledge\hspace{0pt}Concept\hspace{0pt}Tag（概念标签）}}\\*
+id & String & PK & 标签标识 \\
+concept\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 所属概念 \\
+normalized\hspace{0pt}Label & String & UQ & 规范化标签；与概念、课程联合唯一 \\
+label & String &  & 显示文字 \\
+state & String &  & candidate 或 confirmed \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Course\hspace{0pt}Knowledge\hspace{0pt}Relation（概念关系）}}\\*
+id & String & PK & 关系标识 \\
+from\hspace{0pt}Concept\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 起点概念（先修关系中为前置概念） \\
+to\hspace{0pt}Concept\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 终点概念（先修关系中为后继概念） \\
+relation\hspace{0pt}Type & String & UQ & prerequisite、related 等；与课程、起终点联合唯一 \\
+confidence & Float &  & 置信度 \\
+evidence\hspace{0pt}Json & String &  & 支持依据，待核查标记 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Course\hspace{0pt}Knowledge\hspace{0pt}Binding（概念来源绑定）}}\\*
+id & String & PK & 绑定标识 \\
+concept\hspace{0pt}Id & String & FK,\hspace{0pt}UQ & 被支持的概念 \\
+target\hspace{0pt}Type & String & UQ & 来源对象类型 \\
+target\hspace{0pt}Id & String & UQ & 来源对象标识；与 role 等联合唯一 \\
+role & String & UQ & 支持角色 \\
+file\hspace{0pt}Object\hspace{0pt}Id & String? & FK & 文件型来源，资源删除后置空 \\
+evidence\hspace{0pt}Json & String &  & 来源定位与失效原因 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Service\hspace{0pt}Capability（服务能力）　逻辑结构，现由 部署配置与健康检查 承载}}\\*
+capability\hspace{0pt}Key & String & PK & 能力标识（模型、检索、媒体、渲染、执行） \\
+provider & String &  & 提供方与配置引用 \\
+status & String &  & available、degraded、unavailable \\
+diagnosis & String &  & 最近一次检查结果 \\
+checked\hspace{0pt}At & Date\hspace{0pt}Time &  & 检查时间 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Backup\hspace{0pt}Snapshot（备份快照）　逻辑结构，现由 备份清单文件 承载}}\\*
+snapshot\hspace{0pt}Id & String & PK & 快照标识 \\
+created\hspace{0pt}At & Date\hspace{0pt}Time &  & 快照时间 \\
+scope & String &  & 备份范围 \\
+integrity & String &  & 完整性核验结果；仅 verified 可用于恢复 \\
+location & String &  & 保存位置 \\
+\midrule
+\multicolumn{4}{@{}p{\linewidth}@{}}{\textbf{Backup\hspace{0pt}Manifest\hspace{0pt}Item（备份清单项）　逻辑结构，现由 备份清单文件 承载}}\\*
+snapshot\hspace{0pt}Id & String & PK,\hspace{0pt}FK & 所属快照 \\
+object\hspace{0pt}Key & String & PK & 在线对象键；与 snapshot\hspace{0pt}Id 组成主键 \\
+object\hspace{0pt}Type & String &  & 业务数据、上传文件或生成资源 \\
+relative\hspace{0pt}Path & String &  & 快照内相对位置 \\
+digest & String &  & 版本与内容指纹 \\
+\end{longtable}
+\endgroup
+\section{系统动态建模}
+动态模型描述用例执行时系统与参与者之间的交互次序（时序图）、业务流程中的判断与分支（活动图）以及关键对象在生命周期中的状态变化（状态图）。所选场景覆盖本子系统的主要用例，特别是涉及外部服务、跨子系统交接和失败恢复的部分。
+
+\FloatBarrier
+\subsection{系统时序图}
+时序图中纵向表示时间推移，粗边框的生命线为本子系统，虚线框的生命线为另一个子系统。实线实心箭头表示请求，虚线开放箭头表示返回，指回自身的箭头表示系统内部处理；带 opt、alt、loop 标签的矩形分别表示可选片段、条件分支和循环，方括号内为执行条件。消息前的序号用于在说明中引用。
+
+\fitprep{0.956}{1.1721}
+\subsubsection{导入资料与解析索引（UC03、UC05）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_sd_import.png}{0.956}{导入资料与解析索引时序图}{fig:w_sd_import}
+学生选择导入方式后（消息 1），若选择在线搜索，系统先通过网络资源服务取得候选，由学生挑选要导入的条目（2–5），未被选中的候选不会进入课程资料。系统检查类型、大小、正文与目标目录并列出待导入对象（6–7），学生确认后保存原件与元数据（8–9），此时立即返回“已保存、待解析”的结果（10），让学生知道原件已经安全入库。随后系统创建处理任务并固定目标修订（11），提取正文和结构、切分片段并建立关键词索引（12–13）。向量服务可用时补充向量索引（14–15），不可用时只保留词法索引并把任务标为部分可用（16）。发布前系统再次复核修订是否仍有效、资源是否已被删除（17），最后把处理状态告知学生（18）。
+
+\fitprep{1.000}{0.9667}
+\subsubsection{课程问答与证据获取（UC09、UC25）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_sd_qa.png}{1.000}{课程问答与证据获取时序图}{fig:w_sd_qa}
+学生提交问题、选区和允许使用的资料（1）。问题对象不明确时，系统先请学生澄清而不是自行扩大读取范围（2–3）。系统随后执行 UC25：校验课程与资料归属、在范围内检索片段并核验来源，形成证据集合与缺口（4–7）。系统从画像与规划子系统读取同一课程的有效画像（8–9），画像不可用时返回空结果，问答照常进行。大模型根据问题、证据、有效历史和本轮要求生成回答（10–11），系统核对回答中的引用都落在证据集合之内（12）。证据充分时返回带原文定位的回答（13）；无命中或检索降级时说明缺口，并把一般性解释单独标注（14）。最后保存消息、引用和本轮资料范围（15）。
+
+\fitprep{0.844}{1.2289}
+\subsubsection{智能体任务与写入审批（UC10、UC11）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_sd_agent.png}{0.844}{智能体任务与写入审批时序图}{fig:w_sd_agent}
+学生提交任务后，系统先冻结资料范围并设定步数和失败预算（1–2），然后进入循环：大模型根据目标、观察和证据给出下一步动作（3–4），系统校验参数与权限（5）。读取类动作直接执行并记录观察（6）。写入动作若没有针对性授权，系统生成带内容指纹的动作提议并展示给学生（7–8），学生批准或拒绝（9）后，系统再次复核权限、目标状态和内容指纹（10）：一致时执行一次写入并登记执行记录（11），拒绝或目标已经变化时放弃该动作并记录原因（12）。循环结束后，系统核对要求的产物确实存在（13），向学生报告完成项、产物引用、未完成事项和停止原因（14）。
+
+\fitprep{1.000}{0.9222}
+\subsubsection{生成学习资源并校验保存（UC12、UC25、UC26）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_sd_generate.png}{1.000}{生成学习资源并校验保存时序图}{fig:w_sd_generate}
+学生选择制品类型并填写参数（1），系统检查参数是否完整、相互一致（2）。学生确认生成，这一操作同时构成本次保存的授权（3）。系统通过 UC25 获取指定范围的课程证据（4–5），合并有效画像时以学生的显式参数为准（6），再请大模型生成结构化候选（7–8）。UC26 校验字段、数量、答案一致性和来源范围（9）：校验通过时，需要外部渲染的类型先生成预览（10–11），然后保存制品版本、生成规格与来源（12），并把预览、资源标识和质量提示返回学生（13）；无法修复时返回未发布的原因，学生的输入保留（14）。
+
+\fitprep{0.956}{0.8628}
+\subsubsection{完成练习并交付活动记录（UC14、UC27、UC29）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_sd_practice.png}{0.956}{完成练习并交付活动记录时序图}{fig:w_sd_practice}
+学生打开练习后，系统展示固定版本的题目（1–2）。学生提交答案时携带提交标识（3），系统检查完整性和格式（4），主观题需要时请大模型评阅（5–6）。系统执行 UC27，按提交标识查重并保存作答事实（7），随后把判定、参考答案和解析返回学生（8）。作答事实保存之后，系统以原事件标识向画像与规划子系统交付学习记录（9）：接收成功时得到回执（10）；画像侧暂不可用时记为待交付，之后用同一标识重试（11）。无论画像侧何时处理完成，学生都可以随时回查原作答结果。
+
+\fitprep{0.844}{0.7974}
+\subsubsection{从计划打开推荐资源（UC22、UC28）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_sd_entry.png}{0.844}{从计划打开推荐资源时序图}{fig:w_sd_entry}
+学生在计划步骤中选择推荐资源（1），规划侧把课程、版本、步骤、目标和返回位置一并发给工作台（2）。工作台核对课程归属、访问权限和目标状态（3）。目标可用时打开资料、练习或工作台并显示返回入口（4），同时单独记录一次浏览活动（5）；学生点击返回后带着返回位置回到原步骤（6–7）。目标已删除、不可读或越权时，工作台只说明原因、不泄露目标内容（8），并让规划侧保留原步骤位置（9）。整个过程中步骤进度不会因为浏览而改变。
+
+\FloatBarrier
+\subsection{活动图}
+活动图按参与者划分泳道，圆角矩形为活动，菱形为判断或合并节点，方括号内为分支条件；实心圆为开始，带圈实心圆为结束。活动由所在泳道的参与者完成，虚线框表示异常或补救活动。
+
+\fitprep{1.000}{1.1511}
+\subsubsection{导入、处理与索引发布（UC03、UC05、UC06）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_ad_import.png}{1.000}{导入、处理与索引发布活动图}{fig:w_ad_import}
+该流程的关键是把“原件已保存”和“内容可检索”分成两个阶段。检查不通过的资料回到学生手中修改，不会产生空资源；通过检查并确认后，原件立即保存，之后的处理在后台进行。音视频资料额外经过转写、章节划分和关键帧提取；向量服务不可用时走“部分可用”分支，只发布关键词索引。两条路径汇合后还要经过一次发布前复核：若期间资料已改版或被删除，本次结果作废而不是发布，这样失效内容不会进入检索。
+
+\fitprep{0.956}{1.1372}
+\subsubsection{工作台建立与现场恢复（UC07、UC08）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_ad_workbench.png}{0.956}{工作台建立与现场恢复活动图}{fig:w_ad_workbench}
+建立工作台时，系统逐项校验所选资源是否属于当前课程且可访问，失效或跨课程的资源要求学生换选。保存后，学生下次打开时系统恢复布局、资源绑定和已保存内容；若部分资源已被删除，只标明缺失，其余面板照常打开。编辑内容需要学生确认保存，保存失败时保留“未保存”提示并允许重试，不会覆盖最近一次有效版本。
+
+\fitprep{1.000}{1.0867}
+\subsubsection{智能体任务循环与写入审批（UC10、UC11）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_ad_agent.png}{1.000}{智能体任务循环与写入审批活动图}{fig:w_ad_agent}
+任务开始时冻结资料范围与预算，之后在“决定—校验—执行”之间循环。每个动作都要判断是否为未获授权的写入：读取或已授权的动作直接执行；未获授权的写入转入学生泳道等待审批。学生批准后，系统还要复核权限、目标状态和内容指纹是否与审批时一致，只有一致才执行；拒绝或已经变化时放弃该动作。每轮结束检查任务是否完成或预算是否耗尽，满足任一条件即退出循环，核对产物确实存在后向学生报告。
+
+\fitprep{1.000}{1.0222}
+\subsubsection{生成、校验与保存制品（UC12、UC26）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_ad_generate.png}{1.000}{生成、校验与保存制品活动图}{fig:w_ad_generate}
+参数缺失或矛盾时回到学生修改，参数有效后由学生确认生成。资料不足以满足“基于指定资料”的要求时停止生成并提示补充资料，而不是让模型自由发挥。候选内容经 UC26 校验，不可修复的结果不会发布；需要外部渲染的类型先生成预览，渲染失败不影响结构化内容的保存。
+
+\fitprep{1.000}{0.8289}
+\subsubsection{代码实验运行（UC16、UC27）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_ad_code.png}{1.000}{代码实验运行活动图}{fig:w_ad_code}
+代码执行服务不可用时保留学生的编辑内容并如实提示，不能回报虚构的运行结果。服务可用时代码在沙箱中编译运行，并受时间与资源限制；编译错误、超时和用例失败都作为真实结果返回。系统按运行标识保存运行事实和实验版本，再交付画像侧，交付失败时用原标识重试。学生可以继续修改代码再次运行，每次运行都是一条新的记录。
+
+\fitprep{0.956}{0.8000}
+\subsubsection{数据恢复与校验（UC24）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_ad_restore.png}{0.956}{数据恢复与校验活动图}{fig:w_ad_restore}
+恢复前先停止冲突写入，再核对快照清单中数据与文件的版本是否对应，不完整的快照直接拒绝。恢复业务数据、上传文件和生成资源后，系统检查引用一致性并按需重建索引；核查失败时回退到恢复前的数据并保留诊断信息，核查通过才重新开放写入。
+
+\FloatBarrier
+\subsection{状态图}
+状态图描述单个对象在生命周期中的状态和触发转换的事件。圆角矩形为状态，下半部分是该状态的补充说明；箭头上的文字是触发转换的事件或条件。
+
+\fitprep{1.000}{0.5222}
+\subsubsection{资源处理任务（D07）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_st_job.png}{1.000}{资源处理任务状态图}{fig:w_st_job}
+任务创建后处于“待处理”，开始后进入“处理中”，依次完成正文提取、片段切分和索引建立。全部成功且发布复核通过时进入“已完成”；向量服务不可用时进入“部分可用”，服务恢复后可以重建索引；无法解析时进入“失败”，可以直接重试而无需重新上传；学生取消时进入“已取消”；处理期间资料改版或被删除时进入“已作废”，本次结果不发布。
+
+\fitprep{1.000}{0.4667}
+\subsubsection{动作提议（D15）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_st_action.png}{1.000}{动作提议状态图}{fig:w_st_action}
+动作提议生成后处于“待审批”，任务暂停在扩展点 EP1；学生离开页面不改变状态，回来后仍可处理同一提议。学生拒绝则进入“已拒绝”，动作不落地；批准后进入“已批准”，执行前若发现权限失效或目标、内容已变化则进入“已失效”，需要形成新的提议；复核一致时执行写入进入“已执行”，执行出错进入“执行失败”。对已执行的提议重复提交决定只返回原结果，不会再次写入。
+
+\fitprep{1.000}{0.4000}
+\subsubsection{制品版本（D20）}
+\fitfig{2412411001_朱业鑫_需规说明书_figures/w_st_artifact.png}{1.000}{制品版本状态图}{fig:w_st_artifact}
+学生确认生成后，候选内容进入“校验中”。不可修复时进入“未发布”并返回原因；校验通过后结构化内容被保存，进入“结构已保存”。不需要渲染或渲染成功时成为“可用”；渲染失败时进入“待渲染”，结构化内容仍可阅读，可以单独重试渲染。可用版本在派生出新版本或被编辑另存后成为“历史版本”，仍可打开和追溯。
+
+\section{需求追踪}
+表~\ref{tab:trace}把每个用例与其对应的功能需求、领域对象、持久化数据和动态模型对应起来。领域对象编号见第 4 章，持久化表见第 5 章，动态模型以图号给出。
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2143\tablew}P{0.1250\tablew}P{0.2083\tablew}P{0.2857\tablew}P{0.1667\tablew}@{}}
+\caption{用例、需求与建模对象对应表}\label{tab:trace}\\
+\toprule
+\textbf{用例} & \textbf{对应需求} & \textbf{领域对象} & \textbf{持久化数据} & \textbf{动态模型} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small 续表~\thetable\quad 用例、需求与建模对象对应表}\\
+\toprule
+\textbf{用例} & \textbf{对应需求} & \textbf{领域对象} & \textbf{持久化数据} & \textbf{动态模型} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC01 登录与维护账户 & W-FR01 & D01 & User & — \\
+UC02 管理课程空间 & W-FR01 & D01、D02 & Workspace & — \\
+UC03 导入课程资料 & W-FR02 & D02、D03、D05、D06、V01 & File\hspace{0pt}System\hspace{0pt}Object、Resource\hspace{0pt}Revision & 图~\ref{fig:w_sd_import}、图~\ref{fig:w_ad_import} \\
+UC04 组织与维护课程资料 & W-FR02 & D03、D04、D05 & File\hspace{0pt}System\hspace{0pt}Object & — \\
+UC05 解析资料并建立索引 & W-FR03 & D05–D08、V01 & Knowledge\hspace{0pt}Index\hspace{0pt}Job、Knowledge\hspace{0pt}Chunk & 图~\ref{fig:w_sd_import}、图~\ref{fig:w_ad_import}、图~\ref{fig:w_st_job} \\
+UC06 分析音视频资料 & W-FR03 & D06、D07、V01 & Knowledge\hspace{0pt}Index\hspace{0pt}Job、Knowledge\hspace{0pt}Chunk & 图~\ref{fig:w_ad_import}、图~\ref{fig:w_st_job} \\
+UC07 管理学习工作台 & W-FR04 & D09、D10、D11、V06 & Workbench、Workbench\hspace{0pt}Resource、Panel & 图~\ref{fig:w_ad_workbench} \\
+UC08 开展现场学习并保存内容 & W-FR04 & D05、D06、D09、D11 & Workbench、Panel、File\hspace{0pt}System\hspace{0pt}Object & 图~\ref{fig:w_ad_workbench} \\
+UC09 进行课程或现场问答 & W-FR05 & D12、D13、D18、V02、V04 & Conversation\hspace{0pt}Session、Conversation\hspace{0pt}Message & 图~\ref{fig:w_sd_qa} \\
+UC10 执行智能体学习任务 & W-FR06 & D14、D15、D17、D18、V02、S02 & Agent\hspace{0pt}Task、Tool\hspace{0pt}Call\hspace{0pt}Record、Evidence\hspace{0pt}Item & 图~\ref{fig:w_sd_agent}、图~\ref{fig:w_ad_agent} \\
+UC11 审批智能体写入动作 & W-FR06 & D01、D15、D16、D17 & Action\hspace{0pt}Proposal、Approval\hspace{0pt}Decision & 图~\ref{fig:w_sd_agent}、图~\ref{fig:w_ad_agent}、图~\ref{fig:w_st_action} \\
+UC12 生成个性化学习资源 & W-FR07 & D18、D19、D20、V03、S03 & Studio\hspace{0pt}Artifact & 图~\ref{fig:w_sd_generate}、图~\ref{fig:w_ad_generate} \\
+UC13 管理与导出生成资源 & W-FR08 & D05、D19、D20 & Studio\hspace{0pt}Artifact、File\hspace{0pt}System\hspace{0pt}Object & 图~\ref{fig:w_st_artifact} \\
+UC14 完成练习并获取反馈 & W-FR09 & D20、D21、D22、D29 & Quiz\hspace{0pt}Attempt、Learning\hspace{0pt}Event & 图~\ref{fig:w_sd_practice} \\
+UC15 开展记忆卡片复习 & W-FR09 & D41、D23、D24、D29 & Flashcard\hspace{0pt}Deck、Flashcard、Flashcard\hspace{0pt}Review\hspace{0pt}Log & — \\
+UC16 运行代码实验 & W-FR09 & D20、D25、D29 & Code\hspace{0pt}Run、Learning\hspace{0pt}Event & 图~\ref{fig:w_ad_code} \\
+UC17 构建与更新课程知识图谱 & W-FR10 & D18、D26、D27、D28 & Course\hspace{0pt}Knowledge\hspace{0pt}Concept、Course\hspace{0pt}Knowledge\hspace{0pt}Relation、Course\hspace{0pt}Knowledge\hspace{0pt}Binding & — \\
+UC18 探索与维护知识概念 & W-FR10 & D26、D27、D28 & Course\hspace{0pt}Knowledge\hspace{0pt}Concept、Course\hspace{0pt}Knowledge\hspace{0pt}Concept\hspace{0pt}Tag & — \\
+UC24 维护运行能力与备份恢复 & W-FR12 & D39、D40、V07 & Service\hspace{0pt}Capability、Backup\hspace{0pt}Snapshot、Backup\hspace{0pt}Manifest\hspace{0pt}Item & 图~\ref{fig:w_ad_restore} \\
+UC25 获取限定范围课程证据 & W-FR05、W-FR10 & D06、D08、D18、V01、V02、V04、S01 & Knowledge\hspace{0pt}Chunk、Evidence\hspace{0pt}Item & 图~\ref{fig:w_sd_qa}、图~\ref{fig:w_sd_generate} \\
+UC26 校验并保存生成资源 & W-FR07、W-FR08 & D19、D20、V03、S03 & Studio\hspace{0pt}Artifact & 图~\ref{fig:w_sd_generate}、图~\ref{fig:w_ad_generate}、图~\ref{fig:w_st_artifact} \\
+UC27 记录学习活动反馈 & W-FR09 & D21、D24、D25、D29 & Learning\hspace{0pt}Event & 图~\ref{fig:w_sd_practice}、图~\ref{fig:w_ad_code} \\
+UC28 打开计划推荐资源 & W-FR11 & D05、D09、D19、D26、D37 & File\hspace{0pt}System\hspace{0pt}Object、Workbench、Studio\hspace{0pt}Artifact & 图~\ref{fig:w_sd_entry} \\
+\end{longtable}
+\endgroup
+\end{document}

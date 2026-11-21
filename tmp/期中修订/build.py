@@ -23,7 +23,7 @@ FIG = HERE / 'figures'
 HEAD = 'Heiti SC'
 BODY = 'Songti SC'
 LATIN = 'Arial'
-NAVY = '193553'; TEXT = '253345'; MUTED = '4A6179'; TEAL = '006D70'
+NAVY = TEXT = MUTED = TEAL = '000000'
 WIDTH = 16.8
 
 
@@ -94,7 +94,6 @@ class Report:
         sec.left_margin = Cm(2.1); sec.right_margin = Cm(2.1)
         sec.top_margin = Cm(2.15); sec.bottom_margin = Cm(1.9)
         sec.header_distance = Cm(.95); sec.footer_distance = Cm(.86)
-        sec.different_first_page_header_footer = True
         for grid in sec._sectPr.findall(qn('w:docGrid')):
             sec._sectPr.remove(grid)
         self.fig_no = 0
@@ -102,7 +101,6 @@ class Report:
         self.bm = 0
         self.refs = {}
         self.styles()
-        self.margins()
         props = self.d.core_properties
         props.author = meta['name']
         props.title = f"{meta['id']}_{meta['name']}_需规说明书"
@@ -137,6 +135,8 @@ class Report:
                 pf.left_indent = Cm(.8)
             if label.startswith('TOC'):
                 pf.tab_stops.add_tab_stop(Cm(WIDTH), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+            for border in st.element.xpath('.//w:pBdr'):   # the default Title has a blue rule
+                border.getparent().remove(border)
         for h in ['Heading 1', 'Heading 2', 'Heading 3']:
             self.d.styles[h].next_paragraph_style = self.d.styles['Normal']
             # outline levels so that Word's TOC and navigation pane pick them up
@@ -220,7 +220,7 @@ class Report:
         tp = t._tbl.tblPr
         borders = ox('tblBorders')
         for k in ('top', 'bottom', 'insideH'):
-            borders.append(ox(k, val='single', sz='6', color='D3DEE9'))
+            borders.append(ox(k, val='single', sz='6', color='000000'))
         for k in ('left', 'right', 'insideV'):
             borders.append(ox(k, val='nil'))
         tp.append(borders)
@@ -239,7 +239,6 @@ class Report:
                 trp.append(ox('tblHeader'))
             if isinstance(data, tuple) and len(data) == 2 and data[0] == '__group__':
                 cell = row.cells[0].merge(row.cells[-1])
-                cell._tc.get_or_add_tcPr().append(ox('shd', fill=group_fill))
                 para = cell.paragraphs[0]
                 para.style = 'Table Body'
                 para.paragraph_format.keep_with_next = True
@@ -249,8 +248,6 @@ class Report:
             for j, (cell, w, value) in enumerate(zip(row.cells, widths, data, strict=True)):
                 cell.width = Cm(w)
                 cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-                fill = 'DCE7F2' if i == 0 else ('F4F7FB' if body_i % 2 == 0 else 'FFFFFF')
-                cell._tc.get_or_add_tcPr().append(ox('shd', fill=fill))
                 para = cell.paragraphs[0]
                 para.style = 'Table Header' if i == 0 else 'Table Body'
                 value = self.resolve(str(value))
@@ -295,8 +292,8 @@ class Report:
     # ---------------------------------------------------------------- front matter
     def cover(self):
         m = self.meta
-        self.p('软件系统分析与设计  /  课程期中作业', 'Small').paragraph_format.space_before = Pt(70)
-        self.p('软件需求规格说明书', 'Title')
+        t = self.p('软件需求规格说明书', 'Title')
+        t.paragraph_format.space_before = Pt(110)
         p = self.d.add_paragraph(style='Heading 2')
         r = p.add_run('Synapse Link 智能学习辅助平台')
         font(r, HEAD, 18, NAVY, True)
@@ -305,7 +302,6 @@ class Report:
         p.paragraph_format.space_after = Pt(44)
         self.tag('学生', f"{m['name']}　{m['id']}")
         self.tag('同组成员', f"{m['mate'][1]}　{m['mate'][0]}")
-        self.tag('编制日期', m['date'])
         s = self.d.add_paragraph(style='Heading 2')
         s.add_run('子系统摘要')
         s.paragraph_format.space_before = Pt(52)
@@ -372,13 +368,11 @@ class Report:
         for i, b in enumerate(blocks):
             kind = b[0]
             nxt = blocks[i + 1][0] if i + 1 < len(blocks) else None
-            if kind == 'p' and nxt == 'fig':
-                self.p(b[1], 'Normal', keep=True)
-                continue
             if kind == 'h1':
-                self.heading(b[1], 1, new_page=True)
+                # only the first chapter starts on a new page (after the table of contents)
+                self.heading(b[1], 1, new_page=b is blocks[0])
             elif kind == 'h2':
-                self.heading(b[1], 2, new_page=len(b) > 2 and b[2])
+                self.heading(b[1], 2)
             elif kind == 'h3':
                 self.heading(b[1], 3)
             elif kind == 'p':
