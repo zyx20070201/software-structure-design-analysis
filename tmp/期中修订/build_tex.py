@@ -137,6 +137,7 @@ class TexReport:
         self.out = []
         self.here = False   # dynamic-model chapter: figures stay exactly in reading order
         self.text_first = meta.get('text_first', False)
+        self.dynamic_all = meta.get('dynamic_all', False)   # a report that is all dynamic model
 
     def w(self, s=''):
         self.out.append(s)
@@ -239,7 +240,8 @@ class TexReport:
     def build(self, blocks):
         m = self.meta
         self.w(PREAMBLE)
-        self.w(r'\hypersetup{pdftitle={' + f"{m['id']} {m['name']} 软件需求规格说明书" + r'},pdfauthor={' + m['name'] + '}}')
+        title = m.get('doc_title', '软件需求规格说明书')
+        self.w(r'\hypersetup{pdftitle={' + f"{m['id']} {m['name']} {title}" + r'},pdfauthor={' + m['name'] + '}}')
         self.w(r'\begin{document}')
         self.cover()
         # in the dynamic-model chapter the explanation precedes its diagram, so that text can fill
@@ -248,7 +250,7 @@ class TexReport:
         dynamic = False
         for i in range(len(blocks) - 1):
             if blocks[i][0] == 'h1':
-                dynamic = '动态建模' in blocks[i][1]
+                dynamic = self.dynamic_all or '动态建模' in blocks[i][1]
             if dynamic and self.text_first and blocks[i][0] == 'fig' and blocks[i + 1][0] == 'p':
                 blocks[i], blocks[i + 1] = blocks[i + 1], blocks[i]
         def prep(name):
@@ -259,13 +261,13 @@ class TexReport:
             k = b[0]
             nxt = blocks[i + 1] if i + 1 < len(blocks) else None
             # a heading directly followed by its diagram is measured together with it
-            if k == 'h3' and self.here and nxt and nxt[0] == 'fig':
+            if k in ('h2', 'h3') and self.here and nxt and nxt[0] == 'fig':
                 prep(nxt[1])
                 prepared = nxt[1]
             elif k == 'fig' and self.here and prepared != b[1]:
                 prep(b[1])
             if k == 'h1':
-                self.here = '动态建模' in b[1]
+                self.here = self.dynamic_all or '动态建模' in b[1]
                 self.w(r'\section{' + esc(strip_no(b[1])) + '}')
             elif k == 'h2':
                 self.w(r'\FloatBarrier')
@@ -296,12 +298,12 @@ class TexReport:
         return '\n'.join(self.out) + '\n'
 
 
-def compile_doc(mod, outdir):
+def compile_doc(mod, outdir, suffix='需规说明书', report=TexReport):
     meta, blocks = mod.build()
-    stem = f"{meta['id']}_{meta['name']}_需规说明书"
+    stem = f"{meta['id']}_{meta['name']}_{suffix}"
     figdir = outdir / f'{stem}_figures'
     figdir.mkdir(parents=True, exist_ok=True)
-    src = TexReport(meta, figdir).build(blocks)
+    src = report(meta, figdir).build(blocks)
     texfile = outdir / f'{stem}.tex'
     texfile.write_text(src, encoding='utf-8')
     for _ in range(3):  # cross references and table of contents need several passes

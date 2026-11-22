@@ -1,0 +1,238 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage{graphicx,array,longtable,booktabs,enumitem,caption,float}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\setCJKmainfont{Noto Serif CJK SC}[BoldFont={Noto Serif CJK SC Bold}]
+\setCJKsansfont{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\setCJKfamilyfont{zhhei}{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\newcommand{\heiti}{\CJKfamily{zhhei}}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF, "2190 -> "21FF, "203B, "2264, "2265}
+
+\ctexset{
+  section       = {format=\raggedright\heiti\bfseries\zihao{3}, beforeskip=2ex plus .5ex, afterskip=1.2ex},
+  subsection    = {format=\raggedright\heiti\bfseries\zihao{4}, beforeskip=1.6ex plus .4ex, afterskip=.8ex},
+  subsubsection = {format=\raggedright\heiti\bfseries\zihao{-4}, beforeskip=1.2ex plus .3ex, afterskip=.6ex},
+}
+\captionsetup{font=small, labelsep=quad, skip=6pt}
+\setcounter{tocdepth}{2}
+\linespread{1.2}
+\setlength{\parskip}{0pt}
+% compact float placement: let text fill the space around figures instead of leaving gaps
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\setlength{\LTpre}{.8ex}
+\setlength{\LTpost}{1ex}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\tablew}
+\pagestyle{empty}
+% \fitprep{width fraction}{height/width} runs before a section heading that is followed by a figure:
+% it measures the space left on the page and sets \fignat -- the natural height, a shrunk height
+% (no less than 70 %) when the heading and figure nearly fit, or the natural height on a new page.
+% \fitfig{file}{width fraction}{caption}{label} then places the figure in reading order.
+\newlength{\fignat}\newlength{\figavail}\newlength{\figfull}
+\newif\iffigfloat
+\makeatletter
+\newcommand{\fitprep}[2]{%
+  \par\penalty-100
+  \setlength{\fignat}{#1\linewidth}\setlength{\fignat}{#2\fignat}%  natural height
+  \setlength{\figfull}{#2\linewidth}%                                height at full text width
+  \ifdim\figfull>.82\textheight \setlength{\figfull}{.82\textheight}\fi
+  \ifdim\fignat>\figfull \setlength{\fignat}{\figfull}\fi
+  \ifdim\pagegoal=\maxdimen \setlength{\figavail}{\textheight}%
+  \else \setlength{\figavail}{\dimexpr\pagegoal-\pagetotal\relax}\fi
+  \addtolength{\figavail}{-6\baselineskip}%
+  \figfloatfalse
+  \ifx\@deferlist\@empty\else \figfloattrue\fi%       keep figure order while one is waiting
+  \iffigfloat \setlength{\fignat}{\figfull}%
+  \else
+    \ifdim\figavail<.7\fignat
+      \setlength{\fignat}{\figfull}%
+      \newpage
+    \else
+      \ifdim\figavail<\figfull \setlength{\fignat}{\figavail}\else \setlength{\fignat}{\figfull}\fi
+    \fi
+  \fi}
+\makeatother
+\newcommand{\fitfig}[4]{%
+  \iffigfloat\begin{figure}[!tp]\else\begin{figure}[H]\fi
+  \centering
+  \includegraphics[width=\linewidth,height=\fignat,keepaspectratio]{#1}
+  \caption{#3}\label{#4}
+  \end{figure}}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{pdftitle={2412411001 朱业鑫 实验四　动态建模分析},pdfauthor={朱业鑫}}
+\begin{document}
+\begin{center}
+{\heiti\bfseries\zihao{2} 实验四　动态建模分析\par}
+\vspace{2.2ex}
+{\heiti\zihao{4} Synapse Link 智能学习辅助平台\quad 课程资源与智能学习工作台子系统\par}
+\vspace{1.4ex}
+{\zihao{-4} 2412411001\quad 朱业鑫\par}
+\end{center}
+\vspace{1.5ex}
+\section{建模依据与范围}
+本报告在实验二用例建模和实验三静态领域建模的基础上，对 Synapse Link 课程资源与智能学习工作台子系统进行动态建模。该子系统以课程为单位组织学生的学习资料与学习现场：把讲义、网页、代码和音视频加工成可定位、可检索的课程内容，在学习工作台中提供有依据的问答、经学生授权的智能体任务和可反复使用的学习制品，并把练习、卡片复习和代码实验的真实结果作为学习活动记录提供给学习画像与个性化规划子系统。
+
+动态模型与前序模型的对应方式如下：时序图依据用例规约的正常、备选和异常事件流确定消息次序，备选和异常事件流对应图中的 opt、alt 和 loop 片段；消息所传递和保存的数据都是实验三中的领域对象或值对象。活动图用于判断分支多、参与者交替或含失败补救的流程，判断条件取自用例规约中的分支条件。状态图描述领域类中带有状态属性的对象，例如资源处理任务（D07）的阶段状态和制品版本（D20）的渲染状态，状态之间的转换由用例中的参与者操作或系统事件触发。
+
+本子系统共有 23 个用例。动态模型选取涉及外部服务、跨子系统交接、学生授权和失败恢复的场景，共 6 幅时序图、6 幅活动图和 3 幅状态图，覆盖其中 17 个用例，以及另一子系统的 UC22 和 UC29 两个交接用例。每幅图对应的用例与领域对象汇总在第 5 节的表~\ref{tab:models}中。
+
+其余 6 个用例未单独绘制动态模型。UC01 登录与维护账户、UC02 管理课程空间和 UC04 组织与维护课程资料都是学生与系统之间的单次维护操作，不涉及外部服务和长期状态，交互次序已在用例规约中完整给出。UC15 开展记忆卡片复习与 UC14 完成练习的模式相同，都是先保存反馈事实，再经 UC27 交付活动记录（见图~\ref{fig:w_sd_practice}）。UC17 构建与更新课程知识图谱与 UC05 一样，作为可查询的后台任务运行，并通过 UC25 取得来源片段。UC18 探索与维护知识概念则以查询和标注为主。
+
+\section{系统时序图}
+时序图中纵向表示时间推移，粗边框的生命线为本子系统，虚线框的生命线为另一个子系统。实线实心箭头表示请求，虚线开放箭头表示返回，指回自身的箭头表示系统内部处理；带 opt、alt、loop 标签的矩形分别表示可选片段、条件分支和循环，方括号内为执行条件。消息前的序号用于在说明中引用。
+
+\fitprep{0.956}{1.1721}
+\FloatBarrier
+\subsection{导入资料与解析索引（UC03、UC05）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_sd_import.png}{0.956}{导入资料与解析索引时序图}{fig:w_sd_import}
+学生选择导入方式后（消息 1），若选择在线搜索，系统先通过网络资源服务取得候选，由学生挑选要导入的条目（2–5），未被选中的候选不会进入课程资料。系统检查类型、大小、正文与目标目录并列出待导入对象（6–7），学生确认后保存原件与元数据（8–9），此时立即返回“已保存、待解析”的结果（10），让学生知道原件已经安全入库。随后系统创建处理任务并固定目标修订（11），提取正文和结构、切分片段并建立关键词索引（12–13）。向量服务可用时补充向量索引（14–15），不可用时只保留词法索引并把任务标为部分可用（16）。发布前系统再次复核修订是否仍有效、资源是否已被删除（17），最后把处理状态告知学生（18）。
+
+\fitprep{1.000}{0.9667}
+\FloatBarrier
+\subsection{课程问答与证据获取（UC09、UC25）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_sd_qa.png}{1.000}{课程问答与证据获取时序图}{fig:w_sd_qa}
+学生提交问题、选区和允许使用的资料（1）。问题对象不明确时，系统先请学生澄清而不是自行扩大读取范围（2–3）。系统随后执行 UC25：校验课程与资料归属、在范围内检索片段并核验来源，形成证据集合与缺口（4–7）。系统从画像与规划子系统读取同一课程的有效画像（8–9），画像不可用时返回空结果，问答照常进行。大模型根据问题、证据、有效历史和本轮要求生成回答（10–11），系统核对回答中的引用都落在证据集合之内（12）。证据充分时返回带原文定位的回答（13）；无命中或检索降级时说明缺口，并把一般性解释单独标注（14）。最后保存消息、引用和本轮资料范围（15）。
+
+\fitprep{0.844}{1.2289}
+\FloatBarrier
+\subsection{智能体任务与写入审批（UC10、UC11）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_sd_agent.png}{0.844}{智能体任务与写入审批时序图}{fig:w_sd_agent}
+学生提交任务后，系统先冻结资料范围并设定步数和失败预算（1–2），然后进入循环：大模型根据目标、观察和证据给出下一步动作（3–4），系统校验参数与权限（5）。读取类动作直接执行并记录观察（6）。写入动作若没有针对性授权，系统生成带内容指纹的动作提议并展示给学生（7–8），学生批准或拒绝（9）后，系统再次复核权限、目标状态和内容指纹（10）：一致时执行一次写入并登记执行记录（11），拒绝或目标已经变化时放弃该动作并记录原因（12）。循环结束后，系统核对要求的产物确实存在（13），向学生报告完成项、产物引用、未完成事项和停止原因（14）。
+
+\fitprep{1.000}{0.9222}
+\FloatBarrier
+\subsection{生成学习资源并校验保存（UC12、UC25、UC26）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_sd_generate.png}{1.000}{生成学习资源并校验保存时序图}{fig:w_sd_generate}
+学生选择制品类型并填写参数（1），系统检查参数是否完整、相互一致（2）。学生确认生成，这一操作同时构成本次保存的授权（3）。系统通过 UC25 获取指定范围的课程证据（4–5），合并有效画像时以学生的显式参数为准（6），再请大模型生成结构化候选（7–8）。UC26 校验字段、数量、答案一致性和来源范围（9）：校验通过时，需要外部渲染的类型先生成预览（10–11），然后保存制品版本、生成规格与来源（12），并把预览、资源标识和质量提示返回学生（13）；无法修复时返回未发布的原因，学生的输入保留（14）。
+
+\fitprep{0.956}{0.8628}
+\FloatBarrier
+\subsection{完成练习并交付活动记录（UC14、UC27、UC29）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_sd_practice.png}{0.956}{完成练习并交付活动记录时序图}{fig:w_sd_practice}
+学生打开练习后，系统展示固定版本的题目（1–2）。学生提交答案时携带提交标识（3），系统检查完整性和格式（4），主观题需要时请大模型评阅（5–6）。系统执行 UC27，按提交标识查重并保存作答事实（7），随后把判定、参考答案和解析返回学生（8）。作答事实保存之后，系统以原事件标识向画像与规划子系统交付学习记录（9）：接收成功时得到回执（10）；画像侧暂不可用时记为待交付，之后用同一标识重试（11）。无论画像侧何时处理完成，学生都可以随时回查原作答结果。
+
+\fitprep{0.844}{0.7974}
+\FloatBarrier
+\subsection{从计划打开推荐资源（UC22、UC28）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_sd_entry.png}{0.844}{从计划打开推荐资源时序图}{fig:w_sd_entry}
+学生在计划步骤中选择推荐资源（1），规划侧把课程、版本、步骤、目标和返回位置一并发给工作台（2）。工作台核对课程归属、访问权限和目标状态（3）。目标可用时打开资料、练习或工作台并显示返回入口（4），同时单独记录一次浏览活动（5）；学生点击返回后带着返回位置回到原步骤（6–7）。目标已删除、不可读或越权时，工作台只说明原因、不泄露目标内容（8），并让规划侧保留原步骤位置（9）。整个过程中步骤进度不会因为浏览而改变。
+
+\section{活动图}
+活动图按参与者划分泳道，圆角矩形为活动，菱形为判断或合并节点，方括号内为分支条件；实心圆为开始，带圈实心圆为结束。活动由所在泳道的参与者完成，虚线框表示异常或补救活动。
+
+\fitprep{1.000}{1.1511}
+\FloatBarrier
+\subsection{导入、处理与索引发布（UC03、UC05、UC06）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_ad_import.png}{1.000}{导入、处理与索引发布活动图}{fig:w_ad_import}
+该流程的关键是把“原件已保存”和“内容可检索”分成两个阶段。检查不通过的资料回到学生手中修改，不会产生空资源；通过检查并确认后，原件立即保存，之后的处理在后台进行。音视频资料额外经过转写、章节划分和关键帧提取；向量服务不可用时走“部分可用”分支，只发布关键词索引。两条路径汇合后还要经过一次发布前复核：若期间资料已改版或被删除，本次结果作废而不是发布，这样失效内容不会进入检索。
+
+\fitprep{0.956}{1.1372}
+\FloatBarrier
+\subsection{工作台建立与现场恢复（UC07、UC08）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_ad_workbench.png}{0.956}{工作台建立与现场恢复活动图}{fig:w_ad_workbench}
+建立工作台时，系统逐项校验所选资源是否属于当前课程且可访问，失效或跨课程的资源要求学生换选。保存后，学生下次打开时系统恢复布局、资源绑定和已保存内容；若部分资源已被删除，只标明缺失，其余面板照常打开。编辑内容需要学生确认保存，保存失败时保留“未保存”提示并允许重试，不会覆盖最近一次有效版本。
+
+\fitprep{1.000}{1.0867}
+\FloatBarrier
+\subsection{智能体任务循环与写入审批（UC10、UC11）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_ad_agent.png}{1.000}{智能体任务循环与写入审批活动图}{fig:w_ad_agent}
+任务开始时冻结资料范围与预算，之后在“决定—校验—执行”之间循环。每个动作都要判断是否为未获授权的写入：读取或已授权的动作直接执行；未获授权的写入转入学生泳道等待审批。学生批准后，系统还要复核权限、目标状态和内容指纹是否与审批时一致，只有一致才执行；拒绝或已经变化时放弃该动作。每轮结束检查任务是否完成或预算是否耗尽，满足任一条件即退出循环，核对产物确实存在后向学生报告。
+
+\fitprep{1.000}{1.0222}
+\FloatBarrier
+\subsection{生成、校验与保存制品（UC12、UC26）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_ad_generate.png}{1.000}{生成、校验与保存制品活动图}{fig:w_ad_generate}
+参数缺失或矛盾时回到学生修改，参数有效后由学生确认生成。资料不足以满足“基于指定资料”的要求时停止生成并提示补充资料，而不是让模型自由发挥。候选内容经 UC26 校验，不可修复的结果不会发布；需要外部渲染的类型先生成预览，渲染失败不影响结构化内容的保存。
+
+\fitprep{1.000}{0.8289}
+\FloatBarrier
+\subsection{代码实验运行（UC16、UC27）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_ad_code.png}{1.000}{代码实验运行活动图}{fig:w_ad_code}
+代码执行服务不可用时保留学生的编辑内容并如实提示，不能回报虚构的运行结果。服务可用时代码在沙箱中编译运行，并受时间与资源限制；编译错误、超时和用例失败都作为真实结果返回。系统按运行标识保存运行事实和实验版本，再交付画像侧，交付失败时用原标识重试。学生可以继续修改代码再次运行，每次运行都是一条新的记录。
+
+\fitprep{0.956}{0.8000}
+\FloatBarrier
+\subsection{数据恢复与校验（UC24）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_ad_restore.png}{0.956}{数据恢复与校验活动图}{fig:w_ad_restore}
+恢复前先停止冲突写入，再核对快照清单中数据与文件的版本是否对应，不完整的快照直接拒绝。恢复业务数据、上传文件和生成资源后，系统检查引用一致性并按需重建索引；核查失败时回退到恢复前的数据并保留诊断信息，核查通过才重新开放写入。
+
+\section{状态图}
+状态图描述单个对象在生命周期中的状态和触发转换的事件。圆角矩形为状态，下半部分是该状态的补充说明；箭头上的文字是触发转换的事件或条件。
+
+本子系统选取三个生命周期较长、状态会影响后续操作的对象。资源处理任务的状态决定资料是否可以检索；动作提议的状态决定智能体的写入能否执行；制品版本的状态决定生成资源能否打开和导出。三者的状态分别记录在实验三领域类的“阶段状态”“审批决定与执行记录”“审查结果与渲染状态”中。
+
+\fitprep{1.000}{0.5222}
+\FloatBarrier
+\subsection{资源处理任务（D07）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_st_job.png}{1.000}{资源处理任务状态图}{fig:w_st_job}
+任务创建后处于“待处理”，开始后进入“处理中”，依次完成正文提取、片段切分和索引建立。全部成功且发布复核通过时进入“已完成”；向量服务不可用时进入“部分可用”，服务恢复后可以重建索引；无法解析时进入“失败”，可以直接重试而无需重新上传；学生取消时进入“已取消”；处理期间资料改版或被删除时进入“已作废”，本次结果不发布。
+
+\fitprep{1.000}{0.4667}
+\FloatBarrier
+\subsection{动作提议（D15）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_st_action.png}{1.000}{动作提议状态图}{fig:w_st_action}
+动作提议生成后处于“待审批”，任务暂停在扩展点 EP1；学生离开页面不改变状态，回来后仍可处理同一提议。学生拒绝则进入“已拒绝”，动作不落地；批准后进入“已批准”，执行前若发现权限失效或目标、内容已变化则进入“已失效”，需要形成新的提议；复核一致时执行写入进入“已执行”，执行出错进入“执行失败”。对已执行的提议重复提交决定只返回原结果，不会再次写入。
+
+\fitprep{1.000}{0.4000}
+\FloatBarrier
+\subsection{制品版本（D20）}
+\fitfig{2412411001_朱业鑫_实验4_figures/w_st_artifact.png}{1.000}{制品版本状态图}{fig:w_st_artifact}
+学生确认生成后，候选内容进入“校验中”。不可修复时进入“未发布”并返回原因；校验通过后结构化内容被保存，进入“结构已保存”。不需要渲染或渲染成功时成为“可用”；渲染失败时进入“待渲染”，结构化内容仍可阅读，可以单独重试渲染。可用版本在派生出新版本或被编辑另存后成为“历史版本”，仍可打开和追溯。
+
+\section{动态模型与用例、领域对象的对应}
+表~\ref{tab:models}按图汇总各动态模型对应的用例和涉及的领域对象。用例编号与实验二一致，领域对象（D）、值对象（V）和领域服务（S）的编号与实验三一致。时序图中的消息参数与保存对象、活动图中的业务数据都能在实验三的类图中找到对应的类；状态图中的状态对应领域类的状态属性，触发转换的事件对应用例中的参与者操作或系统事件。
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2976\tablew}P{0.0893\tablew}P{0.1786\tablew}P{0.4345\tablew}@{}}
+\caption{动态模型与用例、领域对象的对应}\label{tab:models}\\
+\toprule
+\textbf{动态模型} & \textbf{类型} & \textbf{对应用例} & \textbf{涉及的领域对象} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small 续表~\thetable\quad 动态模型与用例、领域对象的对应}\\
+\toprule
+\textbf{动态模型} & \textbf{类型} & \textbf{对应用例} & \textbf{涉及的领域对象} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+图~\ref{fig:w_sd_import} 导入资料与解析索引 & 时序图 & UC03、UC05 & D02 课程空间、D05 学习资源、D06 资源修订、D07 资源处理任务、D08 知识片段 \\
+图~\ref{fig:w_sd_qa} 课程问答与证据获取 & 时序图 & UC09、UC25 & D12 课程会话、D13 会话消息、D18 证据集合、V02 资料范围、V04 证据条目、D31 画像条目（有效画像）、S01 课程证据获取 \\
+图~\ref{fig:w_sd_agent} 智能体任务与写入审批 & 时序图 & UC10、UC11 & D14 智能体任务、D15 动作提议、D16 审批决定、D17 执行记录、D18 证据集合、V02 资料范围、S02 智能体行动协调 \\
+图~\ref{fig:w_sd_generate} 生成学习资源并校验保存 & 时序图 & UC12、UC25、UC26 & D18 证据集合、D19 生成制品、D20 制品版本、V03 生成规格、D31 画像条目（有效画像）、S01 课程证据获取、S03 学习资源生成 \\
+图~\ref{fig:w_sd_practice} 完成练习并交付活动记录 & 时序图 & UC14、UC27、UC29 & D20 制品版本、D21 练习作答、D22 题目作答项、D29 学习事件、D42 学习记录接收回执 \\
+图~\ref{fig:w_sd_entry} 从计划打开推荐资源 & 时序图 & UC22、UC28 & D37 计划步骤、D05 学习资源、D09 学习工作台、D19 生成制品、D29 学习事件 \\
+图~\ref{fig:w_ad_import} 导入、处理与索引发布 & 活动图 & UC03、UC05、UC06 & D05 学习资源、D06 资源修订、D07 资源处理任务、D08 知识片段、V01 来源定位 \\
+图~\ref{fig:w_ad_workbench} 工作台建立与现场恢复 & 活动图 & UC07、UC08 & D05 学习资源、D09 学习工作台、D10 资源绑定、D11 面板、V06 面板布局 \\
+图~\ref{fig:w_ad_agent} 智能体任务循环与写入审批 & 活动图 & UC10、UC11 & D14 智能体任务、D15 动作提议、D16 审批决定、D17 执行记录、V02 资料范围 \\
+图~\ref{fig:w_ad_generate} 生成、校验与保存制品 & 活动图 & UC12、UC26 & D18 证据集合、D19 生成制品、D20 制品版本、V03 生成规格 \\
+图~\ref{fig:w_ad_code} 代码实验运行 & 活动图 & UC16、UC27 & D20 制品版本、D25 代码运行、D29 学习事件 \\
+图~\ref{fig:w_ad_restore} 数据恢复与校验 & 活动图 & UC24 & D40 备份快照、V07 备份清单项 \\
+图~\ref{fig:w_st_job} 资源处理任务 & 状态图 & UC05、UC06 & D07 资源处理任务（阶段状态） \\
+图~\ref{fig:w_st_action} 动作提议 & 状态图 & UC10、UC11 & D15 动作提议，状态由 D16 审批决定和 D17 执行记录确定 \\
+图~\ref{fig:w_st_artifact} 制品版本 & 状态图 & UC12、UC13、UC26 & D20 制品版本（审查结果、渲染状态） \\
+\end{longtable}
+\endgroup
+\end{document}

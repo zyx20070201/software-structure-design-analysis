@@ -1,0 +1,222 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage{graphicx,array,longtable,booktabs,enumitem,caption,float}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\setCJKmainfont{Noto Serif CJK SC}[BoldFont={Noto Serif CJK SC Bold}]
+\setCJKsansfont{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\setCJKfamilyfont{zhhei}{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\newcommand{\heiti}{\CJKfamily{zhhei}}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF, "2190 -> "21FF, "203B, "2264, "2265}
+
+\ctexset{
+  section       = {format=\raggedright\heiti\bfseries\zihao{3}, beforeskip=2ex plus .5ex, afterskip=1.2ex},
+  subsection    = {format=\raggedright\heiti\bfseries\zihao{4}, beforeskip=1.6ex plus .4ex, afterskip=.8ex},
+  subsubsection = {format=\raggedright\heiti\bfseries\zihao{-4}, beforeskip=1.2ex plus .3ex, afterskip=.6ex},
+}
+\captionsetup{font=small, labelsep=quad, skip=6pt}
+\setcounter{tocdepth}{2}
+\linespread{1.2}
+\setlength{\parskip}{0pt}
+% compact float placement: let text fill the space around figures instead of leaving gaps
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\setlength{\LTpre}{.8ex}
+\setlength{\LTpost}{1ex}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\tablew}
+\pagestyle{empty}
+% \fitprep{width fraction}{height/width} runs before a section heading that is followed by a figure:
+% it measures the space left on the page and sets \fignat -- the natural height, a shrunk height
+% (no less than 70 %) when the heading and figure nearly fit, or the natural height on a new page.
+% \fitfig{file}{width fraction}{caption}{label} then places the figure in reading order.
+\newlength{\fignat}\newlength{\figavail}\newlength{\figfull}
+\newif\iffigfloat
+\makeatletter
+\newcommand{\fitprep}[2]{%
+  \par\penalty-100
+  \setlength{\fignat}{#1\linewidth}\setlength{\fignat}{#2\fignat}%  natural height
+  \setlength{\figfull}{#2\linewidth}%                                height at full text width
+  \ifdim\figfull>.82\textheight \setlength{\figfull}{.82\textheight}\fi
+  \ifdim\fignat>\figfull \setlength{\fignat}{\figfull}\fi
+  \ifdim\pagegoal=\maxdimen \setlength{\figavail}{\textheight}%
+  \else \setlength{\figavail}{\dimexpr\pagegoal-\pagetotal\relax}\fi
+  \addtolength{\figavail}{-6\baselineskip}%
+  \figfloatfalse
+  \ifx\@deferlist\@empty\else \figfloattrue\fi%       keep figure order while one is waiting
+  \iffigfloat \setlength{\fignat}{\figfull}%
+  \else
+    \ifdim\figavail<.7\fignat
+      \setlength{\fignat}{\figfull}%
+      \newpage
+    \else
+      \ifdim\figavail<\figfull \setlength{\fignat}{\figavail}\else \setlength{\fignat}{\figfull}\fi
+    \fi
+  \fi}
+\makeatother
+\newcommand{\fitfig}[4]{%
+  \iffigfloat\begin{figure}[!tp]\else\begin{figure}[H]\fi
+  \centering
+  \includegraphics[width=\linewidth,height=\fignat,keepaspectratio]{#1}
+  \caption{#3}\label{#4}
+  \end{figure}}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{pdftitle={2428403041 于子强 实验四　动态建模分析},pdfauthor={于子强}}
+\begin{document}
+\begin{center}
+{\heiti\bfseries\zihao{2} 实验四　动态建模分析\par}
+\vspace{2.2ex}
+{\heiti\zihao{4} Synapse Link 智能学习辅助平台\quad 学习画像与个性化规划子系统\par}
+\vspace{1.4ex}
+{\zihao{-4} 2428403041\quad 于子强\par}
+\end{center}
+\vspace{1.5ex}
+\section{建模依据与范围}
+本报告在实验二用例建模和实验三静态领域建模的基础上，对 Synapse Link 学习画像与个性化规划子系统进行动态建模。该子系统接收工作台保存的学习事实，判定其证据价值，形成学生可以查验、可以纠正的学习画像与长期记忆；再依据课程资料、概念先修关系、有效画像和学生给出的约束生成分步的个性化学习计划，跟踪学生对每一步的真实反馈，并支持计划的修订与回滚。
+
+动态模型与前序模型的对应方式如下：时序图依据用例规约的正常、备选和异常事件流确定消息次序，备选和异常事件流对应图中的 opt 和 alt 片段；消息所传递和保存的数据都是实验三中的领域对象或值对象。活动图用于判断分支多、参与者交替或含失败补救的流程，判断条件取自用例规约中的分支条件。状态图描述领域类中带有状态属性的对象，例如计划版本（D36）的版本状态和学习记录接收回执（D42）的处理状态，状态之间的转换由学生操作或系统事件触发。
+
+本子系统共有 6 个用例（UC19–UC23、UC29），另复用工作台提供的 UC25 获取课程证据。动态模型共有 5 幅时序图、4 幅活动图和 4 幅状态图，覆盖全部用例，并包括与工作台交接的 UC25 和 UC28。每幅图对应的用例与领域对象汇总在第 5 节的表~\ref{tab:models}中。
+
+\section{系统时序图}
+时序图中纵向表示时间推移，粗边框的生命线为本子系统，虚线框的生命线为另一个子系统。实线实心箭头表示请求，虚线开放箭头表示返回，指回自身的箭头表示系统内部处理；带 opt、alt 标签的矩形分别表示可选片段和条件分支，方括号内为执行条件。消息前的序号用于在说明中引用。
+
+\FloatBarrier
+\subsection{学习记录接收与画像更新（UC29、UC19）}
+工作台交付一条已保存的学习记录（消息 1），本子系统先核对账户、课程、对象版本与来源（2）。同一记录已有回执时直接返回原回执，不重复计数（3）；新记录则建立回执并告知接收成功（4–5），之后的处理不再阻塞工作台。系统判定记录的证据价值（6），结合多次表现计算近期状态（7），再按治理记录更新画像，学生冻结的值保持不变（8）。更新成功时回执记为已更新，并推进最近有效更新时间（9）；失败时回执记为待重试，最近有效画像保持不变（10）。学生查看画像时，看到的是状态、依据、可信程度和最近有效更新时间（11–12）。
+
+\fitprep{0.844}{1.0500}
+\fitfig{2428403041_于子强_实验4_figures/p_sd_receive.png}{0.844}{学习记录接收与画像更新时序图}{fig:p_sd_receive}
+\FloatBarrier
+\subsection{查看与治理画像（UC19、UC20）}
+学生打开画像并选择一个条目，系统展示条目内容、来源证据和当前状态（1–2）。学生提交纠正、冻结、停用或删除（3）后，系统先确认条目仍然存在且没有被其他操作改动（4）。校验通过时保存治理记录，目标以“目标类别 + 语义键”标识（5），随后刷新有效画像（6）并显示结果（7）；条目已变化或保存失败时提示刷新或重试，学生的输入保留（8）。之后工作台在问答或生成时读取的有效画像已经排除了停用和删除的条目（9–10），而既有计划仍保留生成时的依据。
+
+\fitprep{0.844}{0.8579}
+\fitfig{2428403041_于子强_实验4_figures/p_sd_govern.png}{0.844}{查看与治理画像时序图}{fig:p_sd_govern}
+\FloatBarrier
+\subsection{生成个性化学习计划（UC21、UC25）}
+学生提交学习目标、可用时间与期限（1），系统检查目标与约束是否清晰、无矛盾（2）。系统通过工作台的 UC25 取得授权范围内的资源、来源定位、先修关系与缺口（3–4），再读取有效画像与近期状态（5）。大模型根据目标、约束、证据和先修顺序提出阶段与步骤建议（6–7），系统核对先修内容排在前面、总耗时不超过可用时间（8），时间不足时标出优先步骤与暂缓内容（9）。候选计划连同步骤、耗时、资源、完成条件和缺口展示给学生（10）。学生确认后保存为正式版本并设为当前有效版本（11–13）；不接受时可以修改要求或退出，候选不会替换已有的正式计划（14–15）。
+
+\fitprep{0.956}{1.0256}
+\fitfig{2428403041_于子强_实验4_figures/p_sd_plan.png}{0.956}{生成个性化学习计划时序图}{fig:p_sd_plan}
+\FloatBarrier
+\subsection{跟踪计划步骤并反馈（UC22、UC28、UC29）}
+学生打开当前计划，看到各阶段的步骤、推荐资源和完成条件（1–2）。选择推荐资源时，本子系统请工作台通过 UC28 打开目标并携带返回位置，目标失效时由工作台说明原因，学生随后回到原步骤（3–5）。学生提交步骤状态和说明，并携带提交标识（6）。同一提交已经保存时返回已有反馈，不重复记录（7）；新提交则保存反馈及其版本、步骤、状态和时间（8），并以反馈标识作为学习记录进入 UC29 的接收过程（9），最后刷新进度和下一步入口（10）。
+
+\fitprep{0.844}{0.9158}
+\fitfig{2428403041_于子强_实验4_figures/p_sd_track.png}{0.844}{跟踪计划步骤并反馈时序图}{fig:p_sd_track}
+\FloatBarrier
+\subsection{修订与回滚学习计划（UC23）}
+学生请求修订或回滚后，系统展示当前版本、可用的历史版本与执行进度（1–2）。修订时，学生指定阶段或整份计划并给出新约束（3），大模型根据原计划、反馈与新约束给出建议（4–5），系统逐项比较保留、新增、调整和暂缓的步骤（6）；回滚时，学生选择同一计划中的历史版本（7）。系统展示候选与当前版本的差异及原因（8），学生确认生效（9）后，系统复核资源可用性与期间新增的进度（10）。期间没有影响安排的变化时，保存新版本或切换当前有效版本，并说明生效版本、继承的进度和需要重新核实的步骤（11–12）；出现新进度或资源变化时，列出受影响的步骤并请学生重新确认（13）。
+
+\fitprep{0.844}{1.1211}
+\fitfig{2428403041_于子强_实验4_figures/p_sd_revise.png}{0.844}{修订与回滚学习计划时序图}{fig:p_sd_revise}
+\section{活动图}
+活动图按参与者划分泳道，圆角矩形为活动，菱形为判断或合并节点，方括号内为分支条件；实心圆为开始，带圈实心圆为结束。活动由所在泳道的参与者完成，虚线框表示异常或补救活动。
+
+\FloatBarrier
+\subsection{学习记录接收与证据判定（UC29）}
+工作台总是先保存事实再交付。本子系统收到记录后首先核对归属和来源，再判断是否已有回执：已有则直接返回，保证幂等。新记录建立回执后进入证据判定：无法用于诊断的记录（如缺少概念关联或仅为浏览）只留存为活动事实；可诊断的记录形成学习者证据，并结合多次表现计算近期状态，再按治理记录更新画像。更新失败的分支把回执记为待重试并保留最近有效画像，与成功分支相互独立。
+
+\fitprep{1.000}{0.8289}
+\fitfig{2428403041_于子强_实验4_figures/p_ad_receive.png}{1.000}{学习记录接收与证据判定活动图}{fig:p_ad_receive}
+\FloatBarrier
+\subsection{画像治理（UC20）}
+学生查看条目依据后选择治理动作，可以随时取消。提交后系统先校验条目是否仍然存在且未被改动，若已变化则提示刷新、回到查看步骤。校验通过后保存治理记录，再按动作类型分为四条分支：纠正用学生的修正值替代推断值，冻结锁定当前值，停用使条目退出个性化，删除则删除正文但保留治理键。四条分支汇合后刷新有效画像，之后的问答、生成和计划都读取最新状态。
+
+\fitprep{1.000}{0.9256}
+\fitfig{2428403041_于子强_实验4_figures/p_ad_govern.png}{1.000}{画像治理活动图}{fig:p_ad_govern}
+\FloatBarrier
+\subsection{生成个性化学习计划（UC21）}
+目标或约束不清晰时退回学生调整。清晰后，课程证据由工作台泳道中的 UC25 提供，本子系统再读取有效画像和近期状态，按先修顺序编排阶段与步骤并估算耗时。时间不足时走“标出优先步骤与暂缓内容”的分支，两条路径汇合后标出证据缺口、形成候选计划。学生检查候选，若要修改则回到输入目标的步骤，接受后才保存为正式版本并设为当前有效版本。
+
+\fitprep{1.000}{1.0222}
+\fitfig{2428403041_于子强_实验4_figures/p_ad_plan.png}{1.000}{生成个性化学习计划活动图}{fig:p_ad_plan}
+\FloatBarrier
+\subsection{计划修订与版本切换（UC23）}
+修订和回滚在前半段走不同的分支：修订按新约束和反馈生成建议，回滚则选取同一计划中的历史版本；两者汇合后都要逐项比较差异并说明原因。学生确认后，系统复核目标同族、资源可用性和期间新增进度，有影响安排的变化时回到学生泳道重新确认。复核通过后再次分支：修订保存为新版本并让前驱指向原版本，回滚只切换当前有效版本的指针。最后，旧版本的步骤反馈与学习事实全部保留。
+
+\fitprep{1.000}{1.0867}
+\fitfig{2428403041_于子强_实验4_figures/p_ad_revise.png}{1.000}{计划修订与版本切换活动图}{fig:p_ad_revise}
+\section{状态图}
+状态图描述单个对象在生命周期中的状态和触发转换的事件。圆角矩形为状态，下半部分是该状态的补充说明；箭头上的文字是触发转换的事件或条件。
+
+本子系统选取四个状态会影响后续处理的对象：画像条目的状态决定它能否用于个性化；计划步骤的状态反映学生的真实进度；计划版本的状态决定哪一版计划正在生效；接收回执的状态决定一条学习记录是否需要重新处理。前三者分别对应实验三领域类中的“状态与置信度”、步骤反馈和“版本状态”，回执对应“处理状态”。
+
+\FloatBarrier
+\subsection{画像条目（D31）}
+证据归并首先产生“候选”条目；得到多次有效证据支持后成为“稳定”条目，相互冲突或被学生否定时成为“已否定”。稳定条目可以被学生纠正内容（状态不变）、冻结或停用：冻结后系统不再自动改写，学生可以解除冻结；停用后不参与个性化，学生可以重新启用。冻结、停用和稳定的条目都可以被学生删除，删除后只保留治理键。
+
+\fitprep{1.000}{0.4778}
+\fitfig{2428403041_于子强_实验4_figures/p_st_profile.png}{1.000}{画像条目状态图}{fig:p_st_profile}
+\FloatBarrier
+\subsection{计划步骤（D37）}
+步骤初始为“未开始”，学生确认开始后进入“进行中”。进行中的步骤可以因学生反馈受阻进入“受阻”，问题解决后回到进行中；学生确认完成时进入“已完成”。未开始或进行中的步骤都可以被学生跳过，进入“已跳过”，跳过不等同于掌握。所有转换都由学生明确提交的反馈触发。
+
+\fitprep{1.000}{0.3667}
+\fitfig{2428403041_于子强_实验4_figures/p_st_step.png}{1.000}{计划步骤状态图}{fig:p_st_step}
+\FloatBarrier
+\subsection{计划版本（D36）}
+生成或修订得到的版本先处于“候选”；学生不接受时成为“已放弃”，不会替换正式计划；学生确认且复核通过后成为“当前有效”，同一计划中只有一个当前有效版本。新版本生效时原版本成为“历史版本”，其反馈继续可查；回滚到某个历史版本时，它重新成为当前有效版本。
+
+\fitprep{1.000}{0.3333}
+\fitfig{2428403041_于子强_实验4_figures/p_st_version.png}{1.000}{计划版本状态图}{fig:p_st_version}
+\FloatBarrier
+\subsection{学习记录接收回执（D42）}
+回执建立时处于“已接收”，同一记录重复送达时返回原回执、状态不变。证据判定完成后进入“已判定”，画像归并成功后进入“画像已更新”；归并失败时进入“待重试”，保留最近有效画像，之后按原标识重新计算回到已判定。
+
+\fitprep{1.000}{0.3333}
+\fitfig{2428403041_于子强_实验4_figures/p_st_receipt.png}{1.000}{学习记录接收回执状态图}{fig:p_st_receipt}
+\section{动态模型与用例、领域对象的对应}
+表~\ref{tab:models}按图汇总各动态模型对应的用例和涉及的领域对象。用例编号与实验二一致，领域对象（D）、值对象（V）和领域服务（S）的编号与实验三一致。时序图中的消息参数与保存对象、活动图中的业务数据都能在实验三的类图中找到对应的类；状态图中的状态对应领域类的状态属性，触发转换的事件对应用例中的参与者操作或系统事件。
+
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2976\tablew}P{0.0893\tablew}P{0.1786\tablew}P{0.4345\tablew}@{}}
+\caption{动态模型与用例、领域对象的对应}\label{tab:models}\\
+\toprule
+\textbf{动态模型} & \textbf{类型} & \textbf{对应用例} & \textbf{涉及的领域对象} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small 续表~\thetable\quad 动态模型与用例、领域对象的对应}\\
+\toprule
+\textbf{动态模型} & \textbf{类型} & \textbf{对应用例} & \textbf{涉及的领域对象} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+图~\ref{fig:p_sd_receive} 学习记录接收与画像更新 & 时序图 & UC29、UC19 & D29 学习事件、D42 学习记录接收回执、D30 学习者证据、D34 课程学习状态、D31 画像条目、D33 记忆治理记录、S04 学习状态归并 \\
+图~\ref{fig:p_sd_govern} 查看与治理画像 & 时序图 & UC19、UC20 & D31 画像条目、D32 长期记忆、D33 记忆治理记录、S04 学习状态归并 \\
+图~\ref{fig:p_sd_plan} 生成个性化学习计划 & 时序图 & UC21、UC25 & D35 学习计划、D36 计划版本、D37 计划步骤、V05 学习约束、D18 证据集合、D27 概念关系（先修）、D31 画像条目、D34 课程学习状态、S05 学习计划治理 \\
+图~\ref{fig:p_sd_track} 跟踪计划步骤并反馈 & 时序图 & UC22、UC28、UC29 & D36 计划版本、D37 计划步骤、D38 步骤反馈、D29 学习事件 \\
+图~\ref{fig:p_sd_revise} 修订与回滚学习计划 & 时序图 & UC23 & D35 学习计划、D36 计划版本、D37 计划步骤、D38 步骤反馈、S05 学习计划治理 \\
+图~\ref{fig:p_ad_receive} 学习记录接收与证据判定 & 活动图 & UC29 & D29 学习事件、D42 学习记录接收回执、D30 学习者证据、D34 课程学习状态、D31 画像条目 \\
+图~\ref{fig:p_ad_govern} 画像治理 & 活动图 & UC20 & D31 画像条目、D32 长期记忆、D33 记忆治理记录 \\
+图~\ref{fig:p_ad_plan} 生成个性化学习计划 & 活动图 & UC21 & D35 学习计划、D36 计划版本、D37 计划步骤、V05 学习约束、D18 证据集合 \\
+图~\ref{fig:p_ad_revise} 计划修订与版本切换 & 活动图 & UC23 & D35 学习计划、D36 计划版本、D37 计划步骤、D38 步骤反馈 \\
+图~\ref{fig:p_st_profile} 画像条目 & 状态图 & UC19、UC20、UC29 & D31 画像条目（状态与置信度） \\
+图~\ref{fig:p_st_step} 计划步骤 & 状态图 & UC22 & D37 计划步骤，状态由 D38 步骤反馈推进 \\
+图~\ref{fig:p_st_version} 计划版本 & 状态图 & UC21、UC23 & D36 计划版本（版本状态） \\
+图~\ref{fig:p_st_receipt} 学习记录接收回执 & 状态图 & UC29 & D42 学习记录接收回执（处理状态） \\
+\end{longtable}
+\endgroup
+\end{document}
