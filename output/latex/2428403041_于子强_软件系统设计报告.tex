@@ -1,0 +1,1647 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage{graphicx,array,longtable,booktabs,enumitem,caption,float}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\setCJKmainfont{Noto Serif CJK SC}[BoldFont={Noto Serif CJK SC Bold}]
+\setCJKsansfont{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\setCJKfamilyfont{zhhei}{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\newcommand{\heiti}{\CJKfamily{zhhei}}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF, "2190 -> "21FF, "203B, "2264, "2265}
+
+\ctexset{
+  section       = {format=\raggedright\heiti\bfseries\zihao{3}, beforeskip=2ex plus .5ex, afterskip=1.2ex},
+  subsection    = {format=\raggedright\heiti\bfseries\zihao{4}, beforeskip=1.6ex plus .4ex, afterskip=.8ex},
+  subsubsection = {format=\raggedright\heiti\bfseries\zihao{-4}, beforeskip=1.2ex plus .3ex, afterskip=.6ex},
+}
+\captionsetup{font=small, labelsep=quad, skip=6pt}
+\setcounter{tocdepth}{2}
+\linespread{1.2}
+\setlength{\parskip}{0pt}
+% compact float placement: let text fill the space around figures instead of leaving gaps
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\setlength{\LTpre}{.8ex}
+\setlength{\LTpost}{1ex}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\tablew}
+\pagestyle{empty}
+\usepackage{amsmath,amssymb}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{listings}
+% ---- pseudocode in Chinese ----
+\renewcommand{\algorithmcfname}{算法}
+\SetAlgorithmName{算法}{算法}{算法目录}
+\SetKwInput{KwData}{输入}\SetKwInput{KwResult}{输出}
+\SetKwFor{ForEach}{对每个}{}{结束}
+\SetKwFor{While}{当}{时循环}{结束}\SetKwFor{For}{循环}{}{结束}
+\SetKwIF{If}{ElseIf}{Else}{若}{则}{否则若}{否则}{结束}
+\SetKwRepeat{Repeat}{重复}{直到}
+\SetKw{Return}{返回}\SetKw{Break}{跳出循环}\SetKw{Continue}{继续下一项}
+\SetAlFnt{\small}\SetAlCapFnt{\small}\SetAlCapNameFnt{\small}
+\SetAlgoCaptionSeparator{\quad}
+\setlength{\algomargin}{1.6em}
+\SetNlSty{textrm}{}{}
+\newcommand{\id}[1]{\textit{#1}}
+\newcommand{\fn}[1]{\textsf{#1}}
+\newcommand{\cm}[1]{\hfill{\footnotesize$\triangleright$ #1}}
+\DeclareMathOperator{\clamp}{clamp}
+% ---- interface listings ----
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
+  frame=tb, framerule=.5pt, xleftmargin=.5em, xrightmargin=.5em, aboveskip=1ex, belowskip=1ex,
+  captionpos=t, showstringspaces=false, extendedchars=true, escapeinside={(*}{*)}}
+\renewcommand{\lstlistingname}{清单}
+% \fitprep{width fraction}{height/width} runs before a section heading that is followed by a figure:
+% it measures the space left on the page and sets \fignat -- the natural height, a shrunk height
+% (no less than 70 %) when the heading and figure nearly fit, or the natural height on a new page.
+% \fitfig{file}{width fraction}{caption}{label} then places the figure in reading order.
+\newlength{\fignat}\newlength{\figavail}\newlength{\figfull}
+\newif\iffigfloat
+\makeatletter
+\newcommand{\fitprep}[2]{%
+  \par\penalty-100
+  \setlength{\fignat}{#1\linewidth}\setlength{\fignat}{#2\fignat}%  natural height
+  \setlength{\figfull}{#2\linewidth}%                                height at full text width
+  \ifdim\figfull>.82\textheight \setlength{\figfull}{.82\textheight}\fi
+  \ifdim\fignat>\figfull \setlength{\fignat}{\figfull}\fi
+  \ifdim\pagegoal=\maxdimen \setlength{\figavail}{\textheight}%
+  \else \setlength{\figavail}{\dimexpr\pagegoal-\pagetotal\relax}\fi
+  \addtolength{\figavail}{-6\baselineskip}%
+  \figfloatfalse
+  \ifx\@deferlist\@empty\else \figfloattrue\fi%       keep figure order while one is waiting
+  \iffigfloat \setlength{\fignat}{\figfull}%
+  \else
+    \ifdim\figavail<.7\fignat
+      \setlength{\fignat}{\figfull}%
+      \newpage
+    \else
+      \ifdim\figavail<\figfull \setlength{\fignat}{\figavail}\else \setlength{\fignat}{\figfull}\fi
+    \fi
+  \fi}
+\makeatother
+\newcommand{\fitfig}[4]{%
+  \iffigfloat\begin{figure}[!tp]\else\begin{figure}[H]\fi
+  \centering
+  \includegraphics[width=\linewidth,height=\fignat,keepaspectratio]{#1}
+  \caption{#3}\label{#4}
+  \end{figure}}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{pdftitle={2428403041 于子强 软件系统设计报告},pdfauthor={于子强}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{38mm}
+{\heiti\bfseries\zihao{1} 软件系统设计报告\par}
+\vspace{14mm}
+{\heiti\zihao{3} Synapse Link 智能学习辅助平台\par}
+\vspace{5mm}
+{\heiti\zihao{3} 学习画像与个性化规划子系统\par}
+\vspace{32mm}
+{\zihao{4}\begin{tabular}{r@{\quad}l}
+学\qquad 生 & 于子强\quad 2428403041\\[1.5ex]
+同组成员 & 朱业鑫\quad 2412411001\\
+\end{tabular}\par}
+\vfill
+\begin{minipage}{.88\linewidth}
+{\heiti\bfseries 子系统摘要}\par\vspace{1.5ex}
+\setlength{\parindent}{2em}本子系统接收学习活动，判定证据并估计概念掌握程度，形成学生可以查看和纠正的学习画像，再结合课程资料与先修关系生成、执行和修订学习计划。报告采用分层的模块化单体结构，将子系统划分为 6 个构件，给出构件接口、包图与构件图、设计类图、动态模型，说明混合知识追踪、多源最短路与束搜索等主要算法，完成 17 张表的逻辑设计，并逐项核对了设计与需求、代码的对应关系。\par
+\end{minipage}
+\vspace*{18mm}
+\end{titlepage}
+{\small\linespread{1.08}\selectfont\tableofcontents}
+\clearpage
+\section{小组分工与协作}
+\subsection{成员与分工}
+Synapse Link 是面向高校学生的智能学习辅助平台，支持“整理课程资料、在学习现场理解与练习、根据学习表现调整后续安排”这一学习闭环。小组沿用需求阶段的划分，把平台分为两个子系统，每人完成一个子系统的架构设计、详细设计和数据库逻辑设计。平台的总体架构、公共构件和跨子系统接口由两人共同确定，在两份报告中保持一致，分工见表~\ref{tab:team}。
+
+\begin{table}[!htbp]\small
+\caption{小组成员与分工}\label{tab:team}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1429\tablew}P{0.1786\tablew}P{0.5000\tablew}P{0.1786\tablew}@{}}
+\toprule
+\textbf{成员} & \textbf{负责子系统} & \textbf{负责的设计内容} & \textbf{构件与数据表} \\
+\midrule
+朱业鑫\newline 2412411001 & 课程资源与智能学习工作台 & 账户与访问控制，资源目录与存储，知识索引与检索，音视频解析，工作台与上下文，智能体运行时，生成制品，学习实践，课程知识图谱。对应用例 UC01–UC18、UC24–UC28。 & C-W1–C-W9\newline 33 张表 \\
+于子强\newline 2428403041 & 学习画像与个性化规划 & 学习事件采集，诊断与知识追踪，学习状态，画像与记忆治理，规划引擎，计划生命周期。对应用例 UC19–UC23、UC29。 & C-P1–C-P6\newline 17 张表 \\
+两人共同 & 平台整体 & 体系结构风格与分层，总体包图和构件图，跨子系统接口①–⑤，平台支撑构件，部署与并发方案，全库的键、外键与删除策略约定。 & C-S1\newline 全库 50 张表 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{子系统协作}
+图~\ref{fig:boundary}\ 是需求阶段确定的功能分区与协作路径。设计阶段把其中五条交接路径落实为接口：四条是后端进程内的服务调用，第③条是前端页面路由。每条路径由提供方定义数据格式，由使用方处理失败，见表~\ref{tab:handoff}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/boundary.png}
+\caption{平台分工与核心协作路径}\label{fig:boundary}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{跨子系统交接的设计落实}\label{tab:handoff}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1294\tablew}P{0.1412\tablew}P{0.1647\tablew}P{0.2941\tablew}P{0.2706\tablew}@{}}
+\toprule
+\textbf{路径} & \textbf{调用方向} & \textbf{接口} & \textbf{传递的数据} & \textbf{失败处理} \\
+\midrule
+① 课程证据 & 规划 → 工作台 & ICourse\hspace{0pt}Evidence & 按资料范围检索片段、读取图谱、查询先修缺口。结果带资料标识、片段标识与定位。 & 规划侧捕获异常并按空结果继续，在计划中标明资料缺口。 \\
+② 活动记录 & 工作台 → 规划 & ILearning\hspace{0pt}Record & 作答、复习、代码运行、问答等已保存的事实，附原标识与实际结果。 & 工作台先保存事实再交付；交付失败只记日志，不回滚原结果。 \\
+③ 推荐入口 & 规划 → 工作台 & 页面路由 & 工作台标识与 resource\hspace{0pt}Id。 & 工作台打开前校验归属；资源失效时停留在工作台并提示。 \\
+④ 有效画像 & 工作台 → 规划 & ILearner\hspace{0pt}Context & 面向讲解、出题、生成等用途裁剪过的学习上下文，已套用学生的更正、降权和删除。 & 取不到时使用缺省上下文，问答与生成照常进行。 \\
+⑤ 计划候选 & 工作台 → 规划 & IPlan\hspace{0pt}Candidate & 学习目标、目标概念、概念数上限；返回计划候选与规划轨迹。 & 生成失败时当前计划不变。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+这里的“调用方向”是代码中的依赖方向，与需求阶段描述的数据流向不一定相同。例如课程证据由工作台流向规划侧，但由规划侧主动调用检索与图谱服务取得。
+
+\subsection{共同设计约定}
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{编号}　沿用需求阶段的用例（UC）、领域对象（D、V、S）和需求编号（W-FR、P-FR 等）。设计阶段新增构件编号 C-W1–C-W9、C-P1–C-P6 和公共构件 C-S1。
+\item \textbf{写入归属}　每张表有一个负责构件，由它规定结构和写入规则。跨子系统的业务写入必须经对方的服务完成，例如概念学习状态表 CourseKnowledgeLearnerState 随课程图谱归工作台侧，其中的掌握、薄弱与就绪估计由规划侧计算后经图谱接口写入。只有删除课程空间或工作台时，由删除流程直接清理两侧的从属记录。
+\item \textbf{归属键}　所有业务表都带课程空间标识 workspaceId，跨子系统调用必须传入该标识，查询条件必须包含它。
+\item \textbf{实现依据}　平台已经开发完成，两份报告由实现反推设计，类名、方法名、阈值和表结构以代码为准。凡是需求要求而当前实现没有做到的内容，以“※”标明为设计补充，并在 6.2 节集中列出，不与已实现的内容混写。
+\end{itemize}
+
+\section{设计概述}
+\subsection{设计目标与范围}
+本报告在需求规格说明书的基础上，给出学习画像与个性化规划子系统的体系结构设计、详细设计和数据库逻辑设计。子系统覆盖 6 个用例：接收学习记录、查看画像、治理画像与记忆、生成计划、跟踪执行、修订与回滚。用例数量不多，但每个用例背后都有较长的数据处理过程，设计重点在算法、状态和版本。
+
+设计要解决四个主要问题：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{怎样从行为判断掌握程度}　同样是做错一题，可能是不会、粗心或题目太难。系统把每次活动转为带质量的观察，用多种模型综合估计，并标明证据是否充分（C-P1、C-P2）。
+\item \textbf{怎样保证判断可纠正}　推断会出错，学生必须能看到依据，也能更正、降权、冻结或删除。学生的决定优先于后来的推断（C-P3、C-P4）。
+\item \textbf{怎样排出可执行的顺序}　计划既要符合先修关系，又要兼顾难度、资料和学习量，还要说明为什么这样安排（C-P5）。
+\item \textbf{怎样在变化中保留历史}　计划会因反馈而修改，任何修改和回滚都不能丢掉旧版本（C-P6）。
+\end{itemize}
+
+\subsection{设计约束}
+\begin{table}[!htbp]\small
+\caption{设计约束及其影响}\label{tab:constraints}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1190\tablew}P{0.4643\tablew}P{0.4167\tablew}@{}}
+\toprule
+\textbf{方面} & \textbf{约束} & \textbf{对设计的影响} \\
+\midrule
+运行环境 & 单台 Linux 服务器部署主应用；向量化、视频分析等计算量大的服务可放在另一台主机，通过环境变量配置地址。 & 后端采用单进程模块化结构；外部能力一律经网关类访问。 \\
+技术栈 & 前端 React 19、Type\hspace{0pt}Script、Vite；后端 Node.\hspace{0pt}js、Express 5、Type\hspace{0pt}Script；Prisma 5 与 SQLite；Qdrant 向量库。 & 前后端共用 Type\hspace{0pt}Script 的类型写法；表结构以 Prisma 模型描述。 \\
+数据规模 & 个人学习场景，同一课程的资源元数据不超过 1000 条（需求中的性能前提）。 & 选用嵌入式数据库；写操作经单连接串行化。 \\
+外部服务 & 大模型、转写、沙箱、渲染等服务的可用性和响应时间不受本系统控制。 & 所有外部调用设超时；失败时降级或保留中间结果。 \\
+模型输出 & 大模型的输出不稳定，可能缺字段、超出范围或编造来源。 & 模型只产生候选，由程序校验结构和范围后才写库。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{设计原则}
+两个子系统遵守同样的五条原则，后文的构件划分和流程设计都可以对应到其中一条或几条。
+
+\begin{table}[!htbp]\small
+\caption{设计原则}\label{tab:principles}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1667\tablew}P{0.8333\tablew}@{}}
+\toprule
+\textbf{原则} & \textbf{含义} \\
+\midrule
+事实先于推断 & 学生的作答、复习和资料原件先落库，再触发分析。分析失败时事实仍在，可以重做。 \\
+单一写入者 & 学习状态、计划、制品等核心数据各有唯一的写入构件，其他构件只能提议或读取，避免多处修改造成不一致。 \\
+写操作可确认 & 智能体的写入动作须经学生批准，计划修改先给出建议，由学生确认后写入。 \\
+可降级 & 向量检索、重排、模型润色等增强能力不可用时，退回词法检索、规则结果或缺省上下文，并告诉学生当前结果的局限。 \\
+可回查 & 检索结果带来源定位，状态变更带证据标识和版本快照，生成与规划过程保留运行步骤。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{环境模型}
+图~\ref{fig:a_context}\ 给出系统与外部环境的边界。学生通过浏览器使用平台，普通操作采用 HTTP 与 JSON，问答和智能体任务采用 SSE 事件流逐段返回。维护人员通过部署脚本和健康检查接口运行平台。六类外部服务画成虚线框，它们不属于本系统，对应需求阶段的外部参与者。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/a_context.png}
+\caption{系统环境模型}\label{fig:a_context}
+\end{figure}
+外部服务只能由表~\ref{tab:external}\ 中列出的网关类访问，业务代码不直接拼接外部地址。更换服务商或服务停用时，改动限制在网关类内部。
+
+\begin{table}[!htbp]\footnotesize
+\caption{外部服务与访问方式}\label{tab:external}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1404\tablew}P{0.1930\tablew}P{0.2281\tablew}P{0.2281\tablew}P{0.2105\tablew}@{}}
+\toprule
+\textbf{外部服务} & \textbf{提供的能力} & \textbf{访问它的类} & \textbf{协议与实现} & \textbf{不可用时的处理} \\
+\midrule
+大模型服务 & 对话、流式回答、结构化 JSON 输出 & Ai\hspace{0pt}Model\hspace{0pt}Provider\hspace{0pt}Service & HTTPS；deepseek、openai、gemini、claude 四类提供方 & 按用途选择模型；未配置时返回规则结果或明确提示 \\
+检索增强服务 & 文本向量化、重排、向量存取 & Embedding\hspace{0pt}Service、Vector\hspace{0pt}Store\hspace{0pt}Service & HTTP；bge-m3、bge-reranker-v2-m3、Qdrant & 退回词法检索，结果中附提示 \\
+媒体解析服务 & 语音转写、字幕与关键帧、章节分析 & Video\hspace{0pt}Analysis\hspace{0pt}Service、Audio\hspace{0pt}Note\hspace{0pt}Service & HTTP 或本地进程；faster-whisper、Fun\hspace{0pt}ASR & 保留原件与已得到的转写，任务可重试 \\
+渲染与转换服务 & 演示文稿、动画、办公文档预览 & Studio\hspace{0pt}Render\hspace{0pt}Job\hspace{0pt}Service、Cloud\hspace{0pt}Convert\hspace{0pt}Service & HTTPS 或子进程；Presenton、Manim、Hyper\hspace{0pt}Frames & 保留源文件，仅渲染状态记为失败 \\
+代码执行服务 & 在容器中编译运行学生代码 & Code\hspace{0pt}Execution\hspace{0pt}Service & HTTP；Judge0 & 返回 502 与原因，不影响编辑器中的代码 \\
+网络资源服务 & 网页搜索与正文提取 & Resource\hspace{0pt}Discovery\hspace{0pt}Service、Web\hspace{0pt}Source\hspace{0pt}Extraction\hspace{0pt}Service & HTTPS；Exa、Tavily、直接抓取 & 搜索为空或抓取失败时提示，不创建资源 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{从需求模型到设计模型}
+需求阶段用边界类、控制类和实体类描述系统行为。设计阶段按表~\ref{tab:mapping}\ 的规则把它们转为可以实现的元素，编号保持不变，便于对照。
+
+\begin{table}[!htbp]\small
+\caption{需求模型元素与设计元素的对应}\label{tab:mapping}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2619\tablew}P{0.2857\tablew}P{0.4524\tablew}@{}}
+\toprule
+\textbf{需求模型元素} & \textbf{设计元素} & \textbf{本子系统示例} \\
+\midrule
+画像页、计划面板（边界类） & 前端组件；接入层路由 & Learning\hspace{0pt}Intelligence\hspace{0pt}Dashboard、/\hspace{0pt}api/\hspace{0pt}learning、/\hspace{0pt}api/\hspace{0pt}mcl \\
+证据判定、归并、规划等控制类 & 业务服务类 & Learner\hspace{0pt}Diagnosis\hspace{0pt}State\hspace{0pt}Update\hspace{0pt}Service、Mcl\hspace{0pt}Planner\hspace{0pt}Service \\
+D 类持久对象 & 数据表，或表中的 JSON 文档 & Learning\hspace{0pt}Event、Learner\hspace{0pt}Profile\hspace{0pt}Entity、Learning\hspace{0pt}Plan \\
+V 类值对象 & 内存中的值对象，或表中的 JSON 片段 & V04 证据条目 → 计划步骤的依据；V05 学习约束 → Learning\hspace{0pt}Plan.\hspace{0pt}constraints\hspace{0pt}Json \\
+S 类协作服务 & 控制整个流程的服务类 & S04 学习状态归并 → Learner\hspace{0pt}State\hspace{0pt}Service；S05 学习计划治理 → Learning\hspace{0pt}Memory\hspace{0pt}Service、Plan\hspace{0pt}Governance\hspace{0pt}Service \\
+顺序图中的消息 & 接口操作或服务的公开方法 & collect()、apply\hspace{0pt}Pending\hspace{0pt}Patches()、rollback\hspace{0pt}Learning\hspace{0pt}Plan\hspace{0pt}To\hspace{0pt}Version() \\
+状态图中的状态 & 状态字段的取值与转移条件 & Learning\hspace{0pt}Plan.\hspace{0pt}status、Learner\hspace{0pt}State\hspace{0pt}Signal.\hspace{0pt}status \\
+\bottomrule
+\end{tabular}
+\end{table}
+有三处转换不是一一对应。其一，需求中的“课程学习状态”是一个对象，设计中分为状态主体、信号、观察、变更和快照五张表，使每次变化都能说明由哪条证据引起。其二，“计划步骤”和“步骤反馈”作为 JSON 保存在计划版本中，因为它们总是随计划整体读取，并且必须随版本一起保留。其三，“学习记录接收回执”没有单独建表，由学习事件的幂等键承担。
+
+\section{体系结构设计}
+\subsection{体系结构风格的选择}
+候选方案的比较见表~\ref{tab:styles}。平台面向个人学习，并发量小，但一次学习活动会依次影响事件、诊断、学习状态和课程图谱，写入之间的关联多。因此选择\textbf{分层的模块化单体}：整个后端是一个进程，按层组织，业务服务层再按子系统和业务包划分。计算量大或需要隔离的能力（代码执行、向量化、转写）放在进程之外，以外部服务的形式接入。
+
+\begin{table}[!htbp]\footnotesize
+\caption{候选体系结构比较}\label{tab:styles}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1905\tablew}P{0.2619\tablew}P{0.2381\tablew}P{0.3095\tablew}@{}}
+\toprule
+\textbf{方案} & \textbf{结构} & \textbf{优点} & \textbf{对本平台的不足} \\
+\midrule
+分层的模块化单体（选用） & 一个后端进程，内部按层和业务包划分。跨包调用是函数调用，可以共用数据库事务。 & 部署简单；一次写入可在同一事务内完成；适合两人小组维护。 & 构件间没有进程隔离，需要靠包依赖规则约束；单进程内的计算任务会占用事件循环。 \\
+微服务 & 每个子系统或构件独立部署，经网络协作。 & 可独立扩容和发布。 & 学习状态、计划和图谱之间写入关联多，需要分布式事务或补偿；个人学习场景没有相应的负载。 \\
+以消息为中心的事件驱动 & 活动、诊断、画像经消息中间件串联。 & 生产者与消费者完全解耦。 & 需要额外部署中间件；学生作答后希望很快看到状态变化，异步链路过长。 \\
+前后端一体渲染 & 服务端直接输出页面。 & 首屏简单。 & 工作台有大量编辑器、拖拽与流式输出，交互状态主要在浏览器端，不适合。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+总体风格之下，个别构件的处理过程有自己的特点，采用了不同的局部风格，见表~\ref{tab:local-styles}。
+
+\begin{table}[!htbp]\small
+\caption{局部采用的体系结构风格}\label{tab:local-styles}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.2976\tablew}P{0.5238\tablew}@{}}
+\toprule
+\textbf{风格} & \textbf{用在哪里} & \textbf{选用理由} \\
+\midrule
+管道与过滤器 & 资料索引、视频分析、画像生成、计划生成 & 处理过程有固定的阶段顺序，每个阶段的输入输出明确，可以单独记录耗时、失败和降级结果。 \\
+仓库 & 课程图谱、学习状态 & 多个构件围绕同一份数据协作，经唯一的写入服务读写，数据本身带证据和版本。 \\
+解释器（决策循环） & 智能体运行时 & 每一步由模型给出决策，由程序检查并执行工具，观察结果再进入下一步，步骤数不能预先确定。 \\
+事件通知 & 学习活动 → 诊断 → 学习状态 & 活动保存后触发诊断。触发在进程内完成，以数据库中的事件表作为事实依据，不依赖消息中间件。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{分层结构}
+系统分为五层，见图~\ref{fig:a_layers}。上层只依赖相邻的下层，图中虚线箭头标出依赖方向和调用方式；各层的职责与约束见表~\ref{tab:layers}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/a_layers.png}
+\caption{系统分层结构}\label{fig:a_layers}
+\end{figure}
+\begin{table}[!htbp]\small
+\caption{各层职责与约束}\label{tab:layers}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1310\tablew}P{0.3929\tablew}P{0.4762\tablew}@{}}
+\toprule
+\textbf{层} & \textbf{包含内容} & \textbf{职责边界} \\
+\midrule
+表示层 & 页面、界面组件、界面状态、接口客户端 & 只经接口客户端访问后端；界面状态不作为业务数据的最终依据。 \\
+接入层 & 安全响应头、登录与归属校验、限流；11 组路由；参数校验与错误转换 & 不含业务规则；把请求转为服务调用，把结果和异常转为统一的响应。 \\
+业务服务层 & 两个子系统的 16 个业务包 & 承载全部业务规则；子系统之间只走①②④⑤对应的接口。 \\
+平台支撑层 & 模型接入、后台作业、运行记录、数据访问、健康检查 & 不了解业务含义；不反向调用业务服务，业务处理函数以注册方式传入。 \\
+数据层 & SQLite、文件目录、Qdrant 与外部服务 & 数据库保存事实，向量库只保存可重建的索引。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{包结构与依赖关系}
+图~\ref{fig:a_packages}\ 是全系统的包图。包之间的每条依赖都标注了构造型和用途：«use» 表示调用对方的服务，«access» 表示经协议或文件系统访问，«import» 表示引入代码库。依赖的具体含义见表~\ref{tab:pkg-deps}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/a_packages.png}
+\caption{系统总体包图}\label{fig:a_packages}
+\end{figure}
+\begin{table}[!htbp]\small
+\caption{顶层包之间的依赖}\label{tab:pkg-deps}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.3333\tablew}P{0.1190\tablew}P{0.5476\tablew}@{}}
+\toprule
+\textbf{依赖} & \textbf{构造型} & \textbf{用途} \\
+\midrule
+frontend → access & «access» & 通过 REST 与 SSE 访问后端，两侧没有代码依赖，仅共享数据格式。 \\
+access → learningspace、learnerplanning & «use» & 路由和控制器调用业务服务。账户与课程空间的简单增删改由控制器直接访问数据库，其余业务规则都放在服务中。 \\
+learningspace → learnerplanning & «use» & 交付活动记录②，读取学习上下文④，请求计划候选⑤。 \\
+learnerplanning → learningspace & «use» & 检索课程证据①、读取先修关系、为计划绑定或创建工作台。 \\
+两个子系统 → platform & «use» & 调用模型、提交后台作业、登记运行步骤、取得数据库连接。 \\
+learningspace → storage & «access» & 读写原件和生成文件，路径由存储服务生成，业务侧只保存 storage\hspace{0pt}Key。 \\
+platform → @prisma/\hspace{0pt}client & «import» & 引入数据访问库，类型随 Prisma 模型生成。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+两个子系统包之间存在双向依赖，这是学习闭环决定的：活动影响画像，画像又影响下一次活动。设计上把双向依赖限制在五个接口之内，并要求运行时的调用链不成环：交付活动记录②时，规划侧只写入自己的状态、更新图谱中的概念估计，不会反过来调用问答、生成或实践构件。
+
+实现中的包是按服务文件的职责归并得到的逻辑包，业务服务目前集中放在 backend/src/services 目录下，其中智能体、制品和规划的部分代码已有独立子目录。
+
+\subsection{平台构件图}
+图~\ref{fig:a_components}\ 从运行时协作的角度给出主要构件及其接口。圆形表示提供的接口，半圆表示需要的接口，两者相接表示装配关系。前端只依赖 IHttpApi；API 接入构件把请求分派给两个子系统；子系统之间以①②④⑤四个接口相连；所有外部能力都经平台支撑构件和网关类取得。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/a_components.png}
+\caption{平台构件图}\label{fig:a_components}
+\end{figure}
+\subsection{本子系统的包与构件}
+\subsubsection{包结构}
+规划子系统分为 6 个业务包，见图~\ref{fig:p_packages}。图中每条依赖都注明了用途，虚线框表示工作台子系统。上一行的 event、diagnosis、state 把活动逐步转为学习状态，下一行的 plan、planning、profile 使用学习状态。完整依赖见表~\ref{tab:p-pkg}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_packages.png}
+\caption{学习画像与个性化规划子系统包图}\label{fig:p_packages}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{子系统包说明与依赖}\label{tab:p-pkg}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1149\tablew}P{0.1609\tablew}P{0.2989\tablew}P{0.2184\tablew}P{0.2069\tablew}@{}}
+\toprule
+\textbf{包} & \textbf{职责} & \textbf{主要内容} & \textbf{依赖的本子系统包} & \textbf{依赖的工作台侧包} \\
+\midrule
+event & 学习事件采集 & 分类、质量评估、去重、序列识别 & diagnosis、state & — \\
+diagnosis & 诊断与追踪 & 证据判定、知识追踪、单次结果分析 & state & graph \\
+state & 学习状态 & 状态归并、信号治理、上下文裁剪 & — & graph \\
+profile & 画像与记忆 & 画像条目、长期记忆、治理控制 & state、event & conversation \\
+planning & 规划引擎 & 学习状态汇总、图谱路径、优化、计划生成 & plan、state、diagnosis、event & graph、knowledge、workbench、resource \\
+plan & 计划生命周期 & 版本、步骤、反馈、回滚 & event、state、planning（仅类型） & graph、workbench \\
+\bottomrule
+\end{tabular}
+\end{table}
+依赖关系有两点需要说明：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{plan 与 planning 之间}　planning 调用 plan 保存计划，plan 只从 planning 引入计划的类型定义，没有运行时调用，因此不构成调用环。
+\item \textbf{state 处在底层}　state 不调用本子系统的其他服务，只从 profile 包引入记忆键的计算函数。所有对学习状态的修改都从外部以“提议变更”的形式进入，由它统一归并。
+\end{itemize}
+
+\subsubsection{构件划分}
+图~\ref{fig:p_components}\ 是子系统构件图，6 个构件与包一一对应，接口见表~\ref{tab:p-comp}。图下方是工作台子系统和平台支撑构件，跨子系统的接口在边界上标出编号。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_components.png}
+\caption{学习画像与个性化规划子系统构件图}\label{fig:p_components}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{构件与接口}\label{tab:p-comp}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.0833\tablew}P{0.1786\tablew}P{0.2619\tablew}P{0.3214\tablew}P{0.1548\tablew}@{}}
+\toprule
+\textbf{编号} & \textbf{构件} & \textbf{提供的接口} & \textbf{需要的接口} & \textbf{实现的用例} \\
+\midrule
+C-P1 & 学习事件采集 & ② ILearning\hspace{0pt}Record & IDiagnosis\hspace{0pt}Update、ILearner\hspace{0pt}State & UC29 \\
+C-P2 & 诊断与知识追踪 & IDiagnosis\hspace{0pt}Update、IConcept\hspace{0pt}Diagnosis & ILearner\hspace{0pt}State、ICourse\hspace{0pt}Graph & UC19、UC29 \\
+C-P3 & 学习状态 & ILearner\hspace{0pt}State、④ ILearner\hspace{0pt}Context & ICourse\hspace{0pt}Graph & UC19、UC20 \\
+C-P4 & 画像与记忆治理 & IPortrait、IMemory\hspace{0pt}Control & ILearner\hspace{0pt}State、IModel\hspace{0pt}Provider & UC19、UC20 \\
+C-P5 & 规划引擎 & ⑤ IPlan\hspace{0pt}Candidate & IPlan\hspace{0pt}Store、ILearner\hspace{0pt}Context、IConcept\hspace{0pt}Diagnosis、①、IModel\hspace{0pt}Provider、IRun\hspace{0pt}Log & UC21 \\
+C-P6 & 计划生命周期 & IPlan\hspace{0pt}Store、IPlan\hspace{0pt}Lifecycle & ILearning\hspace{0pt}Record、ILearner\hspace{0pt}State、ICourse\hspace{0pt}Graph & UC22、UC23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+构件按“事实、判断、状态、展示、计划”分开，每一层都可以单独替换：诊断算法改进时只改 C-P2，画像展示的维度变化时只改 C-P4，规划算法变化时只改 C-P5。C-P3 是学习状态的唯一写入者，其他构件无论多么确定，也只能提出变更。
+
+\subsection{接口设计}
+\subsubsection{构件接口}
+构件图中的接口以 I 开头命名，是设计层面的契约。实现中没有单独声明 TypeScript interface，而是由服务类的公开方法直接承担，并以单例对象导出。表~\ref{tab:p-ifaces}\ 给出接口与实现类、操作的对应关系，带编号的是跨子系统接口。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2024\tablew}P{0.2976\tablew}P{0.5000\tablew}@{}}
+\caption{构件接口与实现类}\label{tab:p-ifaces}\\
+\toprule
+\textbf{接口} & \textbf{实现类} & \textbf{主要操作} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 构件接口与实现类}\\
+\toprule
+\textbf{接口} & \textbf{实现类} & \textbf{主要操作} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ILearning\hspace{0pt}Record ② & Learning\hspace{0pt}Event\hspace{0pt}Collection\hspace{0pt}Service & collect(input)、list(filter) \\
+IDiagnosis\hspace{0pt}Update & Learner\hspace{0pt}Diagnosis\hspace{0pt}State\hspace{0pt}Update\hspace{0pt}Service & run(\{ workspace\hspace{0pt}Id, since, limit, min\hspace{0pt}Confidence, apply \}) \\
+IConcept\hspace{0pt}Diagnosis & Learning\hspace{0pt}Diagnosis\hspace{0pt}Engine & diagnose(input)、diagnose\hspace{0pt}And\hspace{0pt}Persist(input) \\
+ILearner\hspace{0pt}State & Learner\hspace{0pt}State\hspace{0pt}Service & ensure\hspace{0pt}State、record\hspace{0pt}Evidence、propose\hspace{0pt}Patch、apply\hspace{0pt}Pending\hspace{0pt}Patches、refresh\hspace{0pt}From\hspace{0pt}Existing\hspace{0pt}Evidence \\
+ILearner\hspace{0pt}Context ④ & Learner\hspace{0pt}State\hspace{0pt}Context\hspace{0pt}Adapter & build(\{ workspace\hspace{0pt}Id, audience, token\hspace{0pt}Budget \}) \\
+IPortrait & Learner\hspace{0pt}Profile\hspace{0pt}View\hspace{0pt}Service & build(\{ workspace\hspace{0pt}Id, workbench\hspace{0pt}Id, force\hspace{0pt}Portrait \}) \\
+IMemory\hspace{0pt}Control & Learner\hspace{0pt}Memory\hspace{0pt}Control\hspace{0pt}Service、Saved\hspace{0pt}Memory\hspace{0pt}Service & list\hspace{0pt}Key\hspace{0pt}Memories、explain、control、lifecycle；list、upsert、update、delete、restore \\
+IPlan\hspace{0pt}Candidate ⑤ & Knowledge\hspace{0pt}Graph\hspace{0pt}Planning\hspace{0pt}Agent\hspace{0pt}Service & plan(\{ objective, target\hspace{0pt}Concepts, max\hspace{0pt}Concepts \}) \\
+IPlan\hspace{0pt}Store & Learning\hspace{0pt}Memory\hspace{0pt}Service & save\hspace{0pt}Learning\hspace{0pt}Plan、list\hspace{0pt}Learning\hspace{0pt}Plans、create\hspace{0pt}Trace \\
+IPlan\hspace{0pt}Lifecycle & Learning\hspace{0pt}Memory\hspace{0pt}Service、Plan\hspace{0pt}Governance\hspace{0pt}Service & update\hspace{0pt}Learning\hspace{0pt}Plan\hspace{0pt}Step\hspace{0pt}Status、record\hspace{0pt}Learning\hspace{0pt}Plan\hspace{0pt}Feedback、perform\hspace{0pt}Learning\hspace{0pt}Plan\hspace{0pt}Action、rollback\hspace{0pt}Learning\hspace{0pt}Plan\hspace{0pt}To\hspace{0pt}Version；propose\hspace{0pt}Stage\hspace{0pt}Patch、explain\hspace{0pt}Stage、review\hspace{0pt}Plan \\
+ICourse\hspace{0pt}Evidence ① & Knowledge\hspace{0pt}Search\hspace{0pt}Service、Course\hspace{0pt}Knowledge\hspace{0pt}Reasoning\hspace{0pt}Service & search、get\hspace{0pt}Prerequisite\hspace{0pt}Gaps、recommend\hspace{0pt}Remediation\hspace{0pt}Path \\
+ICourse\hspace{0pt}Graph & Course\hspace{0pt}Knowledge\hspace{0pt}Graph\hspace{0pt}Service & get\hspace{0pt}Graph、update\hspace{0pt}Learner\hspace{0pt}Concept\hspace{0pt}State、activate\hspace{0pt}Concept、bind\hspace{0pt}Plan \\
+IModel\hspace{0pt}Provider、IRun\hspace{0pt}Log & Ai\hspace{0pt}Model\hspace{0pt}Provider\hspace{0pt}Service、Learning\hspace{0pt}Run\hspace{0pt}Service & json、chat；start\hspace{0pt}Run、start\hspace{0pt}Step、complete\hspace{0pt}Step、complete\hspace{0pt}Run \\
+\end{longtable}
+\endgroup
+\subsubsection{对外接口}
+前端经 HTTP 访问后端，统一前缀为 /api，请求与响应采用 JSON。本子系统的接口集中在 /learning 和 /mcl 两组路由，按功能分类见表~\ref{tab:p-rest}。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1429\tablew}P{0.7381\tablew}P{0.1190\tablew}@{}}
+\caption{对外接口分组}\label{tab:p-rest}\\
+\toprule
+\textbf{类别} & \textbf{主要操作} & \textbf{构件} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 对外接口分组}\\
+\toprule
+\textbf{类别} & \textbf{主要操作} & \textbf{构件} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+学习事件 & GET、POST /\hspace{0pt}learning/\hspace{0pt}events；GET events/\hspace{0pt}diagnostics、events/\hspace{0pt}sequences、events/\hspace{0pt}schemas & C-P1 \\
+诊断 & GET /\hspace{0pt}learning/\hspace{0pt}diagnosis；POST diagnosis/\hspace{0pt}state-update、diagnosis/\hspace{0pt}knowledge-tracing & C-P2 \\
+学习状态 & GET /\hspace{0pt}learning/\hspace{0pt}learner-state、learner-state/\hspace{0pt}context；POST learner-state/\hspace{0pt}refresh、govern & C-P3 \\
+画像 & GET /\hspace{0pt}learning/\hspace{0pt}learner-state/\hspace{0pt}profile-view & C-P4 \\
+记忆治理 & GET learner-state/\hspace{0pt}memories、memories/\hspace{0pt}explain；POST memories/\hspace{0pt}control；saved-memories 的增删改查；memory/\hspace{0pt}candidates 的查看与决定 & C-P4 \\
+计划生成 & POST /\hspace{0pt}mcl/\hspace{0pt}execute；POST /\hspace{0pt}learning/\hspace{0pt}planning/\hspace{0pt}kg-plan；GET planning/\hspace{0pt}graph-candidates、runs/\hspace{0pt}:id & C-P5 \\
+计划执行 & GET planning/\hspace{0pt}plans；POST plans/\hspace{0pt}:plan\hspace{0pt}Id/\hspace{0pt}apply、actions、feedback；PATCH plans/\hspace{0pt}:plan\hspace{0pt}Id/\hspace{0pt}steps/\hspace{0pt}:step\hspace{0pt}Id & C-P6 \\
+计划修订 & PATCH plans/\hspace{0pt}:plan\hspace{0pt}Id/\hspace{0pt}stages/\hspace{0pt}:stage\hspace{0pt}Id；POST stages/\hspace{0pt}:stage\hspace{0pt}Id/\hspace{0pt}patch-proposal、explain；POST plans/\hspace{0pt}:plan\hspace{0pt}Id/\hspace{0pt}review、rollback；DELETE plans/\hspace{0pt}:plan\hspace{0pt}Id & C-P6 \\
+\end{longtable}
+\endgroup
+计划生成耗时较长，POST /mcl/execute 立即返回 runId，前端以 GET /learning/runs/:id 查询各阶段的状态，运行结束后从结果中取得计划。画像页的“重新生成”是同步请求，等待期间页面保留原有画像。
+
+\subsubsection{跨子系统接口}
+清单~\ref{lst:contracts}\ 给出四个进程内接口的签名，第③条是页面路由，以查询参数 resourceId 指定要打开的资料。前置条件、返回约定和重复调用的行为见表~\ref{tab:contract-rules}。
+
+\begin{lstlisting}[float=!htbp,caption={跨子系统接口签名（省略部分可选字段）},label={lst:contracts}]
+// (*①*) ICourseEvidence: (*工作台侧提供，规划侧使用*)
+knowledgeSearchService.search(input: {
+  workspaceId: string; query: string; fileIds?: string[];
+  limit?: number; requireDiversity?: boolean; candidateLimit?: number;
+}): Promise<KnowledgeSearchResult[]>;   // chunkId, fileObjectId, score, metadata ...
+courseKnowledgeReasoningService.getPrerequisiteGaps(input: {
+  workspaceId: string; conceptIds?: string[];
+}): Promise<{ targetConcept; prerequisite; readiness; weakness; relationWeight; gapScore }[]>;
+
+// (*②*) ILearningRecord: (*规划侧提供，工作台侧使用*)
+learningEventCollectionService.collect(input: {
+  workspaceId: string; workbenchId?: string; goalId?: string; eventType: LearningEventType;
+  object?: { type; id; title };
+  interaction?: { messageId; userText; hintUsed; answerCorrect; score; ... };
+  source?: { component; route; clientEventId }; confidence?: number; observedAt?: Date;
+}): Promise<LearningEvent>;
+
+// (*④*) ILearnerContext: (*规划侧提供，工作台侧使用*)
+learnerStateContextAdapter.build(input: {
+  workspaceId: string; workbenchId?: string; goalId?: string; tokenBudget?: number;
+  audience?: 'general' | 'tutor' | 'planner' | 'quiz' | 'flashcard' | 'studio' | 'reflection';
+}): Promise<{ summary; promptContext; learningSignals; guardrails; provenance }>;
+
+// (*⑤*) IPlanCandidate: (*规划侧提供，工作台侧使用*)
+knowledgeGraphPlanningAgentService.plan(input: {
+  workspaceId: string; workbenchId?: string; goalId?: string;
+  objective?: string; targetConcepts?: string[]; maxConcepts?: number;
+}): Promise<LearningPlan & { planningTrace }>;
+\end{lstlisting}
+
+\begin{table}[!htbp]\footnotesize
+\caption{跨子系统接口约定}\label{tab:contract-rules}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.0714\tablew}P{0.3095\tablew}P{0.3333\tablew}P{0.2857\tablew}@{}}
+\toprule
+\textbf{接口} & \textbf{前置条件} & \textbf{后置条件} & \textbf{副作用与重复调用} \\
+\midrule
+① & workspace\hspace{0pt}Id 必填；file\hspace{0pt}Ids 给出时只在这些资料中检索。 & 返回按得分排序的片段或缺口，可以为空；不抛出“无结果”异常。 & 只读，可重复调用。 \\
+② & 事实已保存；workspace\hspace{0pt}Id 与 event\hspace{0pt}Type 必填；有原消息或客户端标识时必须传入。 & 返回事件记录；相同标识再次交付返回原事件。 & 以 idempotency\hspace{0pt}Key 去重。镜像、序列识别和诊断失败不影响返回。 \\
+③ & 工作台与资源属于当前用户。 & 打开工作台并定位到资源；步骤进度不变。 & 只改变前端位置。 \\
+④ & workspace\hspace{0pt}Id 必填；audience 决定裁剪方式。 & 返回摘要、提示文本、分类信号、使用约束和来源版本；默认按 1600 的长度预算截断提示文本。 & 首次调用时会为课程建立空的学习状态，除此之外只读。 \\
+⑤ & 课程空间存在；没有给出目标时取当前学习目标。 & 返回候选计划，状态与版本字段齐全，但\textbf{尚未保存}。 & 保存由计划生命周期构件单独完成。目标概念在图谱中不存在时会补建概念。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{部署设计}
+部署结构见图~\ref{fig:a_deploy}，各节点承担的内容见表~\ref{tab:nodes}。学生只能访问生产网关，后端端口不对外开放。学生提交的代码只在 Docker 容器中运行，不进入后端进程。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/a_deploy.png}
+\caption{系统部署图}\label{fig:a_deploy}
+\end{figure}
+\begin{table}[!htbp]\small
+\caption{部署节点}\label{tab:nodes}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2143\tablew}P{0.5595\tablew}P{0.2262\tablew}@{}}
+\toprule
+\textbf{节点} & \textbf{承担的内容} & \textbf{访问方式} \\
+\midrule
+学生终端 & 浏览器，加载前端单页应用 & — \\
+生产网关进程 & 提供前端静态文件；把 /\hspace{0pt}api 与 /\hspace{0pt}health 转发到后端；检查静态路径不越界，后端不可达时返回 502 & 对外 8080 端口 \\
+后端进程 & Express 应用、业务服务、后台作业与索引队列，启动渲染子进程 & 仅监听本机 3001 端口 \\
+SQLite 与文件目录 & 与后端同机，经文件系统访问；备份时两者必须取自同一时刻 & 本机文件 \\
+Docker 引擎 & Judge0 的服务与工作容器，及其 Postgre\hspace{0pt}SQL、Redis & 本机 2358 端口 \\
+模型与检索服务主机 & 向量化与重排、Qdrant、视频分析、课程图谱抽取 & 地址由环境变量配置 \\
+第三方云服务 & 大模型、网络搜索、演示文稿生成、文档转换 & HTTPS 与密钥 \\
+\bottomrule
+\end{tabular}
+\end{table}
+所有服务地址、密钥和超时时间都由环境变量给出，不写入代码或数据库。前端与后端经同一网关访问，浏览器中的登录 Cookie 因此属于同源请求。
+
+\subsection{进程与并发设计}
+后端是单个 Node.js 进程，请求处理、作业和队列都在同一个事件循环中交替执行，见图~\ref{fig:a_runtime}。长任务不在请求内等待，而是登记后立即返回标识，由前端查询进度。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/a_runtime.png}
+\caption{后端进程内的并发结构}\label{fig:a_runtime}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{异步执行方式}\label{tab:async}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2386\tablew}P{0.1818\tablew}P{0.2216\tablew}P{0.1648\tablew}P{0.1932\tablew}@{}}
+\toprule
+\textbf{机制} & \textbf{用于} & \textbf{并发与重试} & \textbf{状态保存在} & \textbf{进程重启后} \\
+\midrule
+Background\hspace{0pt}Job\hspace{0pt}Service & 视频分析、录音转写、资料结构理解 & 最多 2 个并行；失败 3 s 后重试，默认至多 3 次 & 内存；结果写入资源元数据 & 作业丢失，心跳超时后标为中断，可手动重试 \\
+Knowledge\hspace{0pt}Index\hspace{0pt}Queue\hspace{0pt}Service & 资料索引 & 每 2 s 轮询，逐条处理 & 数据库 & 超过 30 min 未更新的任务重新排队 \\
+Studio\hspace{0pt}Render\hspace{0pt}Job\hspace{0pt}Service & 制品渲染 & 创建后异步执行，子进程超时终止 & 数据库 & 未完成的任务需手动重试 \\
+Mcl\hspace{0pt}Orchestrator & 计划生成 & 每个请求一个异步运行 & 数据库（运行与步骤） & 运行停留在 running，需重新发起 \\
+Course\hspace{0pt}Graph\hspace{0pt}Build\hspace{0pt}Job\hspace{0pt}Service & 课程图谱构建 & 按文件顺序处理 & 内存 & 进度丢失，已写入的概念保留 \\
+\bottomrule
+\end{tabular}
+\end{table}
+SQLite 采用 WAL 模式，读操作不阻塞写操作。连接数限制为 1，写操作在连接上排队，忙等待上限为 30 秒；连接超时由 withPrismaRetry 重试 4 次，等待时间从 150 毫秒起逐次加倍。需要保持一致的多表写入放在同一个事务中，事务内不调用模型或网络服务，避免长时间占用连接。
+
+\subsection{质量属性的实现}
+需求规格说明书提出的四项非功能需求由架构中的下列机制支持。
+
+\FloatBarrier
+\begin{table}[H]\small
+\caption{非功能需求的设计措施}\label{tab:p-quality}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2143\tablew}P{0.5952\tablew}P{0.1905\tablew}@{}}
+\toprule
+\textbf{非功能需求} & \textbf{设计措施} & \textbf{相关构件} \\
+\midrule
+P-NFR01 性能 & 画像页使用已保存的条目和 6 小时内的模型缓存，不在打开时等待模型；计划生成改为后台运行；计划与状态的查询只访问本课程的少量记录。 & C-P4、C-P5 \\
+P-NFR02 权限与最小披露 & 所有查询带 workspace\hspace{0pt}Id；学习上下文按用途裁剪并限制长度，只把与当前任务有关的信号交给模型；删除的记忆不进入上下文。 & C-P3、C-P4 \\
+P-NFR03 可靠性 & 学习状态的一次归并在事务内完成；事件以幂等键去重；计划修改形成修订或新版本；镜像和诊断失败不影响事件保存。 & C-P1、C-P3、C-P6 \\
+P-NFR04 可解释与可回查 & 信号带证据标识，状态带版本快照；计划保存诊断报告、图谱快照和规划轨迹；每个步骤说明理由和预期证据。 & C-P3、C-P5、C-P6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+性能需求中的 P95 响应时间须在固定设备上实测，本报告只给出设计措施，不给出未经测量的数值。
+
+\section{详细设计}
+本章按构件展开。每个构件先给出设计类图和类说明，再用顺序图、状态图或活动图说明关键过程，核心算法给出公式和伪代码。类图中只画出理解设计所需的属性和操作；标注“（C-W3）”等编号的类属于其他构件，仅表示协作关系。顺序图的生命线和个别数据类型较长时，省略 Learner、WorkspaceAgent 等公共前缀。
+
+\subsection{C-P1 学习事件采集}
+该构件是活动记录②的接收方，也是全部学习判断的事实来源。类图见图~\ref{fig:p_cls_event}：LearningEventCollectionService 负责整个接收过程，learningEventTaxonomy 是一组纯函数，负责把原始活动转为统一的事件。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_cls_event.png}
+\caption{学习事件采集类图}\label{fig:p_cls_event}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{学习事件采集类说明}\label{tab:p1-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Learning\hspace{0pt}Event\hspace{0pt}Collection\hspace{0pt}Service & 控制 & 接收、增强、去重、保存事件，再依次触发证据镜像、序列识别和诊断。 \\
+learning\hspace{0pt}Event\hspace{0pt}Taxonomy & 工具 & 判定事件族与对话行为，抽取认知信号和诊断特征，评估质量。 \\
+Learning\hspace{0pt}Event\hspace{0pt}Sequence\hspace{0pt}Service & 控制 & 在时间窗内识别反复困惑、依赖提示、错后修正等模式。 \\
+Learning\hspace{0pt}Event\hspace{0pt}Diagnostics\hspace{0pt}Service & 控制 & 统计事件的分布与质量，供维护人员判断采集是否正常。 \\
+Learning\hspace{0pt}Event\hspace{0pt}Schema\hspace{0pt}Registry\hspace{0pt}Service & 控制 & 登记事件规格的版本，便于以后调整字段。 \\
+Learning\hspace{0pt}Event & 实体 & 保存事件原文、认知信号、诊断特征和质量，写入后不修改。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{接收过程}
+图~\ref{fig:p_seq_collect}\ 给出接收过程。消息 1–3 对活动分类并补充特征；消息 4 用幂等键查询，已有相同事件时直接返回原事件（消息 5），否则写入（消息 6）。写入成功后，消息 7 把事件镜像为学习证据，消息 8 在最近 180 分钟的至多 80 条事件中识别序列模式；事件属于对话、测评、求助、复习或自述时，消息 9 触发诊断更新。消息 7–9 的失败只写日志，因为事件已经保存，诊断可以稍后重做。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_seq_collect.png}
+\caption{学习事件接收顺序图}\label{fig:p_seq_collect}
+\end{figure}
+\textbf{幂等键}　由课程、工作台、目标、事件类型、执行者和来源标识（客户端事件标识、消息标识或去重键）拼接后取 SHA-256 的前 40 位。没有来源标识的活动不去重，因为无法区分“重复提交”与“又做了一次”。
+
+\subsubsection{事件质量}
+不同来源的活动可信程度不同：完整的作答记录比一句含糊的提问更能说明问题。事件质量 $q$ 由来源可信度、完整度和原始置信度 $c_0$ 加权得到，再与原始置信度合成事件置信度：
+
+\begin{equation}\label{eq:quality}
+q=0.48\,q_{\mathrm{trust}}+0.38\,q_{\mathrm{complete}}+0.14\,c_0,\qquad c=0.72\,c_0+0.28\,q
+\end{equation}
+
+完整度从 0.34 起算，具有活动对象、交互内容、工作台、学习目标和认知信号时分别加分。完整度过低的事件标为 incomplete，质量过低的标为 low\_confidence，它们照常保存，但在后续诊断中权重较小。
+
+\begin{table}[!htbp]\small
+\caption{事件族与诊断}\label{tab:families}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2976\tablew}P{0.4405\tablew}P{0.2619\tablew}@{}}
+\toprule
+\textbf{事件族} & \textbf{典型活动} & \textbf{是否触发诊断} \\
+\midrule
+assessment 测评 & 提交答案、完成练习、代码测试 & 是 \\
+review 复习 & 卡片自评 & 是 \\
+dialogue 对话 & 提问、追问、自我解释 & 是 \\
+help 求助 & 使用提示 & 是 \\
+self\_report 自述 & 学生标记某概念已掌握或不会 & 是 \\
+navigation、resource、production & 打开资料、浏览、生成制品 & 否，只作记录 \\
+planning、system & 计划调整、系统运行 & 否，只作记录 \\
+\bottomrule
+\end{tabular}
+\end{table}
+浏览和生成制品不触发诊断，是需求中的明确约定：看过资料不等于学会，让助手生成一份笔记也不说明自己的水平。
+
+\subsection{C-P2 诊断与知识追踪}
+该构件把一段时间内的事件汇总为对各个概念的判断。类图见图~\ref{fig:p_cls_diag}。LearnerDiagnosisStateUpdateService 控制整个过程，KnowledgeTracingModelService 计算掌握程度，LearnerStateAnalyzer 处理单次作答的即时影响，LearningDiagnosisEngine 为规划提供概念诊断。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_cls_diag.png}
+\caption{诊断与知识追踪类图}\label{fig:p_cls_diag}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{诊断与知识追踪类说明}\label{tab:p2-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Learner\hspace{0pt}Diagnosis\hspace{0pt}State\hspace{0pt}Update\hspace{0pt}Service & 控制 & 取时间窗内的事件，对应到概念，判定能否采纳，采纳后更新概念状态并提议学习状态变更。 \\
+Knowledge\hspace{0pt}Tracing\hspace{0pt}Model\hspace{0pt}Service & 控制 & 用三种追踪模型计算掌握、薄弱与就绪估计，返回可解释的报告。 \\
+Learner\hspace{0pt}State\hspace{0pt}Analyzer & 控制 & 分析单次作答、卡片自评和对话，提出小幅变更；概念已被学生删除或冻结时只留证据，不改状态。 \\
+Learning\hspace{0pt}Diagnosis\hspace{0pt}Engine & 控制 & 综合图谱中的状态、练习和资料，把概念分为薄弱、已掌握、先修不足和发展中四类。 \\
+Knowledge\hspace{0pt}Tracing\hspace{0pt}Observation & 值对象 & 一次观察：是否正确、得分、难度、区分度、质量、是否使用提示。 \\
+Diagnosis\hspace{0pt}State\hspace{0pt}Update\hspace{0pt}Report & 值对象 & 本轮采纳、待确认和拒绝的候选及原因，作为学习证据保存。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{诊断更新流程}
+诊断更新的过程见图~\ref{fig:p_ad_diag}。一轮诊断查看最近 6 小时、至多 80 条事件，按概念聚合后作出三种处理：可采纳的更新概念状态，信号较强但证据不足的记为待确认，其余拒绝。处理结果连同原因写入诊断报告，学生和维护人员都可以查看“为什么没有更新”。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_ad_diag.png}
+\caption{诊断更新活动图}\label{fig:p_ad_diag}
+\end{figure}
+\textbf{概念对应}　事件中的概念名先与图谱中的概念标题和别名精确比较，得分 0.92；不能精确匹配时按包含关系和词语重叠计算，得分不低于 0.62 才算对应成功；否则记为未对应，得分 0.38，不会用来修改概念状态。
+
+\textbf{采纳条件}　设某概念在本轮有 $n$ 条事件，平均质量为 $\bar q$，掌握、错误、困惑、求助四类信号的平均强度为 $m,e,c,h$，概念对应得分为 $g$，诊断置信度为
+
+\begin{equation}\label{eq:confidence}
+C=0.28\,\bar q+\min(0.22,\,0.03n)+0.3\max(m,e,c,h)+0.2\,g
+\end{equation}
+
+同时满足以下条件时采纳：$C\ge0.5$；有明确的结果，即 $m\ge0.42$、$e\ge0.38$、$c\ge0.45$、$h\ge0.42$ 至少一项成立；并且已对应到概念。只有结果明确而 $0.32\le C<0.5$ 时记为待确认。算法~\ref{alg:diag}\ 给出完整步骤。
+
+\begin{algorithm}[!htbp]
+\caption{诊断更新}\label{alg:diag}
+\DontPrintSemicolon
+\KwData{课程 $w$，时间窗内的事件 $E$，采纳阈值 $\tau=0.5$}
+\KwResult{诊断报告，更新后的概念状态与学习状态}
+从 $E$ 中去掉上一轮已经采纳的事件；按概念分组\;
+\ForEach{概念组 $G$}{
+  计算平均信号 $m,e,c,h$、对应得分 $g$ 和置信度 $C$（式 \ref{eq:confidence}）\;
+  \uIf{结果明确 \textbf{且} $g$ 达标 \textbf{且} $C\ge\tau$}{
+    $r \leftarrow \fn{traceConcept}(G)$（{\normalfont 算法 \ref{alg:kt}}）\;
+    \eIf{$r$ 含有观察}{以 $r$ 的掌握、薄弱、就绪估计写入概念状态\;}{按信号计算的增量乘以 $C$，调整概念状态\;}
+    增加概念激活度\;
+    \lIf{诊断为需要支持 \textbf{且}有误解原文}{登记常见误解}
+    提议知识状态、常见误解、复习安排三类变更\;
+  }
+  \lElseIf{结果明确 \textbf{且} $C\ge0.32$}{记为待确认}
+  \lElse{记为已拒绝}
+}
+保存诊断报告为学习证据；应用待处理的变更\;
+\end{algorithm}
+
+\subsubsection{混合知识追踪}
+三种经典模型各有长处：贝叶斯知识追踪（BKT）反映先后顺序和遗忘，项目反应理论（IRT）考虑题目难度与区分度，表现因子分析（PFA）直接累计成功与失败。单个学生在一个概念上的记录往往只有几条，任何一种模型单独使用都不稳定，因此加权综合。
+
+\textbf{BKT}　设当前掌握概率为 $P$，失误率为 $s$，猜对率为 $u$。观察到正确作答后的后验概率，以及随后的学习与遗忘为
+
+\begin{equation}\label{eq:bkt}
+P^{*}=\frac{P(1-s)}{P(1-s)+(1-P)u},\qquad P'=\bigl[P^{*}+(1-P^{*})\,\ell\bigr](1-f)
+\end{equation}
+
+错误作答时把 $1-s$ 换为 $s$、$u$ 换为 $1-u$。学习率 $\ell$、遗忘率 $f$、$s$ 和 $u$ 随观察的质量、难度、困惑程度和是否使用提示而变化，并限制在合理范围内。例如使用提示时 $u$ 增加 0.08，因此“看了提示才做对”对掌握程度的贡献较小。
+
+\textbf{IRT}　采用双参数模型。能力 $\theta$ 以先验掌握的对数几率 $\theta_0=\ln\frac{P_0}{1-P_0}$ 为起点，按下式迭代 6 次：
+
+\begin{equation}\label{eq:irt}
+\theta\leftarrow\theta+0.18\Bigl(-0.08\,\theta+\sum_i a_i q_i\,\bigl[y_i-\sigma(a_i(\theta-b_i))\bigr]\Bigr)
+\end{equation}
+
+其中 $y_i$ 表示是否正确，$b_i$ 为难度，$a_i$ 为区分度：测验题取 1.35，简答取 1.15，自我解释取 0.95，其他取 0.75。$-0.08\theta$ 是正则项，防止记录很少时能力值过大。
+
+\textbf{PFA}　用质量加权的成功量 $S$、失败量 $F$ 和提示量 $H$ 修正先验：
+
+\begin{equation}\label{eq:pfa}
+M_{\mathrm{PFA}}=\sigma(\theta_0+0.42\,S-0.36\,F-0.18\,H)
+\end{equation}
+
+\textbf{综合}　令 $n$ 为观察数，$\bar q$ 为平均质量，$\delta$ 在有评分记录时为 1、否则为 0，$h$、$c$ 为提示与困惑惩罚。掌握 $M$、证据强度 $E$、薄弱 $W$ 和就绪 $R$ 依次为
+
+\begin{equation}\label{eq:fuse}
+\begin{aligned}
+M&=0.46\,M_{\mathrm{BKT}}+0.32\,M_{\mathrm{IRT}}+0.22\,M_{\mathrm{PFA}}\\
+E&=0.45\min(1,\,n/8)+0.35\,\bar q+0.2\,\delta\\
+W&=0.52\,(1-M)+0.18\,h+0.2\,c+0.1\,(1-E)\\
+R&=0.62\,M+0.18\,E+0.2\,(1-W)
+\end{aligned}
+\end{equation}
+
+\begin{algorithm}[!htbp]
+\caption{混合知识追踪}\label{alg:kt}
+\DontPrintSemicolon
+\KwData{概念 $k$ 的观察序列 $O=(o_1,\dots,o_n)$，按时间排序}
+\KwResult{掌握 $M$、薄弱 $W$、就绪 $R$、证据强度 $E$ 与各模型的中间结果}
+$P_0 \leftarrow k$ 已有的掌握估计，没有时取 $0.5$；$P \leftarrow P_0$\;
+\ForEach{$o \in O$}{
+  由 $o$ 的质量、难度、困惑、提示计算 $\ell,f,s,u$\;
+  \eIf{$o$ 有明确的对错（得分不低于 $0.72$ 视为正确）}{按式 (\ref{eq:bkt}) 更新 $P$\;}{$P \leftarrow \bigl[P+0.35\,\ell\,(1-P)\bigr](1-f)$\;}
+}
+$M_{\mathrm{BKT}} \leftarrow P$\;
+按式 (\ref{eq:irt}) 从 $\theta_0$ 迭代 6 次，$M_{\mathrm{IRT}} \leftarrow \sigma(\theta)$\;
+按式 (\ref{eq:pfa}) 计算 $M_{\mathrm{PFA}}$\;
+按式 (\ref{eq:fuse}) 计算 $M,E,W,R$\;
+\Return $(M,W,R,E)$ 及三个模型的中间结果\;
+\end{algorithm}
+
+\textbf{算例}　先验为 0.5，三次测验的质量均为 0.8、难度 0.1，没有困惑表现；第二种情况的最后一次看了提示。结果见表~\ref{tab:kt-example}。第一种情况中，BKT 因最后一次答对而回升到 0.85，IRT 与 PFA 只看总体对错，结果在 0.6 左右，综合后为 0.72；因为只有三条记录，证据强度只有 0.65，系统据此说明判断仍需更多练习来确认。
+
+\begin{table}[!htbp]\small
+\caption{混合知识追踪算例}\label{tab:kt-example}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-14\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1566\tablew}P{0.2169\tablew}P{0.0964\tablew}P{0.0964\tablew}P{0.1084\tablew}P{0.1084\tablew}P{0.1084\tablew}P{0.1084\tablew}@{}}
+\toprule
+\textbf{作答} & \textbf{BKT 逐次结果} & \textbf{IRT} & \textbf{PFA} & \textbf{掌握 $M$} & \textbf{薄弱 $W$} & \textbf{就绪 $R$} & \textbf{证据 $E$} \\
+\midrule
+对、错、对 & 0.\hspace{0pt}86，0.\hspace{0pt}48，0.\hspace{0pt}85 & 0.\hspace{0pt}60 & 0.\hspace{0pt}60 & 0.\hspace{0pt}72 & 0.\hspace{0pt}18 & 0.\hspace{0pt}72 & 0.\hspace{0pt}65 \\
+错、错、错 & 0.\hspace{0pt}22，0.\hspace{0pt}17，0.\hspace{0pt}14 & 0.\hspace{0pt}26 & 0.\hspace{0pt}27 & 0.\hspace{0pt}21 & 0.\hspace{0pt}49 & 0.\hspace{0pt}35 & 0.\hspace{0pt}65 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{C-P3 学习状态}
+学习状态是系统对学生当前情况的统一记录，问答、生成和规划都从这里读取。类图见图~\ref{fig:p_cls_state}。写入只有一条路：其他构件调用 proposePatch 提出变更，LearnerStateService 归并后形成新版本。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_cls_state.png}
+\caption{学习状态类图}\label{fig:p_cls_state}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{学习状态类说明}\label{tab:p3-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Learner\hspace{0pt}State\hspace{0pt}Service & 控制 & 学习状态的唯一写入者。保存证据、登记变更、归并并生成版本快照。 \\
+learner\hspace{0pt}State\hspace{0pt}Model & 工具 & 定义三层状态结构，计算信号标识，合并同一信号的新旧取值。 \\
+Learner\hspace{0pt}State\hspace{0pt}Governance\hspace{0pt}Service & 控制 & 定期检查信号：清除非学习内容，降级证据减弱的稳定信号，升级反复出现的观察。 \\
+Learner\hspace{0pt}State\hspace{0pt}Context\hspace{0pt}Adapter & 适配器 & 按用途生成学习上下文④，套用学生的治理决定。 \\
+Learner\hspace{0pt}State\hspace{0pt}Transition & 实体 & 一次变更提议，含维度、操作、理由和置信度，应用后记录版本号。 \\
+Learner\hspace{0pt}State\hspace{0pt}Snapshot\hspace{0pt}Version & 实体 & 每个版本的完整快照，注明由哪些变更和证据引起。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{状态的分层}
+学习状态分为三层，见表~\ref{tab:p-layers}。分层的目的是区分“这几天的表现”和“长期的特点”：一次失误先进入观察层，只有证据足够时才成为稳定画像的一部分。
+
+\begin{table}[!htbp]\small
+\caption{学习状态的三层结构}\label{tab:p-layers}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.4405\tablew}P{0.2857\tablew}@{}}
+\toprule
+\textbf{层} & \textbf{内容} & \textbf{更新方式} \\
+\midrule
+观察层 observation\hspace{0pt}Memory & 近期的单次表现，至多保留 40 条，半衰期 21 天，置信度不超过 0.\hspace{0pt}58 & 随事件不断加入 \\
+工作层 working\hspace{0pt}State & 当前任务中的困难、求助和投入情况 & 随近期证据变化 \\
+稳定层 stable\hspace{0pt}Profile & 目标、偏好、已掌握、薄弱点、常见错误等 & 达到阈值后进入，见图~\ref{fig:p_st_signal} \\
+\bottomrule
+\end{tabular}
+\end{table}
+变更分属八个维度：基本情况、知识状态、常见误解、偏好与风格、投入行为、认知状态、复习安排和可信度。每个信号的标识由“层、维度、规范化取值”构成，同一判断多次出现时合并为一条：置信度取较大值，证据取并集，状态以最新一次为准。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_st_signal.png}
+\caption{稳定信号状态图}\label{fig:p_st_signal}
+\end{figure}
+稳定信号的状态见图~\ref{fig:p_st_signal}。学习目标、偏好和特质的阈值为 0.58，掌握、薄弱和常见错误的阈值为 0.62，因为后者直接影响计划，要求更严。治理检查时，平均置信度降到 0.35 以下的信号乘以 0.82 降级，内容属于提示词等非学习信息的信号标为 suppressed\_polluted 并停止使用。
+
+\subsubsection{状态归并与版本}
+图~\ref{fig:p_seq_patch}\ 从诊断更新开始，完整给出一次状态变化的过程。消息 1–7 是 C-P2 的工作：聚合事件、保存诊断报告、更新概念状态。消息 8–9 提出三个维度的变更，先以 pending 状态写入。消息 10–12 读取至多 20 条待处理变更，在内存中逐条归并。消息 13–16 在一个事务中完成版本加一、保存信号与观察、写入快照、把变更标为 applied。消息 17 把置信度不低于 0.58 的信号同步到课程图谱，使图谱页的显示与画像一致。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_seq_patch.png}
+\caption{诊断结果写入学习状态的顺序图}\label{fig:p_seq_patch}
+\end{figure}
+“先登记、后归并”有两个好处：变更提议本身就是审计记录，被拒绝或尚未应用的也能查到；多个来源同时提出变更时，由同一个地方依次处理，规则一致。这一结构对应\textbf{命令模式}，快照则对应\textbf{备忘录模式}。
+
+\begin{algorithm}[!htbp]
+\caption{应用待处理的变更}\label{alg:patch}
+\DontPrintSemicolon
+\KwData{课程 $w$，作用域 $x$，上限 $L=20$}
+\KwResult{新版本的学习状态}
+$T \leftarrow$ 状态为 pending 的变更，按时间取前 $L$ 条\;
+\lIf{$T=\varnothing$}{\Return 当前状态}
+$s \leftarrow$ 当前状态；$v \leftarrow s$ 的版本号\;
+\ForEach{$t \in T$}{
+  按 $t$ 的维度和操作（合并、追加、替换）归并到 $s$\;
+  同一信号已存在时：置信度取较大值，证据取并集，状态取最新值\;
+}
+\textbf{事务开始}\;
+\Indp 写入 $s$，版本号为 $v+1$；保存信号与观察\;
+写入快照 $(v+1,\ s,\ T \text{的标识},\ \text{证据标识})$\;
+把 $T$ 标为 applied，记录版本号 $v+1$\;
+\Indm\textbf{事务结束}\;
+同步置信度不低于 $0.58$ 的信号到课程图谱\;
+\Return $s$\;
+\end{algorithm}
+
+\subsubsection{学习上下文}
+LearnerStateContextAdapter 是\textbf{适配器}，把内部的状态结构转为使用方需要的形式。它从三层状态中提取目标、薄弱点、常见错误、偏好和复习压力等信号，再按 audience 附加不同的使用提示：讲解时先回答问题本身，不把画像当作标签；出题时不以一次作答下结论；规划时若证据少于 8 条，先安排轻量诊断。输出中的 guardrails 说明使用限制，例如不得把信号表述为固定特质；provenance 给出状态版本、置信度和证据数量，使用方可以记录当时依据的是哪个版本。
+
+\subsection{C-P4 画像与记忆治理}
+学习状态面向程序使用，画像面向学生阅读。该构件把状态和证据整理成学生看得懂的条目，并提供更正和删除的途径。类图见图~\ref{fig:p_cls_profile}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_cls_profile.png}
+\caption{画像与记忆治理类图}\label{fig:p_cls_profile}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{画像与记忆治理类说明}\label{tab:p4-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Learner\hspace{0pt}Profile\hspace{0pt}View\hspace{0pt}Service & 控制 & 装配画像页：读取投影，运行画像流水线，组织页面内容。 \\
+Learner\hspace{0pt}Portrait\hspace{0pt}Pipeline\hspace{0pt}Service & 控制 & 依次完成候选构造、归并、润色、保存。 \\
+Learner\hspace{0pt}Portrait\hspace{0pt}Entity\hspace{0pt}Builder\hspace{0pt}Service & 控制 & 用规则从状态、证据和观察中构造至多 56 个候选。 \\
+Learner\hspace{0pt}Portrait\hspace{0pt}Entity\hspace{0pt}Resolver\hspace{0pt}Service & 控制 & 合并含义相同的候选。优先使用模型结果和缓存，否则用规则合并。 \\
+Learner\hspace{0pt}Portrait\hspace{0pt}Polish\hspace{0pt}Service & 控制 & 润色标题与说明，不增加新的判断。 \\
+Learner\hspace{0pt}Memory\hspace{0pt}Control\hspace{0pt}Service & 控制 & 解释画像依据，执行更正、降权、冻结、删除和恢复。 \\
+Saved\hspace{0pt}Memory\hspace{0pt}Service & 控制 & 保存学生明确要求记住的内容，与系统推断分开存放。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{画像的形成}
+图~\ref{fig:p_seq_portrait}\ 给出打开画像页的过程。消息 1–3 读取稳定画像与近况的投影；消息 4–7 构造候选并保存；消息 8–11 分两种情况：平时打开使用缓存，没有缓存时用规则结果，页面不等待模型；学生要求重新生成时才立即调用模型，失败则报告错误，不用规则结果冒充。消息 12–16 保存条目并组织成页面。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_seq_portrait.png}
+\caption{画像生成与展示顺序图}\label{fig:p_seq_portrait}
+\end{figure}
+画像分为九个维度：学习背景、学习目标、知识基础、认知风格、学习偏好、错误模式、学习风险、元认知策略和支持需求。多个候选 $i=1,\dots,n$ 合并为一个条目时，置信度为
+
+\begin{equation}\label{eq:merge}
+c=\frac{\sum_i e_i c_i}{\sum_i e_i}+\min\bigl(0.12,\ 0.035\,(n-1)\bigr)
+\end{equation}
+
+其中 $e_i$ 是候选的证据数量。第一项按证据加权平均，第二项表示多个来源互相印证时可信度略有提高，但至多提高 0.12。
+
+\textbf{降级与缓存}　模型归并的结果以条目内容的散列为键缓存 6 小时；调用失败后 5 分钟内不再请求，避免模型故障时每次打开页面都要等待。条目的 resolutionSource 记录归并结果的来源，页面另以标签标明当前文字是规则生成还是经模型润色，以及生成时间。
+
+\subsubsection{记忆治理}
+学生对画像和记忆的治理见图~\ref{fig:p_seq_control}。消息 1–2 先展示某条判断的来源证据、置信度和影响范围，再由学生决定。消息 3–8 保存控制记录：同一条记忆只有一个生效的控制，新控制写入前先停用旧控制；更正、删除和降权另外登记一条变更，作为审计记录。消息 9–13 说明控制如何生效：助手或规划读取上下文时，适配器读取生效的控制，去掉已删除和冻结的项，以更正后的文字替换原文，并对降权项附上“避免过多使用”的提示。因此学生的决定从下一次使用起立即有效，不必等待画像重算。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_seq_control.png}
+\caption{记忆治理与生效顺序图}\label{fig:p_seq_control}
+\end{figure}
+\begin{table}[!htbp]\small
+\caption{治理动作}\label{tab:controls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.4405\tablew}P{0.3810\tablew}@{}}
+\toprule
+\textbf{动作} & \textbf{画像页中的效果} & \textbf{学习上下文中的效果} \\
+\midrule
+correct 更正 & 显示学生填写的内容，原文保留可查 & 用更正后的文字替换原文 \\
+downrank 降权 & 按系数降低权重，默认 0.\hspace{0pt}4 & 附上“避免过多使用”的提示 \\
+freeze 冻结 & 停止自动升级与降级，内容保持不变 & 目前不进入上下文，见 6.\hspace{0pt}2 节 \\
+delete 删除 & 不再显示；控制记录保留，防止旧证据重新生成同样的结论 & 不进入上下文 \\
+\bottomrule
+\end{tabular}
+\end{table}
+学生可以用 restore 停用当前的控制，恢复系统原有的判断。控制记录以 memoryKey 对应画像内容，键由维度和规范化文本组成，与条目的标识无关。画像条目重新生成后标识可能变化，但只要内容相同，控制仍然有效。状态变化见图~\ref{fig:p_st_memory}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_st_memory.png}
+\caption{记忆治理状态图}\label{fig:p_st_memory}
+\end{figure}
+\textbf{长期记忆}　学生明确说“记住……”时，SavedMemoryService 把原话保存为长期记忆，来源标为学生本人，不经过推断。它与推断得到的画像分表保存，页面上也分开显示，学生可以直接修改、停用或删除。
+
+\subsection{C-P5 规划引擎}
+规划引擎根据目标、学习状态和课程证据给出计划候选。类图见图~\ref{fig:p_cls_planning}。引擎有两条生成路径，适用于不同场景，见表~\ref{tab:two-paths}；两条路径输出相同结构的 LearningPlan，由同一个构件保存。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_cls_planning.png}
+\caption{规划引擎类图}\label{fig:p_cls_planning}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{两条规划路径}\label{tab:two-paths}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1429\tablew}P{0.4167\tablew}P{0.4405\tablew}@{}}
+\toprule
+\textbf{} & \textbf{模型主导（Mcl\hspace{0pt}Planner\hspace{0pt}Service）} & \textbf{图谱约束（Knowledge\hspace{0pt}Graph\hspace{0pt}Planning\hspace{0pt}Agent\hspace{0pt}Service）} \\
+\midrule
+入口 & 计划面板“生成计划”，POST /\hspace{0pt}mcl/\hspace{0pt}execute & 智能体与制品模板 study\_plan（接口⑤），POST /\hspace{0pt}learning/\hspace{0pt}planning/\hspace{0pt}kg-plan \\
+主要依据 & 学生的目标描述、时间约束、学习状态；图谱与资料用于补充 & 图谱中的概念、先修关系和掌握估计 \\
+顺序由谁决定 & 模型拟定，再以先修提示修订 & 算法计算，模型不参与排序 \\
+结果特点 & 说明充分，适合直接阅读 & 步骤规整，每步有计算依据 \\
+没有模型时 & 运行失败并说明原因，保留当前计划 & 照常可用 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{规划引擎类说明}\label{tab:p5-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Mcl\hspace{0pt}Orchestrator & 控制 & 登记运行并立即返回，后台依次执行各阶段，保存计划和事件。 \\
+Mcl\hspace{0pt}Planner\hspace{0pt}Service & 控制 & 模型主导规划的六个阶段，每个阶段留下状态、耗时和降级原因。 \\
+Plan\hspace{0pt}Structurer\hspace{0pt}Service & 控制 & 把 Markdown 正文切分为带标题的阶段。只切分，不改写内容。 \\
+Kg\hspace{0pt}Constraint\hspace{0pt}Provider\hspace{0pt}Service & 控制 & 为正文中的概念查询先修关系和候选路径，形成修订提示。 \\
+Knowledge\hspace{0pt}Graph\hspace{0pt}Planning\hspace{0pt}Agent\hspace{0pt}Service & 控制 & 图谱约束规划的主流程。 \\
+Learning\hspace{0pt}Path\hspace{0pt}Optimization\hspace{0pt}Service & 控制 & 束搜索与帕累托筛选。 \\
+Graph\hspace{0pt}Constrained\hspace{0pt}Planner\hspace{0pt}Service & 控制 & 先修拓扑排序，以贪心策略选择覆盖概念的候选步骤。 \\
+Knowledge\hspace{0pt}Gap\hspace{0pt}Analysis\hspace{0pt}Service & 控制 & 比较目标结构与当前掌握，给出每个概念的差距与建议动作。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{模型主导的计划生成}
+图~\ref{fig:p_seq_plan}\ 描述计划从请求到保存的过程。消息 1–3 登记运行并立即返回 runId。消息 4 汇总目标、学习状态、可用资料和当前计划。消息 5–6 由模型写出计划正文，这一步没有替代方案，失败时整个运行失败。消息 7 从正文中提取至多 12 个概念和至多 8 个检索意图；消息 8–10 查询这些概念的先修关系；消息 11–12 取前 4 个意图检索课程资料。消息 13 把先修提示和资料合入正文，消息 14 切分为阶段。消息 15–19 保存计划、登记事件并结束运行；前端在此期间轮询进度（消息 20–21）。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_seq_plan.png}
+\caption{计划生成顺序图}\label{fig:p_seq_plan}
+\end{figure}
+各阶段的失败影响不同。正文生成是必要阶段；其余阶段都有替代结果：概念提取失败时改用本地规则，检索为空时标出资料缺口，合入失败时保留原正文，切分失败时只保存正文，此时计划可以阅读，但没有可以单独修改的阶段。每个阶段的状态写入 LearningRunStep，前端可以显示“正在查找资料”，也可以事后查明哪一步降级。
+
+\subsubsection{图谱约束的路径规划}
+图~\ref{fig:p_ad_path}\ 给出图谱约束规划的过程：先把学习状态和目标中的概念对应到图谱，取出相关子图；再以已掌握的概念为起点、目标与薄弱概念为终点求最短路；最后优化次序并生成步骤。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_ad_path.png}
+\caption{图谱约束规划活动图}\label{fig:p_ad_path}
+\end{figure}
+\textbf{第一步：多源最短路}　从所有已掌握的概念同时出发，用 Dijkstra 算法求到各概念的最短距离，见算法~\ref{alg:dijkstra}。边 $(u,v)$ 的代价为
+
+\begin{equation}\label{eq:edge}
+\mathrm{cost}(u,v)=\kappa_{\mathrm{type}}+0.35\,(1-\mathrm{conf})+0.2\,(1-\mathrm{weight})
+\end{equation}
+
+其中 $\kappa$ 随关系类型取值：先修 0.55，组成 0.72，支持 0.82，其他 1.05。先修关系只能沿“前置 → 后继”方向走；其他关系可以反向，代价另加 0.18。距离越短，说明从已有基础到达该概念越容易。
+
+\begin{algorithm}[!htbp]
+\caption{多源最短路与候选概念选择}\label{alg:dijkstra}
+\DontPrintSemicolon
+\KwData{子图 $(V,A)$，已掌握概念 $S$，目标与薄弱概念 $Z$，概念数上限 $N$}
+\KwResult{至多 $N$ 个候选概念及其角色}
+\lIf{$S=\varnothing$}{$S \leftarrow$ 掌握估计不低于 $0.72$ 的概念}
+\lForEach{$s\in S$}{$\id{dist}(s)\leftarrow 0$，将 $s$ 加入优先队列 $Q$}
+\While{$Q$ 非空}{
+  取出距离最小的概念 $u$；已有更短距离时跳过\;
+  \ForEach{邻接概念 $v$}{
+    \If{$\id{dist}(u)+\mathrm{cost}(u,v)<\id{dist}(v)$}{
+      更新 $\id{dist}(v)$，记录前驱 $\id{pred}(v)\leftarrow u$，$v$ 加入 $Q$\;
+    }
+  }
+}
+\ForEach{$v\in V$}{标注角色：已掌握、先修缺口、薄弱目标、目标或桥接；计算优先级（式 \ref{eq:priority}）\;}
+从每个目标和先修缺口沿 $\id{pred}$ 回溯，得到途经的桥接概念 $R$\;
+依次选取：已掌握概念至多 3 个；$R$ 中由近到远至多 5 个；全部先修缺口；全部目标与薄弱概念；其他桥接概念至多 4 个\;
+\Return 前 $N$ 个不重复的概念\;
+\end{algorithm}
+
+某概念是目标的直接先修，并且就绪估计低于 0.62 或薄弱估计不低于 0.48 时，标为先修缺口。先修缺口、目标等各组内部按优先级排序，优先级由角色和学习状态共同决定：
+
+\begin{equation}\label{eq:priority}
+\begin{aligned}
+\mathrm{pri}(v)={}&0.28\,[v\in Z]+0.26\,[v\text{ 为先修缺口}]+0.22\,w_v+0.16\,(1-r_v)\\
+&+\min(0.08,\,0.02\,b_v)+\max(0,\,0.14-0.025\,\mathrm{dist}(v))
+\end{aligned}
+\end{equation}
+
+其中 $w_v$、$r_v$ 是薄弱与就绪估计，$b_v$ 是绑定的资料数。方括号内条件成立时取 1，否则取 0。
+
+\textbf{第二步：路径优化}　候选概念的次序用束搜索确定，见算法~\ref{alg:beam}。一条路径 $p$ 的收益和代价为
+
+\begin{equation}\label{eq:reward}
+\begin{aligned}
+\mathrm{reward}(p)&=1.2\,\mathrm{Cov}+0.8\,\mathrm{Pre}+0.9\,\mathrm{Zpd}+0.65\,\mathrm{Evi}\\
+&\quad+0.72\,\mathrm{Rem}+0.35\,\mathrm{Nov}+0.55\,\mathrm{Conf}\\
+\mathrm{cost}(p)&=0.12\,|p|+0.55\,(1-\mathrm{Load})+0.45\,(1-\mathrm{Pre})+0.4\max(0,\,0.62-\mathrm{Evi})
+\end{aligned}
+\end{equation}
+
+\begin{table}[!htbp]\small
+\caption{路径优化的目标}\label{tab:objectives}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1190\tablew}P{0.2024\tablew}P{0.6786\tablew}@{}}
+\toprule
+\textbf{记号} & \textbf{含义} & \textbf{计算依据} \\
+\midrule
+Cov & 目标覆盖率 & 路径包含的目标概念占全部目标的比例 \\
+Pre & 先修契合度 & 相邻概念间关系的平均置信度，非先修关系打 0.\hspace{0pt}76 折 \\
+Zpd & 难度适宜度 & 就绪估计与 0.\hspace{0pt}62 的接近程度；0.\hspace{0pt}62 表示略有挑战而能够完成 \\
+Evi & 证据充足度 & 概念证据质量、资料覆盖和练习覆盖的加权和 \\
+Rem & 补救价值 & 薄弱程度、未就绪程度和误解的加权和 \\
+Nov & 新颖度 & 未掌握的程度，避免重复已会内容 \\
+Load & 负担适宜度 & 概念超过 8 个或难度明显高于就绪程度时降低 \\
+Conf & 路径可信度 & 关系置信度、证据和路径长度的综合 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{algorithm}[!htbp]
+\caption{束搜索与帕累托筛选}\label{alg:beam}
+\DontPrintSemicolon
+\KwData{起点 $S$，目标 $Z$，邻接表，束宽 $B=8$，长度上限 $N=10$}
+\KwResult{收益减代价最大的路径}
+$\id{beam} \leftarrow \{(s)\mid s\in S\}$（$S$ 为空时取前两个目标）；$\id{done}\leftarrow\varnothing$\;
+\For{至多 $N-1$ 轮}{
+  $X \leftarrow \varnothing$\;
+  \ForEach{$p\in\id{beam}$}{
+    $D \leftarrow p$ 末端的邻接概念，去掉已在 $p$ 中的，按转移收益取前 $B$ 个\;
+    \leIf{$D=\varnothing$}{将 $p$ 加入 $\id{done}$}{将 $p$ 与 $D$ 中各概念连接后加入 $X$}
+  }
+  $\id{beam} \leftarrow \fn{pareto}(X\cup\id{beam},\,B)$\;
+  把 $\id{beam}$ 中到达目标的路径加入 $\id{done}$\;
+  \lIf{$|\id{done}|\ge 2B$ \textbf{且}最优路径的目标覆盖率不低于 $0.78$}{\Break}
+}
+\Return $\fn{pareto}(\id{done}\cup\id{beam},\,B)$ 中 $\mathrm{reward}-\mathrm{cost}$ 最大者\;
+\end{algorithm}
+
+帕累托筛选去掉“各项都不优于另一条”的路径，再按综合得分保留 $B$ 条，因此不会过早丢掉在某一方面突出的路径。优化失败时沿用第一步的优先级次序，计划仍然能够生成。
+
+\textbf{第三步：生成步骤}　按优化后的次序，为每个未掌握的概念依次安排三步：先诊断、阅读资料或讲解（先修缺口用诊断，有绑定资料用阅读，否则用讲解），再练习，后测验，最后加一步“根据新证据重新规划”。计划至多保留 12 个步骤，超出的步骤舍去，因此一份计划至多覆盖 4 个概念，学完后再生成下一份，不会一次排出过长的计划。每一步写明目标概念、前提、理由、负担和预期证据，规划过程以 kg\_planning\_trace.v1 保存。
+
+\subsubsection{概念差距分析}
+图谱页的差距分析由 KnowledgeGapAnalysisService 计算，列出已覆盖、有差距和受阻的概念数量及下一步建议。设掌握差距、就绪差距和证据差距分别为 $\Delta_m$、$\Delta_r$、$\Delta_e$，存在未就绪的先修概念时 $\beta=1$，差距得分为
+
+\begin{equation}\label{eq:gapscore}
+G=0.46\,\Delta_m+0.28\,\Delta_r+0.18\,\Delta_e+0.24\,\beta
+\end{equation}
+
+不低于 0.62 为严重，不低于 0.38 为中等。每个概念给出一个建议动作：已达标的跳过，证据不足的先诊断，先修受阻的先补救，其余练习或测评。学生由此能看到每个概念排在前面或被跳过的原因。
+
+\subsection{C-P6 计划生命周期}
+该构件保存计划并管理它之后的全部变化：执行、反馈、修改、替换和回滚。类图见图~\ref{fig:p_cls_plan}，LearningMemoryService 是计划的唯一写入者，PlanGovernanceService 只提出建议和解释，不写入数据库。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_cls_plan.png}
+\caption{计划生命周期类图}\label{fig:p_cls_plan}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{计划生命周期类说明}\label{tab:p6-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Learning\hspace{0pt}Memory\hspace{0pt}Service & 控制 & 保存计划版本，更新步骤，记录反馈，执行计划级动作和回滚。 \\
+Plan\hspace{0pt}Governance\hspace{0pt}Service & 控制 & 针对某个阶段提出修改建议，解释安排理由，检查整份计划。 \\
+Learning\hspace{0pt}Goal & 实体 & 学习目标，同一目标下可以有多个计划版本。 \\
+Learning\hspace{0pt}Plan & 实体 & 一个计划版本，以 previous\hspace{0pt}Plan\hspace{0pt}Id 指向前一版本。 \\
+Learning\hspace{0pt}Plan\hspace{0pt}Step & 值对象 & 步骤，保存在 steps\hspace{0pt}Json 中，含类型、理由、前提、预期证据和状态。 \\
+Feedback\hspace{0pt}Type & 枚举 & 由反馈类别的字符串取值归纳：太难、太易、受阻、资料不合适、要求重新规划、其他。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{计划版本与状态}
+计划状态见图~\ref{fig:p_st_plan}。同一工作台同时至多有一份 active 计划，保存新版本时把旧版本改为 superseded，并让新版本的 previousPlanId 指向它，形成版本链。版本号取“计划自带版本”与“上一版本加一”中较大的一个。全部步骤结束时计划自动转为 completed；之后若学生重新打开某个步骤，计划随之恢复为 active。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_st_plan.png}
+\caption{学习计划状态图}\label{fig:p_st_plan}
+\end{figure}
+\subsubsection{步骤执行与反馈}
+图~\ref{fig:p_seq_step}\ 描述学生执行一个步骤的过程。消息 1–2 取得计划和下一步；消息 3 经推荐入口③打开资料，这一动作不改变步骤状态，因为打开资料不代表完成。消息 4–11 是学生明确更新状态的过程：修改步骤、保证至多一个步骤处于 active、重新计算下一步和计划状态，然后交付事件。消息 12–15 保存反馈。步骤状态见图~\ref{fig:p_st_step}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_seq_step.png}
+\caption{步骤执行与反馈顺序图}\label{fig:p_seq_step}
+\end{figure}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_st_step.png}
+\caption{计划步骤状态图}\label{fig:p_st_step}
+\end{figure}
+\begin{algorithm}[!htbp]
+\caption{更新步骤状态}\label{alg:step}
+\DontPrintSemicolon
+\KwData{计划 $p$，步骤 $x$，目标状态 $t$}
+\KwResult{更新后的计划}
+\lIf{$p$ 不属于当前课程 \textbf{或} $x\notin p$}{报告错误，计划不变}
+\If{$t=\text{active}$}{把 $p$ 中其他 active 步骤改为 pending\;}
+$x.\id{status}\leftarrow t$\;
+\eIf{$t=\text{active}$}{$p.\id{nextStepId}\leftarrow x$\;}{$p.\id{nextStepId}\leftarrow$ 第一个既非 done 也非 skipped 的步骤，没有时为空\;}
+\uIf{所有步骤都为 done 或 skipped}{$p.\id{status}\leftarrow$ completed\;}
+\ElseIf{$p.\id{status}=\text{completed}$}{$p.\id{status}\leftarrow$ active\;}
+保存 $p$；交付 learning\_plan.step\_status\_updated 事件\;
+\Return $p$\;
+\end{algorithm}
+
+反馈保存在当前计划版本中，同时作为学习事件交给 C-P1。这样，“太难”之类的反馈既显示在计划上，也会随近期事件进入下一次规划的输入。反馈本身不会自动改变计划，是否重新规划由学生决定。
+
+\subsubsection{修订与回滚}
+修订和回滚见图~\ref{fig:p_seq_rollback}。消息 1–4 由模型针对学生的意见提出修改建议，包括标题、正文、理由和风险，此时不写数据库。学生接受或自行修改后，消息 5–7 才更新该阶段，修改前的内容存入修订记录，至多保留 50 条。学生放弃时计划没有任何变化。消息 8–12 是回滚：把目标版本恢复为 active，其他版本改为 superseded，不删除任何版本，因此可以再切换回来。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_seq_rollback.png}
+\caption{计划修订与回滚顺序图}\label{fig:p_seq_rollback}
+\end{figure}
+修订分为两个层次：小改动在当前版本内留下修订记录，整体重新规划产生新版本。若每次小改都产生新版本，版本列表会很快变得难以辨认；若重新规划也在原处修改，又会丢失旧安排的执行记录。
+
+\subsection{C-S1 平台支撑构件}
+平台支撑构件由两个子系统共用，类图见图~\ref{fig:w_cls_platform}，各类的职责见表~\ref{tab:platform}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/w_cls_platform.png}
+\caption{平台支撑构件类图}\label{fig:w_cls_platform}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{平台支撑类说明}\label{tab:platform}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.4643\tablew}P{0.2857\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{职责} & \textbf{主要操作} \\
+\midrule
+Ai\hspace{0pt}Model\hspace{0pt}Provider\hspace{0pt}Service & 模型接入门面。按 use\hspace{0pt}Case（对话、规划、图谱抽取等）选择提供方和模型，统一超时、流式输出和 JSON 结构化输出。 & chat、chat\hspace{0pt}Stream、json、is\hspace{0pt}Configured、health \\
+Background\hspace{0pt}Job\hspace{0pt}Service & 内存作业队列。启动时由各业务服务注册处理函数，运行中按标识去重、重试和取消。 & register、enqueue、get、cancel、stats \\
+Learning\hspace{0pt}Run\hspace{0pt}Service & 记录一次长过程的输入、每个步骤的状态与摘要、最终结果，供前端显示进度和事后回查。 & start\hspace{0pt}Run、start\hspace{0pt}Step、complete\hspace{0pt}Step、fail\hspace{0pt}Step、complete\hspace{0pt}Run、fail\hspace{0pt}Run \\
+System\hspace{0pt}Health\hspace{0pt}Service & 检查数据库、模型、向量化、重排、向量库和作业队列，给出当前检索方式：完整、仅向量或仅关键词。 & check \\
+db（config） & 数据库连接、SQLite 参数、启动时的补充建表语句和超时重试。 & prisma、configure\hspace{0pt}Sqlite\hspace{0pt}Connection、with\hspace{0pt}Prisma\hspace{0pt}Retry \\
+\bottomrule
+\end{tabular}
+\end{table}
+AiModelProviderService 采用\textbf{外观模式}，把四类提供方的请求格式差异隐藏在统一操作之后。BackgroundJobService 采用\textbf{命令与注册表}的组合：作业只携带类型名和参数，处理函数由业务服务在启动时注册，因此平台支撑层不依赖业务包。
+
+\subsection{界面设计}
+本子系统的界面分布在课程主页和工作台两处，见表~\ref{tab:p-ui}。课程主页用于查看画像、制定和修改计划；计划应用到工作台后，学生在工作台侧栏中执行步骤，不必在学习时来回切换页面。
+
+\begin{table}[!htbp]\footnotesize
+\caption{主要界面}\label{tab:p-ui}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1905\tablew}P{0.3095\tablew}P{0.3571\tablew}P{0.1429\tablew}@{}}
+\toprule
+\textbf{界面} & \textbf{前端组件} & \textbf{内容} & \textbf{对应用例} \\
+\midrule
+课程主页：学习画像 & Learning\hspace{0pt}Intelligence\hspace{0pt}Dashboard（memory） & 稳定画像、近期状态与长期记忆；编辑、查看证据、删除 & UC19、UC20 \\
+课程主页：规划 & Learning\hspace{0pt}Intelligence\hspace{0pt}Dashboard（planning） & 提出目标、规划进度、计划阶段；修改建议、人工修改、解释与检查 & UC21、UC23 \\
+课程主页：诊断 & Learning\hspace{0pt}Intelligence\hspace{0pt}Dashboard（diagnosis） & 概念诊断与最近的判定报告 & UC19 \\
+工作台：计划侧栏 & Workbench\hspace{0pt}Sidebar & 步骤状态、步骤说明、反馈，计划的暂停、完成与版本回滚 & UC22、UC23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+界面遵循三条约定。第一，推断与事实分开显示，每条推断都能展开查看证据。第二，证据不足时显示“暂无稳定画像”并说明需要重复证据，不给出看似精确的分数。第三，对计划阶段的修改建议先单独显示，学生点击应用后才生效。
+
+\subsection{异常处理与安全设计}
+可预期的错误以统一格式返回，状态码约定见表~\ref{tab:errors}。
+
+\begin{table}[!htbp]\small
+\caption{错误码约定}\label{tab:errors}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1071\tablew}P{0.4762\tablew}P{0.4167\tablew}@{}}
+\toprule
+\textbf{状态码} & \textbf{含义} & \textbf{界面处理} \\
+\midrule
+400 & 参数缺失或格式不符 & 指出缺少的字段 \\
+401 & 未登录、会话过期、口令不符（INVALID\_CREDENTIALS） & 回到登录页 \\
+403 & 对象存在但不属于当前用户 & 提示无权访问，不返回对象内容 \\
+404 & 对象不存在 & 提示对象已不存在 \\
+409 & 同名冲突，或笔记的基准内容已变化 & 返回当前内容，由学生选择合并或另存 \\
+429 & 登录或注册过于频繁 & 按 Retry-After 提示等待时间 \\
+502 & 代码沙箱等外部服务不可用 & 说明受影响的功能，保留学生输入 \\
+500 & 未预期的异常 & 统一提示，详细信息只写入服务器日志 \\
+\bottomrule
+\end{tabular}
+\end{table}
+本子系统的失败处理以“不丢事实、不毁现状”为准：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{诊断失败}　事件已经保存，下一次诊断会重新处理时间窗内的事件。
+\item \textbf{归并失败}　事务回滚，变更仍为 pending，学习状态停留在上一版本。
+\item \textbf{模型失败}　画像使用规则结果；计划生成报告失败的阶段，当前计划不变；修改建议不可用时返回原阶段内容。
+\item \textbf{检索失败}　按没有资料处理，在计划中标出缺口。
+\end{itemize}
+
+画像属于敏感信息。发送给模型的内容是裁剪后的信号，不含账户信息；学习上下文附带使用限制，要求不把信号表述为学生的固定特质；画像、证据和计划的查询都以课程空间限定范围。
+
+\section{数据库逻辑设计}
+\subsection{设计约定}
+数据库的逻辑设计由两人按同一套约定完成，全库共 50 张表，其中工作台子系统 33 张、规划子系统 17 张。
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{主键}　统一为字符串 id，由应用生成，不含业务含义。倒排词项表是例外，以片段标识与词项作为联合主键。
+\item \textbf{归属}　业务表都含 workspaceId。它由父对象也能推出，属于有意的冗余，换来的好处是每个查询都能直接按课程过滤，访问控制不依赖连接。
+\item \textbf{业务唯一键}　用于防止重复写入，例如资源路径、概念键、事件的幂等键，并发时由数据库保证唯一。
+\item \textbf{JSON 列}　以 Json 结尾的列保存整体读写、结构随类型变化的内容。需要筛选、排序或连接的属性一律单独成列。
+\item \textbf{时间}　createdAt 与 updatedAt 由系统维护；observedAt、reviewedAt 等记录业务发生的时间，两者可以不同。
+\item \textbf{状态}　状态列为字符串，允许的取值由服务代码规定，见第 4 章各状态图。
+\end{itemize}
+
+关系模式用下列写法表示：\textbf{加粗}的属性是主键，带“\#”的属性是外键。createdAt、updatedAt 和少量次要属性省略，完整定义见 schema.prisma。
+
+\subsection{关系模式}
+本子系统的 17 张表按业务分为四组，见表~\ref{tab:p-rel}。第二列在中文名下给出需求阶段的对象编号，多个对象合并到一张表的情况在 5.4 节说明。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2619\tablew}P{0.1667\tablew}P{0.5714\tablew}@{}}
+\caption{规划子系统关系模式}\label{tab:p-rel}\\
+\toprule
+\textbf{表} & \textbf{名称与编号} & \textbf{属性} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 规划子系统关系模式}\\
+\toprule
+\textbf{表} & \textbf{名称与编号} & \textbf{属性} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{学习事件}}\\*
+Learning\hspace{0pt}Event & 学习事件\newline D29、D42 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，goal\hspace{0pt}Id\#，event\hspace{0pt}Type，event\hspace{0pt}Family，actor，object\hspace{0pt}Type，object\hspace{0pt}Id，session\hspace{0pt}Id，idempotency\hspace{0pt}Key，payload\hspace{0pt}Json，cognitive\hspace{0pt}Signals\hspace{0pt}Json，diagnostic\hspace{0pt}Features\hspace{0pt}Json，quality\hspace{0pt}Json，confidence，observed\hspace{0pt}At \\
+Learning\hspace{0pt}Event\hspace{0pt}Schema\hspace{0pt}Registry & 事件模式登记 & \textbf{id}，workspace\hspace{0pt}Id\#，schema\hspace{0pt}Key，version，status，source\hspace{0pt}Framework，event\hspace{0pt}Families\hspace{0pt}Json，schema\hspace{0pt}Json \\
+Learning\hspace{0pt}Event\hspace{0pt}Sequence\hspace{0pt}Pattern & 事件序列模式 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，pattern\hspace{0pt}Key，pattern\hspace{0pt}Type，event\hspace{0pt}Ids\hspace{0pt}Json，window\hspace{0pt}Start，window\hspace{0pt}End，confidence \\
+Learning\hspace{0pt}Trace & 学习轨迹摘要 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，goal\hspace{0pt}Id\#，summary，mastery\hspace{0pt}Json，next\hspace{0pt}Actions\hspace{0pt}Json \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{学习状态}}\\*
+Learner\hspace{0pt}State\hspace{0pt}Core & 学习状态\newline D34 & \textbf{id}，workspace\hspace{0pt}Id\#，user\hspace{0pt}Id\#，scope，version，summary，governance\hspace{0pt}Json，current\hspace{0pt}Position\hspace{0pt}Json，last\hspace{0pt}Evidence\hspace{0pt}At \\
+Learner\hspace{0pt}State\hspace{0pt}Signal & 状态信号\newline D34 & \textbf{id}，workspace\hspace{0pt}Id\#，learner\hspace{0pt}State\hspace{0pt}Core\hspace{0pt}Id\#，signal\hspace{0pt}Key，layer，dimension，label，value，confidence，status，evidence\hspace{0pt}Ids\hspace{0pt}Json，first\hspace{0pt}Observed\hspace{0pt}At，last\hspace{0pt}Observed\hspace{0pt}At \\
+Learner\hspace{0pt}Observation & 近期观察\newline D34 & \textbf{id}，workspace\hspace{0pt}Id\#，learner\hspace{0pt}State\hspace{0pt}Core\hspace{0pt}Id\#，observation\hspace{0pt}Key，dimension，label，value，confidence，status，observed\hspace{0pt}At，expires\hspace{0pt}At \\
+Learner\hspace{0pt}Evidence & 学习证据\newline D30 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，evidence\hspace{0pt}Type，source\hspace{0pt}Type，source\hspace{0pt}Id，actor，title，summary，payload\hspace{0pt}Json，confidence，observed\hspace{0pt}At \\
+Learner\hspace{0pt}State\hspace{0pt}Transition & 状态变更 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，learner\hspace{0pt}State\hspace{0pt}Core\hspace{0pt}Id\#，evidence\hspace{0pt}Id\#，status，proposed\hspace{0pt}By，target\hspace{0pt}Dimension，operation，payload\hspace{0pt}Json，confidence，rationale，applied\hspace{0pt}Version \\
+Learner\hspace{0pt}State\hspace{0pt}Snapshot\hspace{0pt}Version & 状态快照\newline D34 & \textbf{id}，workspace\hspace{0pt}Id\#，learner\hspace{0pt}State\hspace{0pt}Core\hspace{0pt}Id\#，version，snapshot\hspace{0pt}Json，changed\hspace{0pt}By，change\hspace{0pt}Reason，transition\hspace{0pt}Ids\hspace{0pt}Json，evidence\hspace{0pt}Ids\hspace{0pt}Json \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{画像与记忆}}\\*
+Learner\hspace{0pt}Profile\hspace{0pt}Candidate & 画像候选\newline D31 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，candidate\hspace{0pt}Key，dimension，type，title，description，polarity，status，confidence，evidence\hspace{0pt}Ids\hspace{0pt}Json，source\hspace{0pt}Pipeline \\
+Learner\hspace{0pt}Profile\hspace{0pt}Entity & 画像条目\newline D31 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，entity\hspace{0pt}Key，dimension，type，title，description，status，confidence，evidence\hspace{0pt}Count，evidence\hspace{0pt}Ids\hspace{0pt}Json，recommendation，entity\hspace{0pt}Hash \\
+Learner\hspace{0pt}Memory\hspace{0pt}Control & 记忆治理\newline D33 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，memory\hspace{0pt}Key，dimension，action，status，original\hspace{0pt}Text，corrected\hspace{0pt}Text，reason，weight\hspace{0pt}Multiplier，created\hspace{0pt}By \\
+Saved\hspace{0pt}Memory & 长期记忆\newline D32 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，user\hspace{0pt}Id\#，memory\hspace{0pt}Key，text，category，source，confidence，status，created\hspace{0pt}From\hspace{0pt}Message\hspace{0pt}Id \\
+Profile & 用户偏好档案 & \textbf{id}，user\hspace{0pt}Id\#，workspace\hspace{0pt}Id\#，name，preferences \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{目标与计划}}\\*
+Learning\hspace{0pt}Goal & 学习目标\newline D35 & \textbf{id}，workspace\hspace{0pt}Id\#，title，goal\hspace{0pt}Text，skills\hspace{0pt}Json，weaknesses\hspace{0pt}Json，mode，status \\
+Learning\hspace{0pt}Plan & 学习计划\newline D36–D38 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，goal\hspace{0pt}Id\#，previous\hspace{0pt}Plan\hspace{0pt}Id\#，scope，status，version，objective，rationale，milestones\hspace{0pt}Json，steps\hspace{0pt}Json，evidence\hspace{0pt}Json，candidate\hspace{0pt}Resources\hspace{0pt}Json，knowledge\hspace{0pt}Graph\hspace{0pt}Snapshot\hspace{0pt}Json，constraint\hspace{0pt}Scores\hspace{0pt}Json，revision\hspace{0pt}Count，next\hspace{0pt}Step\hspace{0pt}Id \\
+\end{longtable}
+\endgroup
+\subsection{实体联系图}
+实体联系图采用鸦脚表示法，图中只列主键、外键和主要属性。
+
+\subsubsection{学习事件}
+图~\ref{fig:p_er_event}\ 中，学习事件属于课程空间，可以关联工作台和学习目标。事件通过 objectType 与 objectId 指向题目、卡片、制品等对象；对象分布在多张表中，因此不设外键，由交付方保证标识有效。序列模式以 eventIdsJson 记录组成它的事件。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_er_event.png}
+\caption{学习事件实体联系图}\label{fig:p_er_event}
+\end{figure}
+\subsubsection{学习状态}
+图~\ref{fig:p_er_state}\ 以 LearnerStateCore 为中心。信号和观察是当前状态的明细，随状态主体级联删除；变更记录“由谁提出、依据哪条证据、在哪个版本应用”；快照保存每个版本的完整内容。当前状态可以由最近一次快照恢复，也可以由变更记录重新推导。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_er_state.png}
+\caption{学习状态实体联系图}\label{fig:p_er_state}
+\end{figure}
+\subsubsection{画像与记忆}
+图~\ref{fig:p_er_profile}\ 中，候选与条目是多对一关系，条目以 candidateKeysJson 记录合并自哪些候选。治理记录以 memoryKey 与画像内容对应，不引用条目的主键，因为条目会重新计算，而学生的决定需要长期有效。长期记忆与画像条目之间没有联系，体现“学生输入”与“系统推断”的区分。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_er_profile.png}
+\caption{画像与记忆实体联系图}\label{fig:p_er_profile}
+\end{figure}
+\subsubsection{目标与计划}
+图~\ref{fig:p_er_plan}\ 中，一个目标可以有多个计划版本，版本以 previousPlanId 自关联成链。步骤和反馈以虚线框表示，它们是计划中的 JSON 元素，不是独立的表。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2428403041_于子强_软件系统设计报告_figures/p_er_plan.png}
+\caption{目标与计划实体联系图}\label{fig:p_er_plan}
+\end{figure}
+\subsection{需求对象到表的映射}
+需求阶段的多数持久对象与表一一对应，以下几处作了拆分或合并：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{课程学习状态（D34）}拆为状态主体、信号、观察和快照四张表，另以变更表记录过程。信号需要按维度和状态筛选，因此单独成表；快照只按版本整体读取，因此用一个 JSON 列。
+\item \textbf{画像条目（D31）}拆为候选与条目两张表。候选保存规则构造的原始判断，条目保存归并和润色后的结果，模型出错时可以从候选重新生成。
+\item \textbf{学习计划（D35）与计划版本（D36）}分别对应 LearningGoal 与 LearningPlan。目标不随版本变化，版本随每次重新规划增加。
+\item \textbf{计划步骤（D37）与步骤反馈（D38）}以 JSON 保存在 LearningPlan 中。步骤必须随版本整体保留，单独成表会使每次重新规划都要复制大量行；代价是不能直接按步骤做跨计划统计。
+\item \textbf{学习记录接收回执（D42）}由 LearningEvent 的幂等键承担，同一来源的重复交付返回原事件。
+\end{itemize}
+
+\subsection{完整性与索引设计}
+\textbf{实体完整性与参照完整性}　所有表都有主键，跨表引用建立外键。外键的删除策略按从属记录的意义分为三类，见表~\ref{tab:delete}。
+
+\begin{table}[!htbp]\footnotesize
+\caption{外键的删除策略}\label{tab:delete}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.2976\tablew}P{0.5238\tablew}@{}}
+\toprule
+\textbf{策略} & \textbf{适用情况} & \textbf{主要外键} \\
+\midrule
+Cascade 级联 & 从属记录离开父对象就没有意义 & Auth\hspace{0pt}Token → User；Flashcard → Flashcard\hspace{0pt}Deck；Conversation\hspace{0pt}Message → Conversation\hspace{0pt}Session；图谱各表 → Course\hspace{0pt}Knowledge\hspace{0pt}Concept；状态信号、观察和快照 → Learner\hspace{0pt}State\hspace{0pt}Core \\
+Set\hspace{0pt}Null 置空 & 父对象删除后记录仍有价值 & Studio\hspace{0pt}Artifact → Workbench、File\hspace{0pt}System\hspace{0pt}Object；Conversation\hspace{0pt}Session → Workbench；Learner\hspace{0pt}State\hspace{0pt}Transition → Learner\hspace{0pt}Evidence \\
+由服务显式删除 & 跨多个分支、需要按顺序处理 & 删除课程空间、工作台和资源时，由服务在一个事务中按“先子后父”的顺序删除；Learning\hspace{0pt}Plan 的 previous\hspace{0pt}Plan\hspace{0pt}Id 先置空再删除 \\
+\bottomrule
+\end{tabular}
+\end{table}
+删除计划时，先把后继版本的 previousPlanId 置空，再删除该版本，其余版本不受影响。
+
+\textbf{唯一约束}　本子系统的数据大多由程序重复计算得到，唯一键的作用是让“再算一次”成为更新而不是新增，见表~\ref{tab:p-index}。
+
+\begin{table}[!htbp]\footnotesize
+\caption{主要唯一键}\label{tab:p-index}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2976\tablew}P{0.3214\tablew}P{0.0833\tablew}P{0.2976\tablew}@{}}
+\toprule
+\textbf{表} & \textbf{列} & \textbf{类型} & \textbf{用途} \\
+\midrule
+Learning\hspace{0pt}Event & idempotency\hspace{0pt}Key & 唯一 & 重复交付只保存一次 \\
+Learning\hspace{0pt}Event\hspace{0pt}Schema\hspace{0pt}Registry & (schema\hspace{0pt}Key, version, workspace\hspace{0pt}Id) & 唯一 & 规格版本不重复 \\
+Learning\hspace{0pt}Event\hspace{0pt}Sequence\hspace{0pt}Pattern & (workspace\hspace{0pt}Id, pattern\hspace{0pt}Key) & 唯一 & 同一模式更新而不重复 \\
+Learner\hspace{0pt}State\hspace{0pt}Core & (workspace\hspace{0pt}Id, scope) & 唯一 & 每个作用域一份学习状态 \\
+Learner\hspace{0pt}State\hspace{0pt}Signal & (learner\hspace{0pt}State\hspace{0pt}Core\hspace{0pt}Id, signal\hspace{0pt}Key) & 唯一 & 同一判断合并为一条 \\
+Learner\hspace{0pt}Observation & (learner\hspace{0pt}State\hspace{0pt}Core\hspace{0pt}Id, observation\hspace{0pt}Key) & 唯一 & 同一观察合并为一条 \\
+Learner\hspace{0pt}State\hspace{0pt}Snapshot\hspace{0pt}Version & (learner\hspace{0pt}State\hspace{0pt}Core\hspace{0pt}Id, version) & 唯一 & 版本号不重复，可据此发现并发写入 \\
+Learner\hspace{0pt}Profile\hspace{0pt}Candidate & (workspace\hspace{0pt}Id, candidate\hspace{0pt}Key) & 唯一 & 候选重新计算时更新原记录 \\
+Learner\hspace{0pt}Profile\hspace{0pt}Entity & (workspace\hspace{0pt}Id, entity\hspace{0pt}Key) & 唯一 & 条目重新归并时更新原记录 \\
+Saved\hspace{0pt}Memory & (workspace\hspace{0pt}Id, memory\hspace{0pt}Key) & 唯一 & 同一内容只记一次 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{范式分析}　除 JSON 列外，各表的非主属性完全依赖于主键且不存在传递依赖，满足第三范式。有意保留的冗余有三类：workspaceId 等归属键，如上所述；LearnerStateSignal 等明细表中的 workspaceId，由状态主体也能推出；快照类数据（状态快照、计划中的图谱快照和诊断报告），保存的是当时的内容，不随来源改变，不属于更新异常。
+
+\textbf{事务边界}　一次状态归并涉及主体、信号、观察、快照和变更五张表，在一个事务中完成。模型调用放在事务之外。事件写入与后续诊断不在同一事务，因为诊断耗时较长，且失败时不应回滚事件。
+
+\subsection{核心表数据字典}
+下面给出六张核心表的字段说明，其余表的字段见 5.2 节。类型一列中 S 为文本，I 为整数，F 为浮点数，T 为时间。
+
+\begin{table}[!htbp]\footnotesize
+\caption{LearningEvent 学习事件}\label{tab:d-event}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 事件标识 \\
+event\hspace{0pt}Type & S & 非空 & 事件类型，如 quiz.\hspace{0pt}answer\_submitted、flashcard.\hspace{0pt}reviewed \\
+event\hspace{0pt}Family & S & 非空 & 事件族，决定是否触发诊断 \\
+actor & S & 非空 & 执行者：学生、助手或系统 \\
+object\hspace{0pt}Type、object\hspace{0pt}Id & S & 可空 & 活动针对的对象 \\
+idempotency\hspace{0pt}Key & S & 唯一，可空 & 去重键，没有来源标识时为空 \\
+payload\hspace{0pt}Json & S & JSON & 活动原文与实际结果 \\
+cognitive\hspace{0pt}Signals\hspace{0pt}Json & S & JSON & 掌握、错误、困惑、求助等信号 \\
+diagnostic\hspace{0pt}Features\hspace{0pt}Json & S & JSON & 候选概念、难度、对话行为等特征 \\
+quality\hspace{0pt}Json & S & JSON & 可信度、完整度、质量得分与标记 \\
+confidence & F & 0–1 & 合成后的事件置信度 \\
+observed\hspace{0pt}At & T & 非空 & 活动发生时间，与保存时间分开 \\
+workspace\hspace{0pt}Id & S & 外键，非空 & 所属课程空间 \\
+workbench\hspace{0pt}Id、goal\hspace{0pt}Id & S & 外键，可空 & 所在工作台与学习目标 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{LearnerStateCore 学习状态}\label{tab:d-core}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 状态标识 \\
+scope & S & 与 workspace\hspace{0pt}Id 联合唯一 & workspace、workbench:标识 或 goal:标识 \\
+version & I & 默认 1 & 每次归并加一 \\
+summary & S & 非空 & 可阅读的概述 \\
+current\hspace{0pt}Position\hspace{0pt}Json & S & JSON & 当前学习位置 \\
+governance\hspace{0pt}Json & S & JSON & 治理设置与统计 \\
+last\hspace{0pt}Evidence\hspace{0pt}At & T & 可空 & 最近一次证据时间 \\
+user\hspace{0pt}Id & S & 外键，级联删除 & 所属学生 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{LearnerStateSignal 状态信号}\label{tab:d-signal}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 记录标识 \\
+signal\hspace{0pt}Key & S & 与状态主体联合唯一 & 层、维度与规范化取值 \\
+layer、dimension & S & 非空 & 所在层与维度 \\
+label、value & S & 非空 & 信号名称与内容 \\
+confidence & F & 0–1 & 置信度，合并时取较大值 \\
+status & S & 非空 & candidate、active 或 suppressed\_polluted \\
+evidence\hspace{0pt}Ids\hspace{0pt}Json & S & JSON & 支持它的证据标识 \\
+rationale & S & 非空 & 形成理由 \\
+first\hspace{0pt}Observed\hspace{0pt}At、last\hspace{0pt}Observed\hspace{0pt}At & T & 可空 & 首次与最近出现时间 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{LearnerStateTransition 状态变更}\label{tab:d-transition}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 变更标识 \\
+status & S & 非空 & pending 或 applied \\
+proposed\hspace{0pt}By & S & 非空 & 提出变更的构件 \\
+target\hspace{0pt}Dimension、operation & S & 非空 & 目标维度；merge、append 或 replace \\
+payload\hspace{0pt}Json & S & JSON & 变更内容 \\
+confidence、rationale & F、S & 非空 & 置信度与理由 \\
+evidence\hspace{0pt}Id & S & 外键，可空 & 依据的证据 \\
+applied\hspace{0pt}Version、applied\hspace{0pt}At & I、T & 可空 & 应用到的版本与时间 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{LearningPlan 学习计划}\label{tab:d-plan}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 计划版本标识 \\
+scope & S & 非空 & workspace、workbench 或 goal \\
+status & S & 非空 & active、paused、completed、superseded \\
+version & I & 默认 1 & 版本号 \\
+objective、rationale & S & 非空 & 目标与总体理由 \\
+constraints\hspace{0pt}Json & S & JSON & 学习约束：期限、可用时间等 \\
+milestones\hspace{0pt}Json、steps\hspace{0pt}Json & S & JSON & 阶段与步骤 \\
+evidence\hspace{0pt}Json、diagnostic\hspace{0pt}Report\hspace{0pt}Json & S & JSON & 采用的证据与诊断 \\
+candidate\hspace{0pt}Resources\hspace{0pt}Json & S & JSON & 推荐资料及定位 \\
+knowledge\hspace{0pt}Graph\hspace{0pt}Snapshot\hspace{0pt}Json & S & JSON & 生成时的图谱快照；另存正文、修订记录与反馈 \\
+constraint\hspace{0pt}Scores\hspace{0pt}Json & S & JSON & 先修、难度、证据等约束得分 \\
+revision\hspace{0pt}Count & I & 默认 0 & 在本版本内修改的次数 \\
+next\hspace{0pt}Step\hspace{0pt}Id & S & 可空 & 下一步 \\
+previous\hspace{0pt}Plan\hspace{0pt}Id & S & 外键，可空 & 前一版本 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{LearnerMemoryControl 记忆治理}\label{tab:d-control}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 记录标识 \\
+memory\hspace{0pt}Key & S & 非空 & 维度与规范化文本，截取前 80 个字符 \\
+action & S & 非空 & correct、downrank、freeze、delete、restore \\
+status & S & 非空 & active 或 inactive，同一键至多一条 active \\
+original\hspace{0pt}Text、corrected\hspace{0pt}Text & S & 非空 & 原文与更正后的内容 \\
+weight\hspace{0pt}Multiplier & F & 默认 1 & 权重系数，降权时默认 0.\hspace{0pt}4 \\
+reason、created\hspace{0pt}By & S & 非空 & 理由与操作者 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{设计核对}
+\subsection{需求与设计的对应}
+表~\ref{tab:p-trace}\ 逐项列出功能需求由哪些构件和表实现，以及对应的设计说明。非功能需求的设计措施见表~\ref{tab:p-quality}。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2353\tablew}P{0.1176\tablew}P{0.1294\tablew}P{0.2353\tablew}P{0.2824\tablew}@{}}
+\caption{功能需求追踪}\label{tab:p-trace}\\
+\toprule
+\textbf{功能需求} & \textbf{用例} & \textbf{构件} & \textbf{主要数据表} & \textbf{设计说明} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small 续表~\thetable\quad 功能需求追踪}\\
+\toprule
+\textbf{功能需求} & \textbf{用例} & \textbf{构件} & \textbf{主要数据表} & \textbf{设计说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+P-FR01 学习记录接收与去重 & UC29 & C-P1 & Learning\hspace{0pt}Event、Learner\hspace{0pt}Evidence & 图~\ref{fig:p_seq_collect}、表~\ref{tab:families} \\
+P-FR02 证据判定与画像展示 & UC19、UC29 & C-P2、C-P3、C-P4 & Learner\hspace{0pt}State\hspace{0pt}Signal、Learner\hspace{0pt}Profile\hspace{0pt}Entity & 算法~\ref{alg:diag}、算法~\ref{alg:kt}、图~\ref{fig:p_seq_portrait} \\
+P-FR03 画像与长期记忆治理 & UC20 & C-P4、C-P3 & Learner\hspace{0pt}Memory\hspace{0pt}Control、Saved\hspace{0pt}Memory & 图~\ref{fig:p_seq_control}、表~\ref{tab:controls} \\
+P-FR04 计划生成与证据复用 & UC21、UC25 & C-P5 & Learning\hspace{0pt}Plan、Learning\hspace{0pt}Run & 图~\ref{fig:p_seq_plan}、图~\ref{fig:p_ad_path}、算法~\ref{alg:beam} \\
+P-FR05 计划执行、推荐入口与反馈 & UC22 & C-P6 & Learning\hspace{0pt}Plan、Learning\hspace{0pt}Event & 图~\ref{fig:p_seq_step}、算法~\ref{alg:step} \\
+P-FR06 计划修订、冲突处理与回滚 & UC23 & C-P6 & Learning\hspace{0pt}Plan & 图~\ref{fig:p_seq_rollback}、图~\ref{fig:p_st_plan} \\
+\end{longtable}
+\endgroup
+\subsection{设计补充}
+第 3–5 章描述的是已经实现的设计。对照需求逐项核对代码时，发现下列内容尚未达到要求，这里给出现状和补充设计，以“※”编号。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2262\tablew}P{0.3929\tablew}P{0.3810\tablew}@{}}
+\caption{设计补充}\label{tab:p-gaps}\\
+\toprule
+\textbf{项目} & \textbf{现状} & \textbf{补充设计} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 设计补充}\\
+\toprule
+\textbf{项目} & \textbf{现状} & \textbf{补充设计} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{安全}}\\*
+※1 路由缺少登录与归属校验 & /\hspace{0pt}learning 与 /\hspace{0pt}mcl 两组路由只检查是否传入 workspace\hspace{0pt}Id，没有挂载 require\hspace{0pt}Auth 和归属校验；工作台侧的 /\hspace{0pt}studio、/\hspace{0pt}flashcards 等四组相同。 & 在路由注册处统一挂载，从请求中取 workspace\hspace{0pt}Id 后调用 require\hspace{0pt}Workspace\hspace{0pt}Access。画像属于敏感数据，应最先处理。 \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{判断的准确性}}\\*
+※2 事件可能重复计入 & 诊断只排除上一轮已采纳的事件。同一事件可能在 6 小时窗口内的第三轮再次被采纳，而此时先验已经包含它。 & 在事件上记录处理它的诊断报告标识，已采纳的不再参与。 \\
+※3 观察难以升级 & 观察的置信度上限为 0.\hspace{0pt}58，而治理升级的缺省阈值为 0.\hspace{0pt}62，反复出现的观察按缺省设置无法升级。 & 升级时按证据数量提高置信度，或把观察的升级阈值单列并设为低于 0.\hspace{0pt}58。 \\
+※4 约束得分为常量 & 模型主导的计划中，除资料依据外，难度、负担等约束得分是固定值，不反映计划内容。 & 用图谱约束路径的计算方法对生成的阶段重新评分；无法计算时不显示。 \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{学生的控制}}\\*
+※5 冻结的条目退出了使用 & 需求规定冻结是锁定已确认的值并继续使用，当前上下文适配器把冻结项与删除项一起去掉。 & 适配器只去掉删除项；冻结项以锁定的内容进入上下文，治理和诊断仍不得改写。 \\
+※6 部分治理动作没有入口 & 降权、冻结和恢复已有接口，但画像页的菜单只提供编辑、查看证据和删除。 & 在同一菜单中补充这三项，并提供已删除条目的列表以便恢复。 \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{计划的一致性}}\\*
+※7 回滚目标未校验 & 回滚只检查目标计划属于当前课程，没有检查它与当前计划是否属于同一版本链。 & 沿 previous\hspace{0pt}Plan\hspace{0pt}Id 查找，或比较目标标识，不属于同一计划时拒绝。 \\
+※8 修改阶段会重置进度 & 修改一个阶段后，步骤由阶段重新生成，已完成的步骤恢复为未开始。 & 按阶段标识把原有状态带到新步骤；只有被修改的阶段需要重新确认。 \\
+※9 多次写入不在同一事务 & 保存新版本与回滚都要先改旧版本、再写目标版本，两步没有放在事务中，中途失败时可能没有 active 计划。 & 两步放入同一事务。 \\
+※10 并发归并 & 应用变更时没有比较版本号，两个归并同时执行时后者可能覆盖前者。 & 更新时加上“版本等于读取时的版本”的条件，不满足则重新读取后再归并。 \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{可维护性}}\\*
+※11 未使用的规划辅助类 & Goal\hspace{0pt}Skill\hspace{0pt}Mapper\hspace{0pt}Service、Plan\hspace{0pt}Memory\hspace{0pt}Service、Step\hspace{0pt}Evidence\hspace{0pt}Grounding\hspace{0pt}Service、Resource\hspace{0pt}Planning\hspace{0pt}Profile\hspace{0pt}Service 已实现但没有被调用。 & 其中 Step\hspace{0pt}Evidence\hspace{0pt}Grounding\hspace{0pt}Service 可用于※4 的依据检查，其余确认不再需要后删除。 \\
+※12 计划事件未归类 & 事件族按类型前缀判定，learning\_plan 前缀没有登记，步骤状态和反馈事件被标为 unknown。 & 把该前缀登记为 planning 事件族，仍不触发诊断。 \\
+\end{longtable}
+\endgroup
+\subsection{小结}
+本子系统的设计沿着“事实、判断、状态、计划”逐层推进：事件保存事实，诊断给出带置信度的判断，学习状态以版本方式归并判断，计划依据状态和课程证据安排学习。每一层都能追溯到上一层，学生也可以在任何一层提出更正。与工作台子系统的协作集中在五个接口上，双方可以各自修改内部实现，而不影响对方。
+
+\section{参考资料}
+\noindent [1] 课程材料：《期末要求》《软件系统分析与设计课程实践要求》及“系统设计”部分课件。
+
+\noindent [2] 朱业鑫、于子强：Synapse Link 两个子系统的《软件需求规格说明书》（期中作业）。
+
+\noindent [3] 朱业鑫、于子强：Synapse Link 两个子系统的实验一至实验四报告。
+
+\noindent [4] Synapse-Link 项目可运行包：前后端源代码与 Prisma 数据模型文件。
+
+\noindent [5] Erich Gamma 等：《设计模式：可复用面向对象软件的基础》，机械工业出版社。
+
+\noindent [6] Corbett A. T., Anderson J. R.: Knowledge Tracing: Modeling the Acquisition of Procedural Knowledge. User Modeling and User-Adapted Interaction, 1994.
+
+\noindent [7] Pavlik P. I., Cen H., Koedinger K. R.: Performance Factors Analysis–A New Alternative to Knowledge Tracing. AIED, 2009.
+
+\noindent [8] Kahn A. B.: Topological Sorting of Large Networks. Communications of the ACM, 1962.
+
+\end{document}

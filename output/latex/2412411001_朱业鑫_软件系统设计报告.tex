@@ -1,0 +1,1746 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\usepackage{graphicx,array,longtable,booktabs,enumitem,caption,float}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\setCJKmainfont{Noto Serif CJK SC}[BoldFont={Noto Serif CJK SC Bold}]
+\setCJKsansfont{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\setCJKfamilyfont{zhhei}{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+\newcommand{\heiti}{\CJKfamily{zhhei}}
+\xeCJKDeclareCharClass{CJK}{"2460 -> "24FF, "2190 -> "21FF, "203B, "2264, "2265}
+
+\ctexset{
+  section       = {format=\raggedright\heiti\bfseries\zihao{3}, beforeskip=2ex plus .5ex, afterskip=1.2ex},
+  subsection    = {format=\raggedright\heiti\bfseries\zihao{4}, beforeskip=1.6ex plus .4ex, afterskip=.8ex},
+  subsubsection = {format=\raggedright\heiti\bfseries\zihao{-4}, beforeskip=1.2ex plus .3ex, afterskip=.6ex},
+}
+\captionsetup{font=small, labelsep=quad, skip=6pt}
+\setcounter{tocdepth}{2}
+\linespread{1.2}
+\setlength{\parskip}{0pt}
+% compact float placement: let text fill the space around figures instead of leaving gaps
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.9}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\setlength{\emergencystretch}{2em}
+\setlength{\LTpre}{.8ex}
+\setlength{\LTpost}{1ex}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newlength{\tablew}
+\pagestyle{empty}
+\usepackage{amsmath,amssymb}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\usepackage{listings}
+% ---- pseudocode in Chinese ----
+\renewcommand{\algorithmcfname}{算法}
+\SetAlgorithmName{算法}{算法}{算法目录}
+\SetKwInput{KwData}{输入}\SetKwInput{KwResult}{输出}
+\SetKwFor{ForEach}{对每个}{}{结束}
+\SetKwFor{While}{当}{时循环}{结束}\SetKwFor{For}{循环}{}{结束}
+\SetKwIF{If}{ElseIf}{Else}{若}{则}{否则若}{否则}{结束}
+\SetKwRepeat{Repeat}{重复}{直到}
+\SetKw{Return}{返回}\SetKw{Break}{跳出循环}\SetKw{Continue}{继续下一项}
+\SetAlFnt{\small}\SetAlCapFnt{\small}\SetAlCapNameFnt{\small}
+\SetAlgoCaptionSeparator{\quad}
+\setlength{\algomargin}{1.6em}
+\SetNlSty{textrm}{}{}
+\newcommand{\id}[1]{\textit{#1}}
+\newcommand{\fn}[1]{\textsf{#1}}
+\newcommand{\cm}[1]{\hfill{\footnotesize$\triangleright$ #1}}
+\DeclareMathOperator{\clamp}{clamp}
+% ---- interface listings ----
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible, keepspaces=true, breaklines=true,
+  frame=tb, framerule=.5pt, xleftmargin=.5em, xrightmargin=.5em, aboveskip=1ex, belowskip=1ex,
+  captionpos=t, showstringspaces=false, extendedchars=true, escapeinside={(*}{*)}}
+\renewcommand{\lstlistingname}{清单}
+% \fitprep{width fraction}{height/width} runs before a section heading that is followed by a figure:
+% it measures the space left on the page and sets \fignat -- the natural height, a shrunk height
+% (no less than 70 %) when the heading and figure nearly fit, or the natural height on a new page.
+% \fitfig{file}{width fraction}{caption}{label} then places the figure in reading order.
+\newlength{\fignat}\newlength{\figavail}\newlength{\figfull}
+\newif\iffigfloat
+\makeatletter
+\newcommand{\fitprep}[2]{%
+  \par\penalty-100
+  \setlength{\fignat}{#1\linewidth}\setlength{\fignat}{#2\fignat}%  natural height
+  \setlength{\figfull}{#2\linewidth}%                                height at full text width
+  \ifdim\figfull>.82\textheight \setlength{\figfull}{.82\textheight}\fi
+  \ifdim\fignat>\figfull \setlength{\fignat}{\figfull}\fi
+  \ifdim\pagegoal=\maxdimen \setlength{\figavail}{\textheight}%
+  \else \setlength{\figavail}{\dimexpr\pagegoal-\pagetotal\relax}\fi
+  \addtolength{\figavail}{-6\baselineskip}%
+  \figfloatfalse
+  \ifx\@deferlist\@empty\else \figfloattrue\fi%       keep figure order while one is waiting
+  \iffigfloat \setlength{\fignat}{\figfull}%
+  \else
+    \ifdim\figavail<.7\fignat
+      \setlength{\fignat}{\figfull}%
+      \newpage
+    \else
+      \ifdim\figavail<\figfull \setlength{\fignat}{\figavail}\else \setlength{\fignat}{\figfull}\fi
+    \fi
+  \fi}
+\makeatother
+\newcommand{\fitfig}[4]{%
+  \iffigfloat\begin{figure}[!tp]\else\begin{figure}[H]\fi
+  \centering
+  \includegraphics[width=\linewidth,height=\fignat,keepaspectratio]{#1}
+  \caption{#3}\label{#4}
+  \end{figure}}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\hypersetup{pdftitle={2412411001 朱业鑫 软件系统设计报告},pdfauthor={朱业鑫}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{38mm}
+{\heiti\bfseries\zihao{1} 软件系统设计报告\par}
+\vspace{14mm}
+{\heiti\zihao{3} Synapse Link 智能学习辅助平台\par}
+\vspace{5mm}
+{\heiti\zihao{3} 课程资源与智能学习工作台子系统\par}
+\vspace{32mm}
+{\zihao{4}\begin{tabular}{r@{\quad}l}
+学\qquad 生 & 朱业鑫\quad 2412411001\\[1.5ex]
+同组成员 & 于子强\quad 2428403041\\
+\end{tabular}\par}
+\vfill
+\begin{minipage}{.88\linewidth}
+{\heiti\bfseries 子系统摘要}\par\vspace{1.5ex}
+\setlength{\parindent}{2em}本子系统把课程资料加工成可定位、可检索的知识片段，在学习工作台中支持有依据的问答、须经学生批准的智能体任务和学习制品的生成，并保存练习、卡片复习与代码运行的真实结果。报告采用分层的模块化单体结构，将子系统划分为 9 个构件，给出构件接口、包图与构件图、设计类图、动态模型、主要算法和 33 张表的逻辑设计，并逐项核对了设计与需求、代码的对应关系。\par
+\end{minipage}
+\vspace*{18mm}
+\end{titlepage}
+{\small\linespread{1.08}\selectfont\tableofcontents}
+\clearpage
+\section{小组分工与协作}
+\subsection{成员与分工}
+Synapse Link 是面向高校学生的智能学习辅助平台，支持“整理课程资料、在学习现场理解与练习、根据学习表现调整后续安排”这一学习闭环。小组沿用需求阶段的划分，把平台分为两个子系统，每人完成一个子系统的架构设计、详细设计和数据库逻辑设计。平台的总体架构、公共构件和跨子系统接口由两人共同确定，在两份报告中保持一致，分工见表~\ref{tab:team}。
+
+\begin{table}[!htbp]\small
+\caption{小组成员与分工}\label{tab:team}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1429\tablew}P{0.1786\tablew}P{0.5000\tablew}P{0.1786\tablew}@{}}
+\toprule
+\textbf{成员} & \textbf{负责子系统} & \textbf{负责的设计内容} & \textbf{构件与数据表} \\
+\midrule
+朱业鑫\newline 2412411001 & 课程资源与智能学习工作台 & 账户与访问控制，资源目录与存储，知识索引与检索，音视频解析，工作台与上下文，智能体运行时，生成制品，学习实践，课程知识图谱。对应用例 UC01–UC18、UC24–UC28。 & C-W1–C-W9\newline 33 张表 \\
+于子强\newline 2428403041 & 学习画像与个性化规划 & 学习事件采集，诊断与知识追踪，学习状态，画像与记忆治理，规划引擎，计划生命周期。对应用例 UC19–UC23、UC29。 & C-P1–C-P6\newline 17 张表 \\
+两人共同 & 平台整体 & 体系结构风格与分层，总体包图和构件图，跨子系统接口①–⑤，平台支撑构件，部署与并发方案，全库的键、外键与删除策略约定。 & C-S1\newline 全库 50 张表 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{子系统协作}
+图~\ref{fig:boundary}\ 是需求阶段确定的功能分区与协作路径。设计阶段把其中五条交接路径落实为接口：四条是后端进程内的服务调用，第③条是前端页面路由。每条路径由提供方定义数据格式，由使用方处理失败，见表~\ref{tab:handoff}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/boundary.png}
+\caption{平台分工与核心协作路径}\label{fig:boundary}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{跨子系统交接的设计落实}\label{tab:handoff}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1294\tablew}P{0.1412\tablew}P{0.1647\tablew}P{0.2941\tablew}P{0.2706\tablew}@{}}
+\toprule
+\textbf{路径} & \textbf{调用方向} & \textbf{接口} & \textbf{传递的数据} & \textbf{失败处理} \\
+\midrule
+① 课程证据 & 规划 → 工作台 & ICourse\hspace{0pt}Evidence & 按资料范围检索片段、读取图谱、查询先修缺口。结果带资料标识、片段标识与定位。 & 规划侧捕获异常并按空结果继续，在计划中标明资料缺口。 \\
+② 活动记录 & 工作台 → 规划 & ILearning\hspace{0pt}Record & 作答、复习、代码运行、问答等已保存的事实，附原标识与实际结果。 & 工作台先保存事实再交付；交付失败只记日志，不回滚原结果。 \\
+③ 推荐入口 & 规划 → 工作台 & 页面路由 & 工作台标识与 resource\hspace{0pt}Id。 & 工作台打开前校验归属；资源失效时停留在工作台并提示。 \\
+④ 有效画像 & 工作台 → 规划 & ILearner\hspace{0pt}Context & 面向讲解、出题、生成等用途裁剪过的学习上下文，已套用学生的更正、降权和删除。 & 取不到时使用缺省上下文，问答与生成照常进行。 \\
+⑤ 计划候选 & 工作台 → 规划 & IPlan\hspace{0pt}Candidate & 学习目标、目标概念、概念数上限；返回计划候选与规划轨迹。 & 生成失败时当前计划不变。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+这里的“调用方向”是代码中的依赖方向，与需求阶段描述的数据流向不一定相同。例如课程证据由工作台流向规划侧，但由规划侧主动调用检索与图谱服务取得。
+
+\subsection{共同设计约定}
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{编号}　沿用需求阶段的用例（UC）、领域对象（D、V、S）和需求编号（W-FR、P-FR 等）。设计阶段新增构件编号 C-W1–C-W9、C-P1–C-P6 和公共构件 C-S1。
+\item \textbf{写入归属}　每张表有一个负责构件，由它规定结构和写入规则。跨子系统的业务写入必须经对方的服务完成，例如概念学习状态表 CourseKnowledgeLearnerState 随课程图谱归工作台侧，其中的掌握、薄弱与就绪估计由规划侧计算后经图谱接口写入。只有删除课程空间或工作台时，由删除流程直接清理两侧的从属记录。
+\item \textbf{归属键}　所有业务表都带课程空间标识 workspaceId，跨子系统调用必须传入该标识，查询条件必须包含它。
+\item \textbf{实现依据}　平台已经开发完成，两份报告由实现反推设计，类名、方法名、阈值和表结构以代码为准。凡是需求要求而当前实现没有做到的内容，以“※”标明为设计补充，并在 6.2 节集中列出，不与已实现的内容混写。
+\end{itemize}
+
+\section{设计概述}
+\subsection{设计目标与范围}
+本报告在需求规格说明书的基础上，给出课程资源与智能学习工作台子系统的体系结构设计、详细设计和数据库逻辑设计。子系统覆盖 23 个用例，从学生登录、导入资料开始，到在工作台中提问、生成学习制品、完成练习，再到把活动结果交给规划子系统。
+
+设计要解决四个主要问题：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{资料如何变成证据}　讲义、代码、网页和音视频格式各异，需要统一加工成带定位的知识片段，使问答、生成和图谱都能引用到原文的具体位置（C-W2–C-W4）。
+\item \textbf{模型如何在可控范围内工作}　问答只能使用学生允许的资料，智能体的写入动作须经学生批准，生成内容须经审查后才能成为制品（C-W5–C-W7）。
+\item \textbf{活动结果如何可信地保存}　练习、复习和代码运行的结果先作为事实保存，再交给规划侧分析，任何一侧失败都不影响另一侧（C-W8）。
+\item \textbf{课程结构如何形成}　从资料中抽取概念和先修关系，每一条都保留来源证据，供学习者浏览和规划侧排序（C-W9）。
+\end{itemize}
+
+\subsection{设计约束}
+\begin{table}[!htbp]\small
+\caption{设计约束及其影响}\label{tab:constraints}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1190\tablew}P{0.4643\tablew}P{0.4167\tablew}@{}}
+\toprule
+\textbf{方面} & \textbf{约束} & \textbf{对设计的影响} \\
+\midrule
+运行环境 & 单台 Linux 服务器部署主应用；向量化、视频分析等计算量大的服务可放在另一台主机，通过环境变量配置地址。 & 后端采用单进程模块化结构；外部能力一律经网关类访问。 \\
+技术栈 & 前端 React 19、Type\hspace{0pt}Script、Vite；后端 Node.\hspace{0pt}js、Express 5、Type\hspace{0pt}Script；Prisma 5 与 SQLite；Qdrant 向量库。 & 前后端共用 Type\hspace{0pt}Script 的类型写法；表结构以 Prisma 模型描述。 \\
+数据规模 & 个人学习场景，同一课程的资源元数据不超过 1000 条（需求中的性能前提）。 & 选用嵌入式数据库；写操作经单连接串行化。 \\
+外部服务 & 大模型、转写、沙箱、渲染等服务的可用性和响应时间不受本系统控制。 & 所有外部调用设超时；失败时降级或保留中间结果。 \\
+模型输出 & 大模型的输出不稳定，可能缺字段、超出范围或编造来源。 & 模型只产生候选，由程序校验结构和范围后才写库。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{设计原则}
+两个子系统遵守同样的五条原则，后文的构件划分和流程设计都可以对应到其中一条或几条。
+
+\begin{table}[!htbp]\small
+\caption{设计原则}\label{tab:principles}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-2\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1667\tablew}P{0.8333\tablew}@{}}
+\toprule
+\textbf{原则} & \textbf{含义} \\
+\midrule
+事实先于推断 & 学生的作答、复习和资料原件先落库，再触发分析。分析失败时事实仍在，可以重做。 \\
+单一写入者 & 学习状态、计划、制品等核心数据各有唯一的写入构件，其他构件只能提议或读取，避免多处修改造成不一致。 \\
+写操作可确认 & 智能体的写入动作须经学生批准，计划修改先给出建议，由学生确认后写入。 \\
+可降级 & 向量检索、重排、模型润色等增强能力不可用时，退回词法检索、规则结果或缺省上下文，并告诉学生当前结果的局限。 \\
+可回查 & 检索结果带来源定位，状态变更带证据标识和版本快照，生成与规划过程保留运行步骤。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{环境模型}
+图~\ref{fig:a_context}\ 给出系统与外部环境的边界。学生通过浏览器使用平台，普通操作采用 HTTP 与 JSON，问答和智能体任务采用 SSE 事件流逐段返回。维护人员通过部署脚本和健康检查接口运行平台。六类外部服务画成虚线框，它们不属于本系统，对应需求阶段的外部参与者。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/a_context.png}
+\caption{系统环境模型}\label{fig:a_context}
+\end{figure}
+外部服务只能由表~\ref{tab:external}\ 中列出的网关类访问，业务代码不直接拼接外部地址。更换服务商或服务停用时，改动限制在网关类内部。
+
+\begin{table}[!htbp]\footnotesize
+\caption{外部服务与访问方式}\label{tab:external}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1404\tablew}P{0.1930\tablew}P{0.2281\tablew}P{0.2281\tablew}P{0.2105\tablew}@{}}
+\toprule
+\textbf{外部服务} & \textbf{提供的能力} & \textbf{访问它的类} & \textbf{协议与实现} & \textbf{不可用时的处理} \\
+\midrule
+大模型服务 & 对话、流式回答、结构化 JSON 输出 & Ai\hspace{0pt}Model\hspace{0pt}Provider\hspace{0pt}Service & HTTPS；deepseek、openai、gemini、claude 四类提供方 & 按用途选择模型；未配置时返回规则结果或明确提示 \\
+检索增强服务 & 文本向量化、重排、向量存取 & Embedding\hspace{0pt}Service、Vector\hspace{0pt}Store\hspace{0pt}Service & HTTP；bge-m3、bge-reranker-v2-m3、Qdrant & 退回词法检索，结果中附提示 \\
+媒体解析服务 & 语音转写、字幕与关键帧、章节分析 & Video\hspace{0pt}Analysis\hspace{0pt}Service、Audio\hspace{0pt}Note\hspace{0pt}Service & HTTP 或本地进程；faster-whisper、Fun\hspace{0pt}ASR & 保留原件与已得到的转写，任务可重试 \\
+渲染与转换服务 & 演示文稿、动画、办公文档预览 & Studio\hspace{0pt}Render\hspace{0pt}Job\hspace{0pt}Service、Cloud\hspace{0pt}Convert\hspace{0pt}Service & HTTPS 或子进程；Presenton、Manim、Hyper\hspace{0pt}Frames & 保留源文件，仅渲染状态记为失败 \\
+代码执行服务 & 在容器中编译运行学生代码 & Code\hspace{0pt}Execution\hspace{0pt}Service & HTTP；Judge0 & 返回 502 与原因，不影响编辑器中的代码 \\
+网络资源服务 & 网页搜索与正文提取 & Resource\hspace{0pt}Discovery\hspace{0pt}Service、Web\hspace{0pt}Source\hspace{0pt}Extraction\hspace{0pt}Service & HTTPS；Exa、Tavily、直接抓取 & 搜索为空或抓取失败时提示，不创建资源 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{从需求模型到设计模型}
+需求阶段用边界类、控制类和实体类描述系统行为。设计阶段按表~\ref{tab:mapping}\ 的规则把它们转为可以实现的元素，编号保持不变，便于对照。
+
+\begin{table}[!htbp]\small
+\caption{需求模型元素与设计元素的对应}\label{tab:mapping}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2857\tablew}P{0.3214\tablew}P{0.3929\tablew}@{}}
+\toprule
+\textbf{需求模型元素} & \textbf{设计元素} & \textbf{本子系统示例} \\
+\midrule
+学习工作台页面、课程页、图谱页（边界类） & 前端页面与组件；接入层路由 & Workspace\hspace{0pt}Shell\hspace{0pt}Page、Workbench\hspace{0pt}Page、/\hspace{0pt}api/\hspace{0pt}files、/\hspace{0pt}api/\hspace{0pt}studio 等 \\
+任务协调、检索、解析等控制类 & 业务服务类，每个控制类对应一个或几个服务 & Knowledge\hspace{0pt}Indexing\hspace{0pt}Service、Workspace\hspace{0pt}Agent\hspace{0pt}V2Runtime、Studio\hspace{0pt}V2Service \\
+D 类持久对象 & 数据表，或表中的 JSON 文档 & File\hspace{0pt}System\hspace{0pt}Object、Knowledge\hspace{0pt}Chunk、Studio\hspace{0pt}Artifact \\
+V 类值对象 & 内存中的值对象，或表中的 JSON 片段 & V01 来源定位 → 片段的 locator；V02 资料范围 → Workspace\hspace{0pt}Agent\hspace{0pt}Runtime\hspace{0pt}Context\hspace{0pt}Control；V03 生成规格 → Studio\hspace{0pt}Generation\hspace{0pt}Context \\
+S 类协作服务 & 控制整个流程的服务类 & S01 → Knowledge\hspace{0pt}Search\hspace{0pt}Service；S02 → Workspace\hspace{0pt}Agent\hspace{0pt}V2Runtime；S03 → Studio\hspace{0pt}V2Service \\
+外部服务参与者 & 网关类 & Ai\hspace{0pt}Model\hspace{0pt}Provider\hspace{0pt}Service、Vector\hspace{0pt}Store\hspace{0pt}Service、Code\hspace{0pt}Execution\hspace{0pt}Service \\
+顺序图中的消息 & 接口操作或服务的公开方法 & search()、build\hspace{0pt}Capsule()、resume\hspace{0pt}Approval() \\
+状态图中的状态 & 状态字段的取值与转移条件 & Knowledge\hspace{0pt}Index\hspace{0pt}Job.\hspace{0pt}status、Studio\hspace{0pt}Render\hspace{0pt}Job.\hspace{0pt}status \\
+\bottomrule
+\end{tabular}
+\end{table}
+有两处转换不是一一对应。其一，需求中的“资源修订”是独立对象，设计中只有笔记保留逐次修订（WorkbenchNoteRevision），其他资料以内容散列 sourceHash 区分版本，因为 PDF、视频等原件导入后不在平台内编辑。其二，需求中的“智能体任务、动作提议、审批决定”是三个对象，设计中合并为一份任务状态文档，保存在会话记录的元数据里，使一次任务的全部进展能够整体保存和恢复。
+
+\section{体系结构设计}
+\subsection{体系结构风格的选择}
+候选方案的比较见表~\ref{tab:styles}。平台面向个人学习，并发量小，但一次学习活动会依次影响事件、诊断、学习状态和课程图谱，写入之间的关联多。因此选择\textbf{分层的模块化单体}：整个后端是一个进程，按层组织，业务服务层再按子系统和业务包划分。计算量大或需要隔离的能力（代码执行、向量化、转写）放在进程之外，以外部服务的形式接入。
+
+\begin{table}[!htbp]\footnotesize
+\caption{候选体系结构比较}\label{tab:styles}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1905\tablew}P{0.2619\tablew}P{0.2381\tablew}P{0.3095\tablew}@{}}
+\toprule
+\textbf{方案} & \textbf{结构} & \textbf{优点} & \textbf{对本平台的不足} \\
+\midrule
+分层的模块化单体（选用） & 一个后端进程，内部按层和业务包划分。跨包调用是函数调用，可以共用数据库事务。 & 部署简单；一次写入可在同一事务内完成；适合两人小组维护。 & 构件间没有进程隔离，需要靠包依赖规则约束；单进程内的计算任务会占用事件循环。 \\
+微服务 & 每个子系统或构件独立部署，经网络协作。 & 可独立扩容和发布。 & 学习状态、计划和图谱之间写入关联多，需要分布式事务或补偿；个人学习场景没有相应的负载。 \\
+以消息为中心的事件驱动 & 活动、诊断、画像经消息中间件串联。 & 生产者与消费者完全解耦。 & 需要额外部署中间件；学生作答后希望很快看到状态变化，异步链路过长。 \\
+前后端一体渲染 & 服务端直接输出页面。 & 首屏简单。 & 工作台有大量编辑器、拖拽与流式输出，交互状态主要在浏览器端，不适合。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+总体风格之下，个别构件的处理过程有自己的特点，采用了不同的局部风格，见表~\ref{tab:local-styles}。
+
+\begin{table}[!htbp]\small
+\caption{局部采用的体系结构风格}\label{tab:local-styles}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.2976\tablew}P{0.5238\tablew}@{}}
+\toprule
+\textbf{风格} & \textbf{用在哪里} & \textbf{选用理由} \\
+\midrule
+管道与过滤器 & 资料索引、视频分析、画像生成、计划生成 & 处理过程有固定的阶段顺序，每个阶段的输入输出明确，可以单独记录耗时、失败和降级结果。 \\
+仓库 & 课程图谱、学习状态 & 多个构件围绕同一份数据协作，经唯一的写入服务读写，数据本身带证据和版本。 \\
+解释器（决策循环） & 智能体运行时 & 每一步由模型给出决策，由程序检查并执行工具，观察结果再进入下一步，步骤数不能预先确定。 \\
+事件通知 & 学习活动 → 诊断 → 学习状态 & 活动保存后触发诊断。触发在进程内完成，以数据库中的事件表作为事实依据，不依赖消息中间件。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{分层结构}
+系统分为五层，见图~\ref{fig:a_layers}。上层只依赖相邻的下层，图中虚线箭头标出依赖方向和调用方式；各层的职责与约束见表~\ref{tab:layers}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/a_layers.png}
+\caption{系统分层结构}\label{fig:a_layers}
+\end{figure}
+\begin{table}[!htbp]\small
+\caption{各层职责与约束}\label{tab:layers}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1310\tablew}P{0.3929\tablew}P{0.4762\tablew}@{}}
+\toprule
+\textbf{层} & \textbf{包含内容} & \textbf{职责边界} \\
+\midrule
+表示层 & 页面、界面组件、界面状态、接口客户端 & 只经接口客户端访问后端；界面状态不作为业务数据的最终依据。 \\
+接入层 & 安全响应头、登录与归属校验、限流；11 组路由；参数校验与错误转换 & 不含业务规则；把请求转为服务调用，把结果和异常转为统一的响应。 \\
+业务服务层 & 两个子系统的 16 个业务包 & 承载全部业务规则；子系统之间只走①②④⑤对应的接口。 \\
+平台支撑层 & 模型接入、后台作业、运行记录、数据访问、健康检查 & 不了解业务含义；不反向调用业务服务，业务处理函数以注册方式传入。 \\
+数据层 & SQLite、文件目录、Qdrant 与外部服务 & 数据库保存事实，向量库只保存可重建的索引。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{包结构与依赖关系}
+图~\ref{fig:a_packages}\ 是全系统的包图。包之间的每条依赖都标注了构造型和用途：«use» 表示调用对方的服务，«access» 表示经协议或文件系统访问，«import» 表示引入代码库。依赖的具体含义见表~\ref{tab:pkg-deps}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/a_packages.png}
+\caption{系统总体包图}\label{fig:a_packages}
+\end{figure}
+\begin{table}[!htbp]\small
+\caption{顶层包之间的依赖}\label{tab:pkg-deps}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.3333\tablew}P{0.1190\tablew}P{0.5476\tablew}@{}}
+\toprule
+\textbf{依赖} & \textbf{构造型} & \textbf{用途} \\
+\midrule
+frontend → access & «access» & 通过 REST 与 SSE 访问后端，两侧没有代码依赖，仅共享数据格式。 \\
+access → learningspace、learnerplanning & «use» & 路由和控制器调用业务服务。账户与课程空间的简单增删改由控制器直接访问数据库，其余业务规则都放在服务中。 \\
+learningspace → learnerplanning & «use» & 交付活动记录②，读取学习上下文④，请求计划候选⑤。 \\
+learnerplanning → learningspace & «use» & 检索课程证据①、读取先修关系、为计划绑定或创建工作台。 \\
+两个子系统 → platform & «use» & 调用模型、提交后台作业、登记运行步骤、取得数据库连接。 \\
+learningspace → storage & «access» & 读写原件和生成文件，路径由存储服务生成，业务侧只保存 storage\hspace{0pt}Key。 \\
+platform → @prisma/\hspace{0pt}client & «import» & 引入数据访问库，类型随 Prisma 模型生成。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+两个子系统包之间存在双向依赖，这是学习闭环决定的：活动影响画像，画像又影响下一次活动。设计上把双向依赖限制在五个接口之内，并要求运行时的调用链不成环：交付活动记录②时，规划侧只写入自己的状态、更新图谱中的概念估计，不会反过来调用问答、生成或实践构件。
+
+实现中的包是按服务文件的职责归并得到的逻辑包，业务服务目前集中放在 backend/src/services 目录下，其中智能体、制品和规划的部分代码已有独立子目录。
+
+\subsection{平台构件图}
+图~\ref{fig:a_components}\ 从运行时协作的角度给出主要构件及其接口。圆形表示提供的接口，半圆表示需要的接口，两者相接表示装配关系。前端只依赖 IHttpApi；API 接入构件把请求分派给两个子系统；子系统之间以①②④⑤四个接口相连；所有外部能力都经平台支撑构件和网关类取得。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/a_components.png}
+\caption{平台构件图}\label{fig:a_components}
+\end{figure}
+\subsection{本子系统的包与构件}
+\subsubsection{包结构}
+工作台子系统分为 10 个业务包，见图~\ref{fig:w_packages}。图中每条依赖都注明了用途，虚线框表示规划子系统。为保持可读，图中只画主要依赖，完整依赖见表~\ref{tab:w-pkg}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_packages.png}
+\caption{课程资源与智能学习工作台子系统包图}\label{fig:w_packages}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{子系统包说明与依赖}\label{tab:w-pkg}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1429\tablew}P{0.1786\tablew}P{0.3333\tablew}P{0.3452\tablew}@{}}
+\toprule
+\textbf{包} & \textbf{职责} & \textbf{主要内容} & \textbf{依赖的业务包} \\
+\midrule
+account & 账户与访问控制 & 会话签名、口令散列、归属校验 & 无 \\
+resource & 资源目录与存储 & 目录树、上传、预览、网页导入、笔记修订 & knowledge（登记索引） \\
+knowledge & 知识索引与检索 & 正文提取、切分、索引、混合检索 & resource、media \\
+media & 媒体解析 & 视频分析、录音笔记、资料结构理解 & resource、knowledge \\
+workbench & 工作台现场 & 现场状态、资源绑定、上下文组装 & knowledge、media \\
+conversation & 课程会话 & 会话与消息、课程问答 & knowledge、resource \\
+agent & 智能体 & 决策循环、工具执行、审批 & studio、workbench、knowledge、graph、resource \\
+studio & 生成制品 & 模板、生成、审查、保存、渲染 & workbench、knowledge、practice、resource \\
+practice & 学习实践 & 卡片复习、代码运行、判分 & 规划侧 event、diagnosis \\
+graph & 课程知识图谱 & 概念抽取、关系维护、先修推理 & knowledge、workbench \\
+\bottomrule
+\end{tabular}
+\end{table}
+各包按使用关系自上而下分为三组：conversation、agent、studio 直接面向学生的任务；graph、workbench、practice 提供某一类学习对象；knowledge、media、resource 负责资料本身。依赖大体由上指向下，有两处例外需要说明：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{resource 与 knowledge 互相依赖}　资料保存后要登记索引，索引时又要读取原件。前者只调用 enqueueFile 登记任务，不等待结果；后者只使用存储服务的读操作。两个方向的调用分处不同的时刻，不会形成调用环。
+\item \textbf{knowledge 与 media 互相依赖}　视频转写要写成片段，重建索引时又要取得已有的分析结果。两者通过片段存储和分析结果这两个窄接口交互。
+\end{itemize}
+
+\subsubsection{构件划分}
+图~\ref{fig:w_components}\ 是子系统构件图，9 个构件与包基本对应，其中工作台与课程会话合为 C-W5。C-W1 的两个接口由接入层使用，因此没有画出内部的使用者。各构件提供和需要的接口见表~\ref{tab:w-comp}。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{longtable}{@{}P{0.0833\tablew}P{0.1786\tablew}P{0.2619\tablew}P{0.3095\tablew}P{0.1667\tablew}@{}}
+\caption{构件与接口}\label{tab:w-comp}\\
+\toprule
+\textbf{编号} & \textbf{构件} & \textbf{提供的接口} & \textbf{需要的接口} & \textbf{实现的用例} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small 续表~\thetable\quad 构件与接口}\\
+\toprule
+\textbf{编号} & \textbf{构件} & \textbf{提供的接口} & \textbf{需要的接口} & \textbf{实现的用例} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+C-W1 & 账户与访问控制 & IAuth\hspace{0pt}Session、IAccess\hspace{0pt}Guard & IPrisma & UC01、UC02 \\
+C-W2 & 资源目录与存储 & IResource\hspace{0pt}Catalog、IFile\hspace{0pt}Storage & IIndex\hspace{0pt}Queue、IPrisma & UC03、UC04 \\
+C-W3 & 知识索引与检索 & IKnowledge\hspace{0pt}Index、IKnowledge\hspace{0pt}Search、IIndex\hspace{0pt}Queue、IChunk\hspace{0pt}Store & IFile\hspace{0pt}Storage、IMedia\hspace{0pt}Analysis & UC05、UC25 \\
+C-W4 & 媒体解析 & IMedia\hspace{0pt}Analysis & IResource\hspace{0pt}Catalog、IChunk\hspace{0pt}Store、IJob\hspace{0pt}Queue、IModel\hspace{0pt}Provider & UC06 \\
+C-W5 & 工作台与上下文 & IWorkbench\hspace{0pt}Catalog、IWorkbench\hspace{0pt}Context & IKnowledge\hspace{0pt}Search、IMedia\hspace{0pt}Analysis、④ & UC07–UC09 \\
+C-W6 & 智能体运行时 & 由接入层直接调用 & IKnowledge\hspace{0pt}Search、ICourse\hspace{0pt}Graph、IStudio\hspace{0pt}Generation、IWorkbench\hspace{0pt}Catalog & UC10、UC11 \\
+C-W7 & 生成制品 & IStudio\hspace{0pt}Generation & IWorkbench\hspace{0pt}Context、IFlashcard\hspace{0pt}Deck、IResource\hspace{0pt}Catalog、④⑤ & UC12、UC13、UC26 \\
+C-W8 & 学习实践 & IFlashcard\hspace{0pt}Deck & ICode\hspace{0pt}Sandbox、IModel\hspace{0pt}Provider、② & UC14–UC16、UC27 \\
+C-W9 & 课程知识图谱 & ICourse\hspace{0pt}Graph & IKnowledge\hspace{0pt}Index、IModel\hspace{0pt}Provider & UC17、UC18、UC25 \\
+\end{longtable}
+\endgroup
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_components.png}
+\caption{课程资源与智能学习工作台子系统构件图}\label{fig:w_components}
+\end{figure}
+构件按“变化的原因”划分：资料格式增加时只改 C-W2 和 C-W3，新增制品类型时只在 C-W7 注册模板和生成器，更换代码沙箱只影响 C-W8。C-W3 是被依赖最多的构件，因此它的检索接口只返回统一的命中结构，不暴露词法检索、向量检索等内部过程。
+
+\subsection{接口设计}
+\subsubsection{构件接口}
+构件图中的接口以 I 开头命名，是设计层面的契约。实现中没有单独声明 TypeScript interface，而是由服务类的公开方法直接承担，并以单例对象导出。表~\ref{tab:w-ifaces}\ 给出接口与实现类、操作的对应关系。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1905\tablew}P{0.2619\tablew}P{0.5476\tablew}@{}}
+\caption{构件接口与实现类}\label{tab:w-ifaces}\\
+\toprule
+\textbf{接口} & \textbf{实现类} & \textbf{主要操作} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 构件接口与实现类}\\
+\toprule
+\textbf{接口} & \textbf{实现类} & \textbf{主要操作} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+IAuth\hspace{0pt}Session & auth\hspace{0pt}Session\hspace{0pt}Service & create(user\hspace{0pt}Id)、resolve(cookie)、destroy(cookie)、destroy\hspace{0pt}User\hspace{0pt}Sessions(user\hspace{0pt}Id) \\
+IAccess\hspace{0pt}Guard & auth、ownership（中间件） & require\hspace{0pt}Auth、require\hspace{0pt}Workspace\hspace{0pt}Access、require\hspace{0pt}Workbench\hspace{0pt}Access \\
+IResource\hspace{0pt}Catalog & File\hspace{0pt}System\hspace{0pt}Service & get\hspace{0pt}File\hspace{0pt}Tree、handle\hspace{0pt}Uploaded\hspace{0pt}File、create\hspace{0pt}Folder、move\hspace{0pt}Node、copy\hspace{0pt}Node、delete\hspace{0pt}Node、save\hspace{0pt}File\hspace{0pt}Content、save\hspace{0pt}Generated\hspace{0pt}Content、list\hspace{0pt}Resources \\
+IFile\hspace{0pt}Storage & Local\hspace{0pt}Storage\hspace{0pt}Service & save\hspace{0pt}Uploaded\hspace{0pt}File、save\hspace{0pt}Text\hspace{0pt}File、read\hspace{0pt}Text\hspace{0pt}File、get\hspace{0pt}File\hspace{0pt}Stream、delete\hspace{0pt}File \\
+IIndex\hspace{0pt}Queue & Knowledge\hspace{0pt}Index\hspace{0pt}Queue\hspace{0pt}Service & start()、enqueue\hspace{0pt}File(input)、stats() \\
+IKnowledge\hspace{0pt}Index & Knowledge\hspace{0pt}Indexing\hspace{0pt}Service & index\hspace{0pt}File、index\hspace{0pt}Workspace(force)、get\hspace{0pt}Latest\hspace{0pt}Status、list\hspace{0pt}Jobs \\
+IChunk\hspace{0pt}Store & Document\hspace{0pt}Chunk\hspace{0pt}Store & replace\hspace{0pt}File\hspace{0pt}Chunks、list\hspace{0pt}File\hspace{0pt}Chunks、get\hspace{0pt}Chunk\hspace{0pt}By\hspace{0pt}Id、search\hspace{0pt}By\hspace{0pt}Terms \\
+IKnowledge\hspace{0pt}Search & Knowledge\hspace{0pt}Search\hspace{0pt}Service & search(input): Knowledge\hspace{0pt}Search\hspace{0pt}Result[] \\
+IMedia\hspace{0pt}Analysis & Video\hspace{0pt}Analysis\hspace{0pt}Service & get\hspace{0pt}Analysis、enqueue\hspace{0pt}Analysis、cancel\hspace{0pt}Analysis、index\hspace{0pt}Stored\hspace{0pt}Analysis \\
+IWorkbench\hspace{0pt}Catalog & Workbench\hspace{0pt}Service & list\hspace{0pt}By\hspace{0pt}Workspace、get\hspace{0pt}By\hspace{0pt}Id、create、save\hspace{0pt}State、reorder\hspace{0pt}Resources、clone、delete \\
+IWorkbench\hspace{0pt}Context & Workbench\hspace{0pt}Context\hspace{0pt}Service & build\hspace{0pt}Capsule(request): \{ capsule, policy, prompt\hspace{0pt}Preview, trace \} \\
+IStudio\hspace{0pt}Generation & Studio\hspace{0pt}V2Service & list\hspace{0pt}Templates、recommend、generate、list\hspace{0pt}Artifacts \\
+IFlashcard\hspace{0pt}Deck & Flashcard\hspace{0pt}Service & create\hspace{0pt}Deck、get\hspace{0pt}Deck、due\hspace{0pt}Cards、review\hspace{0pt}Card、explain\hspace{0pt}Card \\
+ICode\hspace{0pt}Sandbox & Code\hspace{0pt}Execution\hspace{0pt}Service & supported\hspace{0pt}Languages、run(input)、run\hspace{0pt}Tests(input) \\
+ICourse\hspace{0pt}Graph & Course\hspace{0pt}Knowledge\hspace{0pt}Graph\hspace{0pt}Service 等 & get\hspace{0pt}Graph、upsert\hspace{0pt}Concept、upsert\hspace{0pt}Relation、bind\hspace{0pt}Concept、get\hspace{0pt}Prerequisite\hspace{0pt}Gaps \\
+IModel\hspace{0pt}Provider & Ai\hspace{0pt}Model\hspace{0pt}Provider\hspace{0pt}Service & chat、chat\hspace{0pt}Stream、json、is\hspace{0pt}Configured \\
+IJob\hspace{0pt}Queue & Background\hspace{0pt}Job\hspace{0pt}Service & register(type, handler)、enqueue、get、cancel \\
+\end{longtable}
+\endgroup
+\subsubsection{对外接口}
+前端经 HTTP 访问后端，统一前缀为 /api。请求与响应采用 JSON，文件上传采用 multipart/form-data，流式回答采用 SSE。表~\ref{tab:w-rest}\ 按路由组列出本子系统的接口。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{longtable}{@{}P{0.1667\tablew}P{0.0833\tablew}P{0.5833\tablew}P{0.1667\tablew}@{}}
+\caption{对外接口分组}\label{tab:w-rest}\\
+\toprule
+\textbf{路由组} & \textbf{端点数} & \textbf{主要操作} & \textbf{构件} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{@{}l}{\small 续表~\thetable\quad 对外接口分组}\\
+\toprule
+\textbf{路由组} & \textbf{端点数} & \textbf{主要操作} & \textbf{构件} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+/\hspace{0pt}auth & 6 & POST register、login、logout；GET me；PUT profile、password & C-W1 \\
+/\hspace{0pt}workspaces & 6 & 课程空间的查询、创建、修改、复制、删除 & C-W1 \\
+/\hspace{0pt}files & 38 & POST upload、import-url、discover-sources；GET tree、preview、content；PUT content；POST revisions/\hspace{0pt}revert；视频分析的查询、重试与取消 & C-W2、C-W4 \\
+/\hspace{0pt}workbenches & 10 & 工作台增删改查、clone、move、resource-order；PUT :id/\hspace{0pt}state 保存现场 & C-W5 \\
+/\hspace{0pt}workbench-table & 6 & 工作台列表的自定义属性与取值 & C-W5 \\
+/\hspace{0pt}ai & 5 & POST chat、chat/\hspace{0pt}stream（SSE）；GET models；POST note-edit & C-W5 \\
+/\hspace{0pt}studio & 15 & GET templates、artifacts；POST generate、judge-quiz、code-lab/\hspace{0pt}run-tests；render-jobs 的提交、查询与重试 & C-W7、C-W8 \\
+/\hspace{0pt}flashcards & 6 & GET decks、due；POST cards/\hspace{0pt}:id/\hspace{0pt}review、cards/\hspace{0pt}:id/\hspace{0pt}explain & C-W8 \\
+/\hspace{0pt}audio-notes & 5 & 录音的创建、分片上传、结束与分析结果 & C-W4 \\
+/\hspace{0pt}learning（部分） & — & knowledge/\hspace{0pt}index、search、graph；terminal/\hspace{0pt}chat/\hspace{0pt}stream、terminal/\hspace{0pt}approval；runs/\hspace{0pt}:id；readiness & C-W3、C-W6、C-W9 \\
+\end{longtable}
+\endgroup
+\textbf{SSE 事件}　工作台助手依次发送 meta（资料范围与来源）、若干 delta（增量文本）、可能的 replace（修正稿）和 done（完整回答与引用）；智能体任务发送 status、ui\_event、approval\_required 和 final。前端按事件类型更新界面，连接中断时以已保存的会话消息为准。
+
+\subsubsection{跨子系统接口}
+清单~\ref{lst:contracts}\ 给出四个进程内接口的签名，第③条是页面路由，以查询参数 resourceId 指定要打开的资料。前置条件、返回约定和重复调用的行为见表~\ref{tab:contract-rules}。
+
+\begin{lstlisting}[float=!htbp,caption={跨子系统接口签名（省略部分可选字段）},label={lst:contracts}]
+// (*①*) ICourseEvidence: (*工作台侧提供，规划侧使用*)
+knowledgeSearchService.search(input: {
+  workspaceId: string; query: string; fileIds?: string[];
+  limit?: number; requireDiversity?: boolean; candidateLimit?: number;
+}): Promise<KnowledgeSearchResult[]>;   // chunkId, fileObjectId, score, metadata ...
+courseKnowledgeReasoningService.getPrerequisiteGaps(input: {
+  workspaceId: string; conceptIds?: string[];
+}): Promise<{ targetConcept; prerequisite; readiness; weakness; relationWeight; gapScore }[]>;
+
+// (*②*) ILearningRecord: (*规划侧提供，工作台侧使用*)
+learningEventCollectionService.collect(input: {
+  workspaceId: string; workbenchId?: string; goalId?: string; eventType: LearningEventType;
+  object?: { type; id; title };
+  interaction?: { messageId; userText; hintUsed; answerCorrect; score; ... };
+  source?: { component; route; clientEventId }; confidence?: number; observedAt?: Date;
+}): Promise<LearningEvent>;
+
+// (*④*) ILearnerContext: (*规划侧提供，工作台侧使用*)
+learnerStateContextAdapter.build(input: {
+  workspaceId: string; workbenchId?: string; goalId?: string; tokenBudget?: number;
+  audience?: 'general' | 'tutor' | 'planner' | 'quiz' | 'flashcard' | 'studio' | 'reflection';
+}): Promise<{ summary; promptContext; learningSignals; guardrails; provenance }>;
+
+// (*⑤*) IPlanCandidate: (*规划侧提供，工作台侧使用*)
+knowledgeGraphPlanningAgentService.plan(input: {
+  workspaceId: string; workbenchId?: string; goalId?: string;
+  objective?: string; targetConcepts?: string[]; maxConcepts?: number;
+}): Promise<LearningPlan & { planningTrace }>;
+\end{lstlisting}
+
+\begin{table}[!htbp]\footnotesize
+\caption{跨子系统接口约定}\label{tab:contract-rules}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.0714\tablew}P{0.3095\tablew}P{0.3333\tablew}P{0.2857\tablew}@{}}
+\toprule
+\textbf{接口} & \textbf{前置条件} & \textbf{后置条件} & \textbf{副作用与重复调用} \\
+\midrule
+① & workspace\hspace{0pt}Id 必填；file\hspace{0pt}Ids 给出时只在这些资料中检索。 & 返回按得分排序的片段或缺口，可以为空；不抛出“无结果”异常。 & 只读，可重复调用。 \\
+② & 事实已保存；workspace\hspace{0pt}Id 与 event\hspace{0pt}Type 必填；有原消息或客户端标识时必须传入。 & 返回事件记录；相同标识再次交付返回原事件。 & 以 idempotency\hspace{0pt}Key 去重。镜像、序列识别和诊断失败不影响返回。 \\
+③ & 工作台与资源属于当前用户。 & 打开工作台并定位到资源；步骤进度不变。 & 只改变前端位置。 \\
+④ & workspace\hspace{0pt}Id 必填；audience 决定裁剪方式。 & 返回摘要、提示文本、分类信号、使用约束和来源版本；默认按 1600 的长度预算截断提示文本。 & 首次调用时会为课程建立空的学习状态，除此之外只读。 \\
+⑤ & 课程空间存在；没有给出目标时取当前学习目标。 & 返回候选计划，状态与版本字段齐全，但\textbf{尚未保存}。 & 保存由计划生命周期构件单独完成。目标概念在图谱中不存在时会补建概念。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{部署设计}
+部署结构见图~\ref{fig:a_deploy}，各节点承担的内容见表~\ref{tab:nodes}。学生只能访问生产网关，后端端口不对外开放。学生提交的代码只在 Docker 容器中运行，不进入后端进程。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/a_deploy.png}
+\caption{系统部署图}\label{fig:a_deploy}
+\end{figure}
+\begin{table}[!htbp]\small
+\caption{部署节点}\label{tab:nodes}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2143\tablew}P{0.5595\tablew}P{0.2262\tablew}@{}}
+\toprule
+\textbf{节点} & \textbf{承担的内容} & \textbf{访问方式} \\
+\midrule
+学生终端 & 浏览器，加载前端单页应用 & — \\
+生产网关进程 & 提供前端静态文件；把 /\hspace{0pt}api 与 /\hspace{0pt}health 转发到后端；检查静态路径不越界，后端不可达时返回 502 & 对外 8080 端口 \\
+后端进程 & Express 应用、业务服务、后台作业与索引队列，启动渲染子进程 & 仅监听本机 3001 端口 \\
+SQLite 与文件目录 & 与后端同机，经文件系统访问；备份时两者必须取自同一时刻 & 本机文件 \\
+Docker 引擎 & Judge0 的服务与工作容器，及其 Postgre\hspace{0pt}SQL、Redis & 本机 2358 端口 \\
+模型与检索服务主机 & 向量化与重排、Qdrant、视频分析、课程图谱抽取 & 地址由环境变量配置 \\
+第三方云服务 & 大模型、网络搜索、演示文稿生成、文档转换 & HTTPS 与密钥 \\
+\bottomrule
+\end{tabular}
+\end{table}
+所有服务地址、密钥和超时时间都由环境变量给出，不写入代码或数据库。前端与后端经同一网关访问，浏览器中的登录 Cookie 因此属于同源请求。
+
+\subsection{进程与并发设计}
+后端是单个 Node.js 进程，请求处理、作业和队列都在同一个事件循环中交替执行，见图~\ref{fig:a_runtime}。长任务不在请求内等待，而是登记后立即返回标识，由前端查询进度。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/a_runtime.png}
+\caption{后端进程内的并发结构}\label{fig:a_runtime}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{异步执行方式}\label{tab:async}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2386\tablew}P{0.1818\tablew}P{0.2216\tablew}P{0.1648\tablew}P{0.1932\tablew}@{}}
+\toprule
+\textbf{机制} & \textbf{用于} & \textbf{并发与重试} & \textbf{状态保存在} & \textbf{进程重启后} \\
+\midrule
+Background\hspace{0pt}Job\hspace{0pt}Service & 视频分析、录音转写、资料结构理解 & 最多 2 个并行；失败 3 s 后重试，默认至多 3 次 & 内存；结果写入资源元数据 & 作业丢失，心跳超时后标为中断，可手动重试 \\
+Knowledge\hspace{0pt}Index\hspace{0pt}Queue\hspace{0pt}Service & 资料索引 & 每 2 s 轮询，逐条处理 & 数据库 & 超过 30 min 未更新的任务重新排队 \\
+Studio\hspace{0pt}Render\hspace{0pt}Job\hspace{0pt}Service & 制品渲染 & 创建后异步执行，子进程超时终止 & 数据库 & 未完成的任务需手动重试 \\
+Mcl\hspace{0pt}Orchestrator & 计划生成 & 每个请求一个异步运行 & 数据库（运行与步骤） & 运行停留在 running，需重新发起 \\
+Course\hspace{0pt}Graph\hspace{0pt}Build\hspace{0pt}Job\hspace{0pt}Service & 课程图谱构建 & 按文件顺序处理 & 内存 & 进度丢失，已写入的概念保留 \\
+\bottomrule
+\end{tabular}
+\end{table}
+SQLite 采用 WAL 模式，读操作不阻塞写操作。连接数限制为 1，写操作在连接上排队，忙等待上限为 30 秒；连接超时由 withPrismaRetry 重试 4 次，等待时间从 150 毫秒起逐次加倍。需要保持一致的多表写入放在同一个事务中，事务内不调用模型或网络服务，避免长时间占用连接。
+
+\subsection{质量属性的实现}
+需求规格说明书提出的五项非功能需求由架构中的下列机制支持。
+
+\begin{table}[!htbp]\small
+\caption{非功能需求的设计措施}\label{tab:w-quality}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2143\tablew}P{0.5952\tablew}P{0.1905\tablew}@{}}
+\toprule
+\textbf{非功能需求} & \textbf{设计措施} & \textbf{相关构件} \\
+\midrule
+W-NFR01 性能 & 列表与现场读取只查数据库，不调用模型；为资源路径、片段、任务状态建立索引；长任务登记后立即返回。 & C-W2、C-W3、C-W5、C-S1 \\
+W-NFR02 访问控制与隐私 & Cookie 携带签名的会话标识；中间件校验登录与归属；查询以 workspace\hspace{0pt}Id 限定范围；向量检索附加课程过滤条件；上下文按策略裁剪后才发送给模型。 & C-W1、C-W3、C-W5 \\
+W-NFR03 执行隔离 & 学生代码只在 Judge0 容器中运行，限制源码长度、输入长度、时间和用例数；渲染放在带超时的子进程中。 & C-W8、C-W7 \\
+W-NFR04 可恢复与可追溯 & 索引和渲染任务状态入库；智能体每一步保存检查点；片段带定位，制品带来源、审查结论和运行轨迹；笔记保存逐次修订。 & C-W3、C-W6、C-W7、C-W2 \\
+W-NFR05 可运维 & System\hspace{0pt}Health\hspace{0pt}Service 汇总各项能力；降级原因写入任务记录并返回前端；向量索引可由片段重建。 & C-S1、C-W3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+性能需求中的 P95 响应时间须在固定设备上实测，本报告只给出设计措施，不给出未经测量的数值。
+
+\section{详细设计}
+本章按构件展开。每个构件先给出设计类图和类说明，再用顺序图、状态图或活动图说明关键过程，核心算法给出公式和伪代码。类图中只画出理解设计所需的属性和操作；标注“（C-W3）”等编号的类属于其他构件，仅表示协作关系。顺序图的生命线和个别数据类型较长时，省略 Learner、WorkspaceAgent 等公共前缀。
+
+\subsection{C-W1 账户与访问控制}
+该构件负责确认“是谁在访问”和“能否访问这个课程”。图~\ref{fig:w_cls_auth}\ 中，authController 处理登录、注册和资料修改，authSessionService 签发和校验会话，auth 中间件在进入业务控制器之前完成拦截。各类的职责见表~\ref{tab:w1-cls}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_auth.png}
+\caption{账户与访问控制类图}\label{fig:w_cls_auth}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{账户与访问控制类说明}\label{tab:w1-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+auth\hspace{0pt}Controller & 控制 & 处理注册、登录、退出、修改资料和口令。登录失败不区分账号不存在与口令错误，避免泄露账号是否存在。 \\
+auth\hspace{0pt}Session\hspace{0pt}Service & 控制 & 会话保存在内存，默认有效期 7 天。Cookie 的值为“会话标识.\hspace{0pt}签名”，签名采用 HMAC-SHA256。 \\
+auth、ownership & 控制 & require\hspace{0pt}Auth 从 Cookie 恢复用户；require\hspace{0pt}Workspace\hspace{0pt}Access 与 require\hspace{0pt}Workbench\hspace{0pt}Access 比较对象归属。 \\
+rate\hspace{0pt}Limit & 控制 & 固定窗口计数：登录 10 分钟 10 次，注册 1 小时 5 次；超限返回 429 和 Retry-After。 \\
+password & 工具 & 用 scrypt 和 16 字节随机盐生成 64 字节散列，比较时使用耗时固定的比较函数。 \\
+App\hspace{0pt}Error & 工具 & 携带状态码、错误码和可否展示的标志，由 error\hspace{0pt}Handler 统一转换为响应。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+登录与访问校验的过程见图~\ref{fig:w_seq_login}。消息 1–3 先做限流计数，超限直接返回，不再查询数据库。消息 4–10 取出用户、比对口令，通过后建立会话并写入带签名的 Cookie；Cookie 设置 HttpOnly 与 SameSite=Lax，页面脚本读不到会话标识。消息 11–16 是之后每次访问的过程：中间件先还原会话，再查询课程空间的所有者，三种失败分别返回 401、404 和 403，只有全部通过才调用 next() 进入业务控制器。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_login.png}
+\caption{登录与访问校验顺序图}\label{fig:w_seq_login}
+\end{figure}
+\textbf{设计取舍}　会话放在内存里，省去一次数据库读写，但后端重启后所有用户需要重新登录。对单机部署的学习平台，这一代价可以接受；若以后部署多个后端实例，应把会话移到共享存储中。
+
+\subsection{C-W2 资源目录与存储}
+该构件管理课程空间中的文件夹和文件。图~\ref{fig:w_cls_resource}\ 中，FileSystemService 维护目录树和元数据，LocalStorageService 保存原件，两者以 storageKey 关联。文件夹、资料、笔记和生成的制品文件都用同一张 FileSystemObject 表表示，以 nodeType、resourceType 和 origin 区分，因此移动、重命名、检索范围和绑定对它们一致适用。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_resource.png}
+\caption{资源目录与存储类图}\label{fig:w_cls_resource}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{资源目录与存储类说明}\label{tab:w2-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+File\hspace{0pt}System\hspace{0pt}Service & 控制 & 目录树的唯一写入者。维护“同一课程内路径唯一”，移动或重命名文件夹时同步更新所有后代的路径。 \\
+Local\hspace{0pt}Storage\hspace{0pt}Service & 网关 & 生成存储文件名并读写 uploads 目录。业务侧只保存 storage\hspace{0pt}Key，不接触磁盘路径。 \\
+Resource\hspace{0pt}Discovery\hspace{0pt}Service & 网关 & 调用网络搜索服务，返回候选网页，由学生勾选后才导入。 \\
+Web\hspace{0pt}Source\hspace{0pt}Extraction\hspace{0pt}Service & 网关 & 抓取网页并提取正文，限制 8 MB 和 15 秒。 \\
+Document\hspace{0pt}Preview\hspace{0pt}Service & 控制 & 判断文件能否直接预览，办公文档经转换服务生成 PDF 副本。 \\
+Workbench\hspace{0pt}Note\hspace{0pt}Revision & 实体 & 笔记的一次修改，保存修改前后的正文与散列、修改者和修订号。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{资料上传}
+图~\ref{fig:w_seq_upload}\ 描述一次上传多个文件的过程。消息 1–2 校验登录、归属和参数；消息 3–12 对每个文件循环处理：先判定类别和目标文件夹，再检查路径是否已被占用，然后依次保存原件、建立资源节点、绑定工作台、登记索引。某个文件同名冲突时，消息 6 只把该文件记为失败，其余文件继续。消息 13 返回逐文件的结果，学生可以知道哪些成功、哪些需要改名。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_upload.png}
+\caption{资料上传顺序图}\label{fig:w_seq_upload}
+\end{figure}
+原件先于数据库记录写入。若建立节点失败，磁盘上最多留下一个没有引用的文件，不会出现有记录却没有原件的资源。归入工作台或会话的文件在响应返回后再登记索引（消息 11），学生不必等待解析；直接导入课程空间的文件在本次请求内完成索引。
+
+\subsubsection{笔记保存与修订}
+助手可以对笔记提出修改建议。从建议生成到学生接受之间，学生可能又编辑了笔记，因此接受建议时采用基于内容散列的乐观并发控制，见算法~\ref{alg:note}。前端提交生成建议时的内容散列，服务端与当前内容比较，不一致就返回 409 和当前内容，由学生决定如何合并，学生自己写的内容不会被旧建议覆盖。
+
+\begin{algorithm}[!htbp]
+\caption{应用一次助手修改}\label{alg:note}
+\DontPrintSemicolon
+\KwData{文件标识 \id{fileId}，新内容 \id{next}，生成建议时的散列 \id{baseHash}}
+\KwResult{新的修订记录，或冲突信息}
+$\id{current} \leftarrow$ 读取 \id{fileId} 的当前内容\;
+\If{\id{baseHash} 已给出 \textbf{且} $\id{baseHash} \neq \fn{sha256}(\id{current})$}{
+  \Return 409，附 \id{current} 及其散列\;
+}
+$n \leftarrow$ 该文件最大的修订号 $+1$\;
+写入文件内容 \id{next}\;
+新增修订记录 $(n,\ \id{current},\ \id{next},\ \text{两者的散列},\ \text{动作类型与摘要})$\;
+登记该文件的索引任务\;
+\Return 修订记录\;
+\end{algorithm}
+
+回滚某次修订时，把该修订保存的“修改前”内容写回，并形成新的修订号，历史记录只增不减。学生自己在编辑器中的保存走 saveFileContent，直接写入并重建索引，不产生修订记录。
+
+\subsubsection{删除与引用清理}
+删除文件夹时先收集所有后代，再在一个事务内依次删除知识片段、索引任务、工作台绑定、生成记录和节点本身，最后删除磁盘文件。事务只涉及数据库，磁盘删除放在事务提交之后：若磁盘删除失败，只会留下无引用的文件，数据库中的引用关系仍然一致。倒排词项表和向量库目前没有随删除清理，处理办法见 6.2 节。
+
+\subsection{C-W3 知识索引与检索}
+该构件把资料变成可以检索和引用的片段，是问答、生成、图谱和规划共同的证据来源。图~\ref{fig:w_cls_knowledge}\ 左侧是建立索引的类，右侧是检索的类，两者经片段存储和向量库衔接。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_knowledge.png}
+\caption{知识索引与检索类图}\label{fig:w_cls_knowledge}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{知识索引与检索类说明}\label{tab:w3-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Knowledge\hspace{0pt}Index\hspace{0pt}Queue\hspace{0pt}Service & 控制 & 以数据库表为队列。每 2 秒领取一条任务，重启后把超过 30 分钟未更新的任务重新排队。 \\
+Knowledge\hspace{0pt}Indexing\hspace{0pt}Service & 控制 & 控制一次索引的各个阶段，记录耗时、来源散列和降级原因。 \\
+Document\hspace{0pt}Text\hspace{0pt}Extraction\hspace{0pt}Service & 控制 & 按文件类型提取正文与结构，PDF 保留页码，代码保留行号。 \\
+Knowledge\hspace{0pt}Chunking\hspace{0pt}Service & 控制 & 按内容类型选择切分策略，产生父片段与子片段。 \\
+Document\hspace{0pt}Chunk\hspace{0pt}Store & 实体管理 & 片段和倒排词项的唯一写入者，提供按词项的候选查询。 \\
+Vector\hspace{0pt}Store\hspace{0pt}Service & 网关 & 访问 Qdrant。集合使用 1024 维余弦距离，每次查询都附加课程过滤条件。 \\
+Embedding\hspace{0pt}Service & 网关 & 调用 bge-m3 生成向量，调用 bge-reranker-v2-m3 重排，超时 30 秒，重试 2 次。 \\
+Knowledge\hspace{0pt}Search\hspace{0pt}Service & 控制 & 混合检索，返回统一的命中结构，附得分构成与提示。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{索引流程}
+索引采用管道结构：提取、切分、向量化、写入、核对，见图~\ref{fig:w_seq_index}。消息 1–3 是队列部分：先处理遗留任务，再用带状态条件的更新领取任务，只有把状态从 queued 改为 running 的一方才能执行，避免重复处理。消息 4–5 比较来源散列，内容没有变化时直接沿用旧索引。消息 6–11 提取正文并写入片段和倒排词项。消息 12–14 写入向量；这一步失败时不影响已经写好的词法索引，任务以 degraded 结束，资料仍可用关键词检索。消息 15–16 核对片段数并记录结果。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_index.png}
+\caption{资料索引顺序图}\label{fig:w_seq_index}
+\end{figure}
+索引任务的状态见图~\ref{fig:w_st_indexjob}。completed 与 degraded 都表示资料可以检索，区别在于有没有向量索引；skipped 表示内容未变；failed 时已清除本次产生的片段，不会留下不完整的索引。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_st_indexjob.png}
+\caption{索引任务状态图}\label{fig:w_st_indexjob}
+\end{figure}
+\subsubsection{切分策略}
+片段太长会稀释检索得分，太短又缺少上下文，因此采用“小片段检索、大片段阅读”的两级结构：子片段用于匹配，命中后补上所属的父片段供模型阅读。不同内容的切分方式见表~\ref{tab:chunking}。
+
+\begin{table}[!htbp]\footnotesize
+\caption{切分策略}\label{tab:chunking}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.3333\tablew}P{0.2857\tablew}P{0.2024\tablew}@{}}
+\toprule
+\textbf{内容} & \textbf{切分依据} & \textbf{长度} & \textbf{定位信息} \\
+\midrule
+Markdown 与正文 & 标题层级树；每节一个父片段，节内按段落切成子片段 & 父片段 ≤ 4200 字符，子片段 ≤ 1400 字符；不足 160 字符的标记为短片段 & 标题路径、起止行、起止字符 \\
+Type\hspace{0pt}Script、Java\hspace{0pt}Script & 语法树中的函数、类等声明 & 以声明为单位 & 符号名、起止行 \\
+Python & 语法树中的函数与类 & 以声明为单位 & 符号名、起止行 \\
+其他代码 & 固定行数窗口 & 120 行 & 起止行 \\
+视频与录音 & 转写片段合并 & 15–45 秒 & 起止时间 \\
+\bottomrule
+\end{tabular}
+\end{table}
+片段标识由课程、文件、类型和内容散列计算得到。内容相同则标识相同，重建索引后，原来的引用仍然能定位到对应片段。
+
+\subsubsection{混合检索算法}
+检索结合词法和向量两路结果。词法检索对课程术语、函数名和公式符号准确，向量检索能找到表述不同但意思相近的内容。整体流程见图~\ref{fig:w_ad_search}，泳道区分了三个类的工作。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_ad_search.png}
+\caption{混合检索活动图}\label{fig:w_ad_search}
+\end{figure}
+\textbf{词法得分}　查询文本按中文 2–4 字组合与英文单词切成词项。对候选片段 $d$ 和查询 $q$，BM25 部分为
+
+\begin{equation}\label{eq:bm25}
+\mathrm{BM25}(q,d)=\sum_{t\in q}\mathrm{IDF}(t)\cdot\frac{f(t,d)\,(k_1+1)}{f(t,d)+k_1\left(1-b+b\,\dfrac{|d|}{\overline{|d|}}\right)},\qquad k_1=1.5,\ b=0.75
+\end{equation}
+
+其中 $f(t,d)$ 是词项 $t$ 在片段中的出现次数，$|d|$ 是片段长度，$\overline{|d|}$ 是平均长度。词法得分在 BM25 之外加入字段命中、整句命中和词频余弦相似度：
+
+\begin{equation}\label{eq:lex}
+S_{\mathrm{lex}}=4\,\mathrm{BM25}+S_{\mathrm{field}}+S_{\mathrm{phrase}}+18\cos_{\mathrm{tf}}(q,d)
+\end{equation}
+
+\textbf{两路合并}　向量一路按余弦相似度 $\mathrm{sim}$（截取到 0–1）计分，并附带不超过 10 分的词法得分。两路都加上新近程度加分 $B_{\mathrm{time}}=\max(0,\,1.5-\text{天数}/30)$ 和当前文件加分 $B_{\mathrm{file}}$：
+
+\begin{equation}\label{eq:two}
+S_1=S_{\mathrm{lex}}+B_{\mathrm{time}}+B_{\mathrm{file}},\qquad S_2=24\,\mathrm{sim}+\min(S_{\mathrm{lex}},10)+B_{\mathrm{time}}+B_{\mathrm{file}}
+\end{equation}
+
+同一片段在两路中都出现时得分相加，因此词语和语义都匹配的片段会明显靠前。合并后用最大边际相关（MMR）去除内容重复的片段：每次从剩余候选中选出
+
+\begin{equation}\label{eq:mmr}
+d^{*}=\arg\max_{d\in R\setminus S}\Bigl(\mathrm{score}(d)-5\max_{s\in S}\mathrm{overlap}(d,s)\Bigr)
+\end{equation}
+
+其中 $S$ 是已选片段的集合，overlap 是两段文字相同词项所占的比例。完整过程见算法~\ref{alg:search}。
+
+\begin{algorithm}[!htbp]
+\caption{混合检索}\label{alg:search}
+\DontPrintSemicolon
+\KwData{课程 \id{w}，查询 \id{q}，文件范围 \id{F}，条数上限 $k$（默认 6，至多 20）}
+\KwResult{至多 $k$ 条命中，附得分构成、定位与提示}
+$T \leftarrow$ 对 \id{q} 分词；$V \leftarrow$ \id{w} 中属于 \id{F} 且可见的文件\;
+$C \leftarrow$ 倒排索引中命中 $T$ 的片段，取 160 条\;
+\If{$|C| < 12$}{$C \leftarrow C\ \cup$ 按更新时间扫描的 250 条片段\;}
+$L \leftarrow$ 对 $C$ 按式 (\ref{eq:two}) 的 $S_1$ 计分，取前 40 条\;
+\eIf{查询向量化与向量检索成功}{
+  $E \leftarrow$ 相似片段前 40 条，按 $S_2$ 计分\;
+}{
+  $E \leftarrow \varnothing$；记录提示“向量检索不可用”\;
+}
+$M \leftarrow$ 按片段标识合并 $L$ 与 $E$，两路都命中时得分相加\;
+$S \leftarrow$ 按式 (\ref{eq:mmr}) 从 $M$ 中选取 24 条\;
+\ForEach{$d \in S$}{若 $d$ 为子片段，附上父片段正文与引文摘录\;}
+\If{重排模型可用}{\ForEach{$d \in S$}{$\id{score}(d) \leftarrow \id{score}(d)+30\cdot\fn{rerank}(\id{q},d)$\;}}
+\Return $S$ 按得分排序后的前 $k$ 条\;
+\end{algorithm}
+
+\textbf{降级行为}　算法的每个增强环节都可以单独缺失：没有向量库时仍有词法结果，没有重排模型时沿用合并得分。缺失的环节写入结果的 warnings，界面据此提示“当前仅使用关键词检索”，不会让学生误以为资料里没有相关内容。
+
+\subsection{C-W4 媒体解析}
+该构件处理视频、录音和较长的文档，把它们转为带时间或章节定位的结构。图~\ref{fig:w_cls_media}\ 中三个服务的写法一致：对外提供查询、排队和取消，内部的处理函数注册到 BackgroundJobService，结果写入资源的 metadataJson，并交给片段存储建立索引。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_media.png}
+\caption{媒体解析类图}\label{fig:w_cls_media}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{媒体解析类说明}\label{tab:w4-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Video\hspace{0pt}Analysis\hspace{0pt}Service & 控制 & 取字幕或转写、生成章节、抽取关键帧与文字识别、对齐课件，最后写入带时间的片段。 \\
+Audio\hspace{0pt}Note\hspace{0pt}Service & 控制 & 接收分片上传的录音，结束后转写并生成笔记。 \\
+Resource\hspace{0pt}Intelligence\hspace{0pt}Service & 控制 & 分析文档的章节、要点和关键概念，供图谱抽取和资料页展示使用。 \\
+Video\hspace{0pt}Analysis & 实体 & 分析结果文档，含 run\hspace{0pt}Id、状态、阶段、心跳时间、转写、章节和关键帧。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+视频分析的状态见图~\ref{fig:w_st_video}。每次分析有独立的 runId，写回结果前先核对 runId 是否仍为当前值，被取消或被新任务取代的旧任务不能覆盖新结果。处理过程定时更新心跳；作业队列在内存中，后端重启会使作业丢失，查询时若发现心跳中断超过 90 秒且作业已不在运行，就把记录标为中断，学生可以重试。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_st_video.png}
+\caption{视频分析状态图}\label{fig:w_st_video}
+\end{figure}
+\textbf{分步降级}　字幕优先从视频来源获取，取不到再调用转写服务。章节分析成功而抽帧或文字识别失败时，结果仍以 ready 发布，阶段记为 degraded，学生可以使用转写与章节，只是没有关键帧。转写按 15–45 秒合并成片段，片段的定位为起止时间，点击引用可以跳转到对应时段。
+
+\subsection{C-W5 工作台与上下文}
+工作台是学生学习时的现场：打开了哪些资料、怎样排布、正在看哪一段。该构件一方面保存和恢复现场，另一方面把现场转换为模型可用的上下文。类图见图~\ref{fig:w_cls_workbench}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_workbench.png}
+\caption{工作台与上下文类图}\label{fig:w_cls_workbench}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{工作台与上下文类说明}\label{tab:w5-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Workbench\hspace{0pt}Service & 控制 & 工作台的创建、复制、移动、排序和现场保存。现场以一份 JSON 文档整体保存。 \\
+Workbench\hspace{0pt}Repository & 仓储 & 封装工作台表的查询，包括随行加载资源绑定。 \\
+Workbench\hspace{0pt}State & 值对象 & 编辑器列表、窗格布局树、当前活动编辑器、助手与制品面板的状态。编辑器有资料、笔记、代码、视频、网页、助手、制品七种类型。 \\
+Workbench\hspace{0pt}Context\hspace{0pt}Service & 控制 & 把一次提问的现场组装为上下文胶囊，记录每一步耗时。 \\
+Context\hspace{0pt}Policy\hspace{0pt}Engine & 策略 & 根据问题意图和现场决定使用哪些层、在什么范围内检索。 \\
+Context\hspace{0pt}Capsule & 值对象 & 本次提问使用的选区、可视范围、当前文件、资料摘要、检索片段、引用表和裁剪记录。 \\
+Conversation\hspace{0pt}History\hspace{0pt}Service & 控制 & 保存和检索会话消息，以内容散列去重。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{现场保存与恢复}
+编辑器的打开、关闭和拖动只改变前端状态，由前端合并后调用 PUT /workbenches/:id/state 整体保存。选择整体保存而不拆成多张表，是因为布局是一棵嵌套的树，读写总是整份进行，不需要按单个窗格查询。资料绑定则单独存为 WorkbenchResource，因为它要参与按资料反查工作台、限定检索范围等查询。
+
+恢复时先读取现场文档，再逐个核对编辑器引用的资料是否存在。关闭面板只移除编辑器，不删除绑定；删除工作台只删除绑定和现场，课程资料不受影响。
+
+\subsubsection{上下文组装}
+工作台问答的过程见图~\ref{fig:w_seq_context}。消息 1–2 登记运行；消息 3–8 组装上下文：先由策略决定范围，需要检索时调用 C-W3，再裁剪到预算之内并生成引用表。消息 9 读取规划侧的学习上下文④，缓存命中时直接使用，未命中时先用缺省值并在后台刷新，不让学生等待。消息 10 在生成开始前就把资料范围和来源发给前端，学生能立刻看到回答依据哪些资料。消息 11–13 流式输出；消息 14–15 检查依据和跑题情况，必要时用修正稿替换。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_context.png}
+\caption{工作台问答与上下文组装顺序图}\label{fig:w_seq_context}
+\end{figure}
+上下文分为五层，离学生当前注意力越近的层优先级越高。ContextPolicyEngine 先判断问题意图，再调整各层，见表~\ref{tab:layers-ctx}\ 和表~\ref{tab:intents}。
+
+\begin{table}[!htbp]\small
+\caption{上下文的层次}\label{tab:layers-ctx}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1548\tablew}P{0.4524\tablew}P{0.3929\tablew}@{}}
+\toprule
+\textbf{层} & \textbf{内容} & \textbf{何时使用} \\
+\midrule
+选区 & 学生选中的文字或代码及其定位 & 有选区时必用，并作为检索的焦点 \\
+可视范围 & 屏幕上可见的段落、行号或视频时刻 & 没有选区时作为焦点 \\
+当前文件 & 不超过 20000 token 时用全文，否则用摘要加检索 & 学生指定“当前文件”，或工作台只有一份资料 \\
+资料范围 & 工作台绑定资料的摘要 & 默认使用；学生可以在界面上关闭 \\
+检索片段 & 混合检索的命中结果 & 除“仅选区”和“模型常识”模式外都使用 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\small
+\caption{意图与检索范围}\label{tab:intents}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2143\tablew}P{0.3095\tablew}P{0.3452\tablew}P{0.1310\tablew}@{}}
+\toprule
+\textbf{意图} & \textbf{判断依据} & \textbf{检索范围} & \textbf{片段上限} \\
+\midrule
+local\_reference & 指向“这里”“这段”等当前位置 & 工作台资料，以选区或可视范围为焦点 & 6 \\
+summarize\_current & 要求总结当前文件 & 指定当前文件时只查该文件，否则查工作台资料 & 6 \\
+cross\_resource & 比较或综合多份资料 & 工作台全部资料 & 8 \\
+code\_help & 代码、报错与调试问题 & 工作台资料，附当前代码行 & 6 \\
+general\_qa & 其他问题 & 工作台资料 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+默认预算为 12000 token。超出预算时按算法~\ref{alg:budget}\ 逐层裁剪，每次裁剪都写入 clippedItems，前端可以说明“哪些内容没有带入”。选区从不裁剪，因为它是学生明确指定的对象。
+
+\begin{algorithm}[!htbp]
+\caption{上下文预算裁剪}\label{alg:budget}
+\DontPrintSemicolon
+\KwData{上下文胶囊 $c$，预算 $B$}
+\KwResult{裁剪后的 $c$ 及裁剪记录}
+\If{$\fn{tokens}(c) \le B$}{\Return $c$\;}
+最近对话只保留 $\max(4000,\ 0.55B)$ 以内的部分\;
+非当前文件的资料摘要截短到 180 字符\;
+检索片段按得分保留前 5 条（$B<8000$ 时保留 3 条）\;
+图像证据至多保留 10 项；可视范围正文截短到 2400 字符\;
+\If{当前文件超过全文阈值}{去掉全文，改用摘要加检索\;}
+\If{$\fn{tokens}(c) > B$ \textbf{且}仍带有当前文件全文}{去掉全文，改用摘要加检索\;}
+\Return $c$，附每一层的裁剪原因\;
+\end{algorithm}
+
+\subsection{C-W6 智能体运行时}
+智能体用于完成“查资料、整理、写成文件”这类多步任务。任务的步骤无法预先写定，因此采用决策循环：模型每次只决定下一步做什么，程序负责检查、执行并记录结果。类图见图~\ref{fig:w_cls_agent}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_agent.png}
+\caption{智能体运行时类图}\label{fig:w_cls_agent}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{智能体运行时类说明}\label{tab:w6-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Workspace\hspace{0pt}Agent\hspace{0pt}V2Runtime & 控制 & 推进循环，处理结束条件、交付约定检查、审批恢复和最终回答。 \\
+model\hspace{0pt}Decision & 控制 & 请模型给出 Decision：调用工具、询问学生或结束。失败重试 3 次，仍失败时用规则给出保守决策。 \\
+Workspace\hspace{0pt}Agent\hspace{0pt}V2State & 实体 & 任务的全部状态：目标、步数、决策、观察、证据、待审批动作、停止原因。 \\
+Loop\hspace{0pt}Guard & 策略 & 识别重复调用和反复结束。 \\
+tool\hspace{0pt}Executor & 控制 & 所有工具的唯一执行入口，按固定顺序完成检查。 \\
+Workspace\hspace{0pt}Agent\hspace{0pt}Tool\hspace{0pt}Registry、Workspace\hspace{0pt}Agent\hspace{0pt}Tool\hspace{0pt}Definition & 控制 & 工具以统一契约注册：名称、参数模式、是否只读、是否需要审批、执行函数。 \\
+Workspace\hspace{0pt}Agent\hspace{0pt}V2State\hspace{0pt}Store & 仓储 & 把状态保存到会话记录的元数据中，作为检查点。 \\
+Workspace\hspace{0pt}Agent\hspace{0pt}Pending\hspace{0pt}Approval & 实体 & 等待学生决定的动作，含工具、参数、标题和目标。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{任务推进与审批}
+图~\ref{fig:w_seq_agent}\ 描述一次任务从提交到结束的过程。消息 1–2 建立初始状态，确定资料范围、可用工具和交付约定（例如“必须产出一个文件”）。消息 3–6 是每一轮的决策与守卫检查。消息 7–12 执行读取类工具，观察结果写回状态并保存检查点。遇到写入类工具时，消息 13–15 不执行动作，只把它保存为待审批动作并返回给学生。学生作出决定后，消息 16–18 从检查点恢复任务；批准则执行该动作并继续推进（消息 19–22），拒绝则结束任务（消息 23）。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_agent.png}
+\caption{智能体任务推进与审批顺序图}\label{fig:w_seq_agent}
+\end{figure}
+任务状态见图~\ref{fig:w_st_agent}。推进中的任务可能转入等待审批或等待补充信息，也可能因达到目标、重复调用、连续失败或无法满足交付约定而结束。每次结束都有明确的 stopReason，界面据此说明原因和已完成的部分。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_st_agent.png}
+\caption{智能体任务状态图}\label{fig:w_st_agent}
+\end{figure}
+循环的控制逻辑见算法~\ref{alg:agent}。步数上限为 6，守卫在连续 3 次相同调用时提醒，连续 5 次时停止。若模型想要结束而交付约定尚未满足，程序会写入一条说明缺什么的观察并继续；直到步数用尽仍未满足时，以 delivery\_contract\_unsatisfied 结束，并告诉学生还缺哪项产物。
+
+\begin{algorithm}[!htbp]
+\caption{智能体决策循环}\label{alg:agent}
+\DontPrintSemicolon
+\KwData{任务状态 $s$}
+\KwResult{结束状态，或等待审批的状态}
+\While{$s.\id{stopReason}$ 为空 \textbf{且} $s.\id{stepCount} < 6$}{
+  $s.\id{stepCount} \leftarrow s.\id{stepCount}+1$\;
+  $d \leftarrow \fn{decideNextStep}(s)$\;
+  \If{$d$ 为结束 \textbf{且}交付约定未满足}{追加观察“尚缺交付物”，保存 $s$；\Continue\;}
+  \If{$\fn{LoopGuard.inspect}(s,d)$ 不通过}{$s.\id{stopReason} \leftarrow$ 循环守卫；\Break\;}
+  \lIf{$d$ 为询问学生}{$s.\id{stopReason} \leftarrow$ 等待补充；\Break}
+  \lIf{$d$ 为结束}{$s.\id{stopReason} \leftarrow$ 已完成；\Break}
+  $r \leftarrow \fn{executeDecisionTool}(s,d)$\;
+  \If{$r$ 需要审批}{保存待审批动作和 $s$；\Return 等待审批\;}
+  追加观察与证据，更新可用资料，保存 $s$\;
+  \lIf{最近两次执行都失败}{$s.\id{stopReason} \leftarrow$ 连续失败}
+}
+生成最终回答，保存 $s$；\Return $s$\;
+\end{algorithm}
+
+\subsubsection{工具执行管道}
+工具分为 12 个读取类和 8 个写入类，见表~\ref{tab:tools}。无论模型给出什么决策，都必须经过 executeDecisionTool 的同一组检查，顺序为：工具是否注册、当前是否可用、策略是否允许、参数是否符合模式、是否越出资料边界、是否需要审批。任一检查不通过时返回“已跳过”的观察，由模型另选办法，不会抛出异常中断任务。
+
+\begin{table}[!htbp]\footnotesize
+\caption{智能体工具}\label{tab:tools}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.5000\tablew}P{0.3214\tablew}@{}}
+\toprule
+\textbf{类别} & \textbf{工具} & \textbf{约束} \\
+\midrule
+课程资料 & workspace.\hspace{0pt}fs.\hspace{0pt}list、knowledge.\hspace{0pt}search、workspace.\hspace{0pt}file.\hspace{0pt}search、workspace.\hspace{0pt}file.\hspace{0pt}read、workspace.\hspace{0pt}files.\hspace{0pt}search & 指定资料范围时，文件标识必须在允许的集合内 \\
+会话附件 & attachment.\hspace{0pt}list、attachment.\hspace{0pt}read、attachment.\hspace{0pt}image.\hspace{0pt}inspect & 只能读取本会话的附件 \\
+网络 & web.\hspace{0pt}search、web.\hspace{0pt}fetch & 限定只用课程资料时禁用 \\
+图谱与学习上下文 & course\_graph.\hspace{0pt}query、learner\_context.\hspace{0pt}read & 只读 \\
+写入（须审批） & workbench.\hspace{0pt}create、folder.\hspace{0pt}create、resource.\hspace{0pt}import\_web、file.\hspace{0pt}write、file.\hspace{0pt}write\_many、file.\hspace{0pt}replace、markdown\_note.\hspace{0pt}create、studio.\hspace{0pt}generate\_artifact & 返回 approval\_required，学生批准后以 approved = true 执行 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{边界由程序保证}　资料范围和审批都在执行管道中检查，不依赖提示词约束。即使模型受到资料中恶意文字的影响，给出越权的调用，也会在检查时被拦下。
+
+\textbf{设计模式}　工具注册表与统一契约构成\textbf{命令模式}，增加工具只需注册新的工具定义；检查点对应\textbf{备忘录模式}，任务可以在审批前后跨请求恢复；执行管道的逐项检查是\textbf{责任链}的简化形式。
+
+\subsection{C-W7 生成制品}
+该构件根据课程资料生成笔记、导图、练习、卡片、课件、动画和计划等制品。平台目前有 23 个模板，类图见图~\ref{fig:w_cls_studio}。生成流程对所有模板相同，差别由模板定义和生成器承担。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_studio.png}
+\caption{生成制品类图}\label{fig:w_cls_studio}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{生成制品类说明}\label{tab:w7-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Studio\hspace{0pt}V2Service & 控制 & 固定的生成流程：准备上下文、生成、审查、保存、渲染、反馈。 \\
+studio\hspace{0pt}Template\hspace{0pt}Registry & 注册表 & 模板的编号、版本、生成器种类、渲染方式和参数说明。 \\
+studio\hspace{0pt}Generator\hspace{0pt}Registry & 注册表 & 八类生成器：文本、结构、测评、记忆、代码实验、多媒体、规划、复习。每类都有模型生成和规则生成两种实现。 \\
+Studio\hspace{0pt}Workflow\hspace{0pt}Runner & 控制 & 执行一个步骤，记录开始、完成或失败，供界面显示进度。 \\
+review\hspace{0pt}Agent & 控制 & 按检查项和评分决定制品能否直接使用。 \\
+Studio\hspace{0pt}Artifact\hspace{0pt}Repository & 仓储 & 保存制品及其来源、审查结论和流程轨迹。 \\
+Studio\hspace{0pt}Render\hspace{0pt}Job\hspace{0pt}Service & 控制 & 把结构化制品渲染为文件，任务状态单独保存。 \\
+Studio\hspace{0pt}Recommendation\hspace{0pt}Service & 控制 & 根据资料类型和学习状态推荐模板。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{设计模式}　StudioV2Service.generate 是\textbf{模板方法}，八类生成器是\textbf{策略}，模板与生成器通过\textbf{注册表}关联。新增一种制品时，注册模板并选择已有的生成器种类即可，不需要修改流程。
+
+\subsubsection{生成流程}
+图~\ref{fig:w_seq_generate}\ 给出流程。消息 1–4 登记运行、读取模板并组装上下文；消息 5–6 读取学习上下文④，模板为学习计划时再向规划侧请求计划候选⑤。消息 7–10 先生成，再审查。消息 11–14 把内容写入 Generated 目录，再保存制品记录，状态由审查结果决定。消息 15–18 提交渲染任务，交付“已生成制品”的活动记录并结束运行。消息 19 返回制品，之后前端轮询渲染进度（消息 20–21）。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_generate.png}
+\caption{制品生成顺序图}\label{fig:w_seq_generate}
+\end{figure}
+生成器先尝试调用模型，并按模板要求解析结构化输出；模型不可用时由规则生成器给出基础版本，在警告中说明。每次重新生成都会得到新的制品标识和文件，原有制品与学生的修改不受影响。
+
+\subsubsection{审查评分}
+审查分为硬性检查与评分两部分。结构版本或模板不符属于错误，缺少来源引用、内容过少属于警告。综合得分为
+
+\begin{equation}\label{eq:review}
+Q=0.24\,g+0.28\,s+0.16\,p+0.20\,f+0.12\,u
+\end{equation}
+
+各分项的取值见表~\ref{tab:review}。没有错误且 $Q\ge 0.66$ 时状态为 ready，否则为 needs\_review，界面会提示学生核对后再使用。练习题在此之外还要经过 QuizQualityService 检查，规则包括题干过短或过长、选项缺失、答案重复或无效、缺少解析、依据不足等。
+
+\begin{table}[!htbp]\small
+\caption{审查分项}\label{tab:review}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.3810\tablew}P{0.4405\tablew}@{}}
+\toprule
+\textbf{分项} & \textbf{含义} & \textbf{取值} \\
+\midrule
+$g$ 依据 & 来源引用的数量 $n$ & 有引用时 $\min(1,\,0.55+0.08n)$，否则 $0.28$ \\
+$s$ 结构 & 是否存在错误级检查失败 & 无错误为 0.\hspace{0pt}95，否则 0.\hspace{0pt}35 \\
+$p$ 个性化 & 是否使用了学习提示或薄弱概念 & 使用为 0.\hspace{0pt}82，否则 0.\hspace{0pt}55 \\
+$f$ 教学适配 & 警告的数量 $m$ & $\max(0.4,\,0.9-0.08m)$ \\
+$u$ 可用性 & 结构化内容是否充足 & 充足为 0.\hspace{0pt}86，否则 0.\hspace{0pt}48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+例如，一份结构正确、引用 3 处资料、使用了学习提示、有 1 条警告的笔记，$g=0.79$、$s=0.95$、$p=0.82$、$f=0.82$、$u=0.86$，得到 $Q\approx 0.85$，可以直接使用；若同样的内容没有任何来源引用，$g$ 降为 0.28，并增加一条警告，$Q\approx 0.72$，仍能通过，但警告会显示在制品上。
+
+\subsubsection{渲染任务}
+制品内容与渲染文件分开保存，渲染任务的状态见图~\ref{fig:w_st_render}。Markdown、网页和已生成的演示文稿不需要额外处理，提交后立即完成。算法动画由 Manim 渲染，网页动画由 HyperFrames 渲染，两者在子进程中执行并有超时限制。缺少运行环境或渲染出错时只把任务记为 failed，制品和源文件仍可查看，补齐环境后可以单独重试。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_st_render.png}
+\caption{渲染任务状态图}\label{fig:w_st_render}
+\end{figure}
+\subsection{C-W8 学习实践}
+该构件处理练习判分、卡片复习和代码运行。三者共同的要求是：先得到并保存真实结果，再把结果作为活动记录②交给规划侧。类图见图~\ref{fig:w_cls_practice}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_practice.png}
+\caption{学习实践类图}\label{fig:w_cls_practice}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{学习实践类说明}\label{tab:w8-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Flashcard\hspace{0pt}Service & 控制 & 卡片组的建立与复习，复习结果写入卡片和日志。 \\
+Code\hspace{0pt}Execution\hspace{0pt}Service & 网关 & 向 Judge0 提交代码，支持 10 种语言，逐用例比较输出。 \\
+Ai\hspace{0pt}Studio\hspace{0pt}Service & 控制 & 逐题判分与题目辅导，判分输出得分、命中点、缺失点和解释。 \\
+Quiz\hspace{0pt}Quality\hspace{0pt}Service & 控制 & 生成练习时的质量检查。 \\
+Flashcard、Flashcard\hspace{0pt}Review\hspace{0pt}Log & 实体 & 卡片保存当前调度参数，日志保存每次复习前后的参数。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{卡片复习调度}
+卡片复习采用参照 FSRS 思路的简化调度，每张卡片保存稳定度 $S$（天）和难度 $D$（1–10）。距上次复习 $t$ 天时，回忆概率估计为
+
+\begin{equation}\label{eq:retention}
+R(t)=\left(1+\frac{t}{9S}\right)^{-1}
+\end{equation}
+
+学生自评后，先更新难度 $D'=\mathrm{clamp}(D+\Delta_r,\,1,\,10)$，再更新稳定度：
+
+\begin{equation}\label{eq:stability}
+S'=\begin{cases}\max(0.08,\ 0.45\,S) & r=\text{again}\\[1ex]
+\mathrm{clamp}\!\left(S\left(1+b_r\,\dfrac{11-D'}{10}\,(1.2-R)\right),\ 0.1,\ 3650\right) & \text{其他}\end{cases}
+\end{equation}
+
+参数见表~\ref{tab:fsrs}。式中 $(1.2-R)$ 一项表示越接近遗忘时成功回忆，稳定度增长越多；$(11-D')$ 一项表示越难的卡片增长越慢。
+
+\begin{table}[!htbp]\small
+\caption{复习调度参数}\label{tab:fsrs}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1548\tablew}P{0.2857\tablew}P{0.1786\tablew}P{0.1429\tablew}P{0.2381\tablew}@{}}
+\toprule
+\textbf{自评} & \textbf{首次复习：初始 $S$ 与到期} & \textbf{难度变化 $\Delta_r$} & \textbf{系数 $b_r$} & \textbf{之后的到期间隔} \\
+\midrule
+again 不会 & 0.\hspace{0pt}02，10 分钟后 & +1.\hspace{0pt}2 & — & 15 分钟 \\
+hard 吃力 & 0.\hspace{0pt}25，12 小时后 & +0.\hspace{0pt}45 & 1.\hspace{0pt}2 & $\max(1,\,0.55S')$ 天 \\
+good 会 & 1，1 天后 & −0.\hspace{0pt}15 & 2.\hspace{0pt}45 & $\max(1,\,S')$ 天 \\
+easy 容易 & 3，3 天后 & −0.\hspace{0pt}45 & 3.\hspace{0pt}6 & $\max(2,\,1.35S')$ 天 \\
+\bottomrule
+\end{tabular}
+\end{table}
+举例：一张 $S=4$、$D=5$ 的卡片在第 4 天复习并自评 good，此时 $R=(1+4/36)^{-1}=0.9$，$D'=4.85$，$S'=4\times(1+2.45\times0.615\times0.3)\approx5.81$，下次约在 5.8 天后到期。
+
+卡片状态的变化见图~\ref{fig:w_st_card}。复习的处理过程见图~\ref{fig:w_seq_review}：消息 1–4 读取卡片并计算新参数；消息 5–7 在一个事务中更新卡片、卡片组并写入日志，保证参数与历史一致；消息 8–11 交付活动记录，自评不会或吃力时记为“标记未掌握”，自评容易时记为“标记已掌握”。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_st_card.png}
+\caption{记忆卡片状态图}\label{fig:w_st_card}
+\end{figure}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_review.png}
+\caption{卡片复习顺序图}\label{fig:w_seq_review}
+\end{figure}
+\subsubsection{代码运行}
+代码运行的过程见图~\ref{fig:w_seq_code}。后端不执行学生代码，只负责检查、提交和比较。消息 2–5 检查语言、源码长度（不超过 80000 字符）、输入长度（不超过 20000 字符）和用例数（至多 12 个）。消息 6–10 逐个用例提交到沙箱。消息 11 判断结果：只有沙箱返回“已接受”且输出一致才算通过，比较前统一换行符并去掉末尾空白。沙箱不可用时返回 502 和原因，不会把未运行的用例记为失败。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_seq_code.png}
+\caption{代码测试运行顺序图}\label{fig:w_seq_code}
+\end{figure}
+\subsubsection{练习判分}
+练习逐题提交判分。模型对照参考答案、可接受答案和评分要点，给出 0–1 的得分、命中点、缺失点和解释；模型判为正确，或得分不低于 0.72 时，本题视为正确。选择题也由模型给出解释性反馈，学生能看到错误选项错在哪里。
+
+判分之后依次做三件事：更新概念的学习状态、交付 quiz.answer\_submitted 活动②、把题目与概念绑定。任何一件失败都只写日志，不影响学生看到判分。整组练习完成后，前端再提交一次 quiz.completed，附带每题作答的快照，作为可以重新打开的练习记录。没有配置判分模型时，接口返回“无法判分”，但当前实现仍会以 0 分交付活动记录，这一问题及改正办法见 6.2 节。
+
+\subsection{C-W9 课程知识图谱}
+课程图谱以概念为节点，以先修、相关、组成等关系为边，每个节点和每条边都附有来源片段。它有两类使用者：学生在图谱页浏览课程结构，规划侧据此判断先修缺口和学习顺序。类图见图~\ref{fig:w_cls_graph}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_graph.png}
+\caption{课程知识图谱类图}\label{fig:w_cls_graph}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{课程知识图谱类说明}\label{tab:w9-cls}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2738\tablew}P{0.1190\tablew}P{0.6071\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{类型} & \textbf{职责与设计要点} \\
+\midrule
+Course\hspace{0pt}Graph\hspace{0pt}Build\hspace{0pt}Job\hspace{0pt}Service & 控制 & 启动一次构建并在内存中记录进度，供前端按作业号查询。 \\
+Course\hspace{0pt}Graph\hspace{0pt}Build\hspace{0pt}Service & 控制 & 扫描资料、补建索引、逐文件抽取，最后汇总构建报告。 \\
+Ai\hspace{0pt}Course\hspace{0pt}Knowledge\hspace{0pt}Graph\newline Extraction\hspace{0pt}Service & 控制 & 调用模型抽取概念与关系，并做规范化、对齐和审查。 \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Graph\hspace{0pt}Service & 实体管理 & 图谱数据的写入者，负责合并概念、绑定资料、维护标签和误解。 \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Reasoning\hspace{0pt}Service & 控制 & 先修缺口、薄弱邻域、补救路径和就绪度的计算，只读。 \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Evolution\hspace{0pt}Service & 控制 & 图谱维护：激活衰减、合并重复概念、归档无效概念、调整关系权重，每次操作写入治理日志。 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{图谱构建}
+构建过程见图~\ref{fig:w_ad_graph_build}。对每份资料，先确保已有索引片段，再判断是否需要抽取，已经抽取过、没有索引或类型不支持的资料记录跳过原因。抽取分四步：
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_ad_graph_build.png}
+\caption{课程图谱构建活动图}\label{fig:w_ad_graph_build}
+\end{figure}
+\begin{enumerate}[leftmargin=2.2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{取语义层}　从片段中选取至多 24 段有代表性的内容，保留片段标识。
+\item \textbf{抽取}　模型按约定结构输出概念、关系、练习和常见误解，每一项都要指明来自哪个片段。
+\item \textbf{规范化与对齐}　统一名称，去掉自环和无效名称，再与课程中已有的概念（至多 180 个）比较，同义的合并为别名，不另建新概念。
+\item \textbf{审查}　模型再次核对，去掉没有证据或与课程无关的项。
+\end{enumerate}
+
+写入由 CourseKnowledgeGraphService 完成，概念以 conceptKey、关系以“起点、终点、类型”唯一，重复构建只会更新已有记录并补充证据。先修关系的方向统一为“前置概念 → 后继概念”。
+
+某份资料抽取失败时，记录原因后继续处理下一份，已经写入的概念保留。构建报告列出处理、跳过和失败的资料，以及新增的概念与关系数量。
+
+\subsubsection{先修推理}
+对目标概念的每个前置概念，用学习状态中的就绪估计 $r$ 和薄弱估计 $w$ 计算缺口：
+
+\begin{equation}\label{eq:gap}
+\mathrm{gap}=0.65\,(1-r)+0.35\,w,\qquad \text{仅保留 } r<0.58 \text{ 或 } w\ge 0.55 \text{ 的前置概念}
+\end{equation}
+
+没有学习状态的概念取缺省值 $r=0.45$、$w=0.35$，表示“尚不确定，偏向需要确认”。补救路径用深度优先遍历得到，见算法~\ref{alg:remediation}。先访问前置概念、后加入自身，因此输出顺序就是学习顺序；visited 集合保证关系中出现环时也能结束。
+
+\begin{algorithm}[!htbp]
+\caption{补救路径}\label{alg:remediation}
+\DontPrintSemicolon
+\KwData{目标概念 $c_0$，最大深度 $h=3$}
+\KwResult{按学习顺序排列的概念序列 $P$}
+$P \leftarrow [\,]$；$\id{visited} \leftarrow \varnothing$\;
+\SetKwProg{Fn}{过程}{}{结束}
+\Fn{\fn{walk}$(c, \id{depth})$}{
+  \lIf{$\id{depth}>h$ \textbf{或} $c \in \id{visited}$}{\Return}
+  $\id{visited} \leftarrow \id{visited} \cup \{c\}$\;
+  \ForEach{$c$ 的前置概念 $p$（按关系权重取前 6 个）}{
+    \If{$r_p < 0.62$ \textbf{或} $w_p > 0.5$}{
+      \fn{walk}$(p, \id{depth}+1)$\;
+      将 $p$ 及其绑定的资料加入 $P$\;
+    }
+  }
+}
+\fn{walk}$(c_0, 0)$；将 $c_0$ 加入 $P$\;
+\Return $P$\;
+\end{algorithm}
+
+\textbf{图谱维护}　超过 14 天没有活动的概念激活度乘以 0.88，使近期学习的内容在图中更突出；两端都薄弱（$w\ge0.55$）或都就绪（$r\ge0.72$）的关系略微增加权重。维护操作的前后取值写入 CourseKnowledgeGovernanceLog，可以追查某个概念为何被合并或归档。
+
+\subsection{C-S1 平台支撑构件}
+平台支撑构件由两个子系统共用，类图见图~\ref{fig:w_cls_platform}，各类的职责见表~\ref{tab:platform}。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_cls_platform.png}
+\caption{平台支撑构件类图}\label{fig:w_cls_platform}
+\end{figure}
+\begin{table}[!htbp]\footnotesize
+\caption{平台支撑类说明}\label{tab:platform}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.4643\tablew}P{0.2857\tablew}@{}}
+\toprule
+\textbf{类} & \textbf{职责} & \textbf{主要操作} \\
+\midrule
+Ai\hspace{0pt}Model\hspace{0pt}Provider\hspace{0pt}Service & 模型接入门面。按 use\hspace{0pt}Case（对话、规划、图谱抽取等）选择提供方和模型，统一超时、流式输出和 JSON 结构化输出。 & chat、chat\hspace{0pt}Stream、json、is\hspace{0pt}Configured、health \\
+Background\hspace{0pt}Job\hspace{0pt}Service & 内存作业队列。启动时由各业务服务注册处理函数，运行中按标识去重、重试和取消。 & register、enqueue、get、cancel、stats \\
+Learning\hspace{0pt}Run\hspace{0pt}Service & 记录一次长过程的输入、每个步骤的状态与摘要、最终结果，供前端显示进度和事后回查。 & start\hspace{0pt}Run、start\hspace{0pt}Step、complete\hspace{0pt}Step、fail\hspace{0pt}Step、complete\hspace{0pt}Run、fail\hspace{0pt}Run \\
+System\hspace{0pt}Health\hspace{0pt}Service & 检查数据库、模型、向量化、重排、向量库和作业队列，给出当前检索方式：完整、仅向量或仅关键词。 & check \\
+db（config） & 数据库连接、SQLite 参数、启动时的补充建表语句和超时重试。 & prisma、configure\hspace{0pt}Sqlite\hspace{0pt}Connection、with\hspace{0pt}Prisma\hspace{0pt}Retry \\
+\bottomrule
+\end{tabular}
+\end{table}
+AiModelProviderService 采用\textbf{外观模式}，把四类提供方的请求格式差异隐藏在统一操作之后。BackgroundJobService 采用\textbf{命令与注册表}的组合：作业只携带类型名和参数，处理函数由业务服务在启动时注册，因此平台支撑层不依赖业务包。
+
+\subsection{前端结构与界面设计}
+前端是单页应用，页面、状态和接口客户端各自独立：页面负责布局，组件负责交互，跨组件的状态放在 zustand 仓库中，所有网络访问都经接口客户端。主要页面见表~\ref{tab:pages}。
+
+\begin{table}[!htbp]\footnotesize
+\caption{主要页面}\label{tab:pages}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2857\tablew}P{0.1429\tablew}P{0.3452\tablew}P{0.2262\tablew}@{}}
+\toprule
+\textbf{路由} & \textbf{页面} & \textbf{内容} & \textbf{用到的状态仓库} \\
+\midrule
+/ & 登录页 & 登录与注册 & auth\hspace{0pt}Store \\
+/\hspace{0pt}workspaces & 课程列表 & 课程空间的查看、建立和切换 & auth\hspace{0pt}Store \\
+/\hspace{0pt}workspaces/\hspace{0pt}:id & 课程主页 & 资料目录、工作台列表、学习终端、画像与计划入口 & file\hspace{0pt}Tree\hspace{0pt}Store \\
+/\hspace{0pt}workspaces/\hspace{0pt}:id/\hspace{0pt}knowledge-graph & 图谱页 & 概念图、标签筛选、来源片段与练习 & 页面内部状态 \\
+/\hspace{0pt}workbenches/\hspace{0pt}:id & 学习工作台 & 多窗格编辑器、助手面板、制品面板 & use\hspace{0pt}Workbench\hspace{0pt}Store、use\hspace{0pt}Workbench\hspace{0pt}Drag\hspace{0pt}Store \\
+\bottomrule
+\end{tabular}
+\end{table}
+工作台界面以窗格布局树组织，编辑器可以拖到窗格的边缘分栏或拖到中心成为标签页。助手面板显示本次使用的资料范围，学生可以逐项关闭；回答中的引用编号对应来源列表，点击后在对应编辑器中定位到原文、代码行或视频时刻。推荐入口③带有 resourceId 参数，页面载入后自动打开对应资料。
+
+界面遵循三条反馈约定：操作受理后立即显示进行中的状态；长任务显示阶段，并提供取消或重试；降级时说明缺少什么能力、结果受到什么影响。
+
+\subsection{异常处理与安全设计}
+业务代码以 AppError 抛出可预期的错误，由 errorHandler 统一转换；未预期的异常只向用户返回通用提示，详细信息写入日志。状态码约定见表~\ref{tab:errors}。
+
+\begin{table}[!htbp]\small
+\caption{错误码约定}\label{tab:errors}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1071\tablew}P{0.4762\tablew}P{0.4167\tablew}@{}}
+\toprule
+\textbf{状态码} & \textbf{含义} & \textbf{界面处理} \\
+\midrule
+400 & 参数缺失或格式不符 & 指出缺少的字段 \\
+401 & 未登录、会话过期、口令不符（INVALID\_CREDENTIALS） & 回到登录页 \\
+403 & 对象存在但不属于当前用户 & 提示无权访问，不返回对象内容 \\
+404 & 对象不存在 & 提示对象已不存在 \\
+409 & 同名冲突，或笔记的基准内容已变化 & 返回当前内容，由学生选择合并或另存 \\
+429 & 登录或注册过于频繁 & 按 Retry-After 提示等待时间 \\
+502 & 代码沙箱等外部服务不可用 & 说明受影响的功能，保留学生输入 \\
+500 & 未预期的异常 & 统一提示，详细信息只写入服务器日志 \\
+\bottomrule
+\end{tabular}
+\end{table}
+外部服务的失败按“能否给出有用结果”分别处理：检索、画像读取等增强能力失败时降级继续；代码运行、转写等核心能力失败时明确报错并保留输入。安全措施集中在四处：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{输入}　请求体不超过 16 MB；上传文件由服务端重新命名，不使用客户端路径；网页抓取限制大小与时间。
+\item \textbf{输出}　统一设置禁止内容嗅探、禁止被嵌入框架等安全响应头；跨域访问采用白名单。
+\item \textbf{模型}　资料内容作为引用材料放入提示词，写入动作须审批，资料边界由程序检查。
+\item \textbf{密钥}　全部由环境变量提供，不进入数据库、日志和前端代码。
+\end{itemize}
+
+\section{数据库逻辑设计}
+\subsection{设计约定}
+数据库的逻辑设计由两人按同一套约定完成，全库共 50 张表，其中工作台子系统 33 张、规划子系统 17 张。
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{主键}　统一为字符串 id，由应用生成，不含业务含义。倒排词项表是例外，以片段标识与词项作为联合主键。
+\item \textbf{归属}　业务表都含 workspaceId。它由父对象也能推出，属于有意的冗余，换来的好处是每个查询都能直接按课程过滤，访问控制不依赖连接。
+\item \textbf{业务唯一键}　用于防止重复写入，例如资源路径、概念键、事件的幂等键，并发时由数据库保证唯一。
+\item \textbf{JSON 列}　以 Json 结尾的列保存整体读写、结构随类型变化的内容。需要筛选、排序或连接的属性一律单独成列。
+\item \textbf{时间}　createdAt 与 updatedAt 由系统维护；observedAt、reviewedAt 等记录业务发生的时间，两者可以不同。
+\item \textbf{状态}　状态列为字符串，允许的取值由服务代码规定，见第 4 章各状态图。
+\end{itemize}
+
+关系模式用下列写法表示：\textbf{加粗}的属性是主键，带“\#”的属性是外键。createdAt、updatedAt 和少量次要属性省略，完整定义见 schema.prisma。
+
+\subsection{关系模式}
+本子系统的 33 张表按业务分为五组，见表~\ref{tab:w-rel}。第二列在中文名下给出需求阶段的对象编号，多个对象合并到一张表的情况在 5.4 节说明。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2619\tablew}P{0.1667\tablew}P{0.5714\tablew}@{}}
+\caption{工作台子系统关系模式}\label{tab:w-rel}\\
+\toprule
+\textbf{表} & \textbf{名称与编号} & \textbf{属性} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 工作台子系统关系模式}\\
+\toprule
+\textbf{表} & \textbf{名称与编号} & \textbf{属性} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{账户与资源}}\\*
+User & 用户\newline D01 & \textbf{id}，username，email，password，bio，email\hspace{0pt}Verified\hspace{0pt}At，password\hspace{0pt}Changed\hspace{0pt}At \\
+Auth\hspace{0pt}Token & 验证令牌 & \textbf{id}，user\hspace{0pt}Id\#，type，token\hspace{0pt}Hash，expires\hspace{0pt}At，consumed\hspace{0pt}At \\
+Workspace & 课程空间\newline D02 & \textbf{id}，user\hspace{0pt}Id\#，name，description，major，ai\hspace{0pt}Terminal\hspace{0pt}Config \\
+File\hspace{0pt}System\hspace{0pt}Object & 资源节点\newline D03、D05 & \textbf{id}，workspace\hspace{0pt}Id\#，parent\hspace{0pt}Id\#，owner\hspace{0pt}Workbench\hspace{0pt}Id\#，name，node\hspace{0pt}Type，resource\hspace{0pt}Type，scope，origin，path，storage\hspace{0pt}Key，content，mime\hspace{0pt}Type，size，tags，metadata\hspace{0pt}Json \\
+Workbench\hspace{0pt}Note\hspace{0pt}Revision & 笔记修订\newline D06 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，revision\hspace{0pt}Number，action\hspace{0pt}Type，actor，base\hspace{0pt}Content\hspace{0pt}Hash，before\hspace{0pt}Content，after\hspace{0pt}Content \\
+Generated\hspace{0pt}Resource & 生成记录 & \textbf{id}，file\hspace{0pt}Object\hspace{0pt}Id\#，prompt，status \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{知识索引}}\\*
+Knowledge\hspace{0pt}Index\hspace{0pt}Job & 资源处理任务\newline D07 & \textbf{id}，workspace\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，status，extractor，chunk\hspace{0pt}Count，error\hspace{0pt}Message，started\hspace{0pt}At，completed\hspace{0pt}At \\
+Knowledge\hspace{0pt}Chunk & 知识片段\newline D08 & \textbf{id}，workspace\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，chunk\hspace{0pt}Index，text，summary，metadata\hspace{0pt}Json，token\hspace{0pt}Estimate \\
+Knowledge\hspace{0pt}Chunk\hspace{0pt}Term & 倒排词项 & \textbf{chunk\hspace{0pt}Id}，\textbf{term}，workspace\hspace{0pt}Id，file\hspace{0pt}Object\hspace{0pt}Id，term\hspace{0pt}Frequency，field\hspace{0pt}Weight \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{工作台与会话}}\\*
+Workbench & 学习工作台\newline D09 & \textbf{id}，workspace\hspace{0pt}Id\#，learning\hspace{0pt}Goal\hspace{0pt}Id\#，name，title，description，state\hspace{0pt}Json，last\hspace{0pt}Opened\hspace{0pt}At \\
+Workbench\hspace{0pt}Resource & 工作台资源绑定\newline D10 & \textbf{id}，workbench\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，role，source，pinned，order\hspace{0pt}Index \\
+Panel & 面板\newline D11 & \textbf{id}，workbench\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，panel\hspace{0pt}Type，title，config，layout\hspace{0pt}Info \\
+Workbench\hspace{0pt}Table\hspace{0pt}Property & 列表属性 & \textbf{id}，workspace\hspace{0pt}Id\#，name，type，source，visible，order\hspace{0pt}Index，options\hspace{0pt}Json \\
+Workbench\hspace{0pt}Table\hspace{0pt}Property\hspace{0pt}Value & 列表属性值 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，property\hspace{0pt}Id\#，value\hspace{0pt}Json \\
+Conversation\hspace{0pt}Session & 课程会话\newline D12、D14–D18 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，user\hspace{0pt}Id\#，title，source，metadata\hspace{0pt}Json \\
+Conversation\hspace{0pt}Message & 会话消息\newline D13、D18 & \textbf{id}，session\hspace{0pt}Id\#，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，user\hspace{0pt}Id\#，role，content，content\hspace{0pt}Hash，metadata\hspace{0pt}Json \\
+Learning\hspace{0pt}Run & 运行 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id，goal\hspace{0pt}Id，intent，status，input\hspace{0pt}Json，result\hspace{0pt}Json，error\hspace{0pt}Message \\
+Learning\hspace{0pt}Run\hspace{0pt}Step & 运行步骤 & \textbf{id}，run\hspace{0pt}Id\#，capability，status，input\hspace{0pt}Json，output\hspace{0pt}Json，error\hspace{0pt}Message，started\hspace{0pt}At，completed\hspace{0pt}At \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{制品与实践}}\\*
+Studio\hspace{0pt}Artifact & 生成制品\newline D19、D20 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，artifact\hspace{0pt}Key，template\hspace{0pt}Id，template\hspace{0pt}Version，status，title，structured\hspace{0pt}Json，rendered\hspace{0pt}Content，source\hspace{0pt}Refs\hspace{0pt}Json，review\hspace{0pt}Json，workflow\hspace{0pt}Trace\hspace{0pt}Json，parent\hspace{0pt}Artifact\hspace{0pt}Id \\
+Studio\hspace{0pt}Render\hspace{0pt}Job & 渲染任务 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，source\hspace{0pt}File\hspace{0pt}Object\hspace{0pt}Id\#，output\hspace{0pt}File\hspace{0pt}Object\hspace{0pt}Id\#，artifact\hspace{0pt}Id，status，stage，progress，renderer，input\hspace{0pt}Json，output\hspace{0pt}Json，error \\
+Flashcard\hspace{0pt}Deck & 卡片组\newline D41 & \textbf{id}，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，title，source\hspace{0pt}Refs\hspace{0pt}Json，settings\hspace{0pt}Json，generation\hspace{0pt}Run\hspace{0pt}Id \\
+Flashcard & 记忆卡片\newline D23 & \textbf{id}，deck\hspace{0pt}Id\#，workspace\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，front，back，concept，due\hspace{0pt}At，stability，fsrs\hspace{0pt}Difficulty，retrievability，state，review\hspace{0pt}Count，lapse\hspace{0pt}Count \\
+Flashcard\hspace{0pt}Review\hspace{0pt}Log & 复习记录\newline D24 & \textbf{id}，card\hspace{0pt}Id\#，workspace\hspace{0pt}Id\#，rating，previous\hspace{0pt}State，next\hspace{0pt}State，previous\hspace{0pt}Stability，next\hspace{0pt}Stability，next\hspace{0pt}Due\hspace{0pt}At，reviewed\hspace{0pt}At \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{课程图谱（表名前缀 Course\hspace{0pt}Knowledge）}}\\*
+Course\hspace{0pt}Knowledge\hspace{0pt}Concept & 课程概念\newline D26 & \textbf{id}，workspace\hspace{0pt}Id\#，concept\hspace{0pt}Key，title，description，aliases\hspace{0pt}Json，category，difficulty，status，evidence\hspace{0pt}Json，activation\hspace{0pt}Score，last\hspace{0pt}Activated\hspace{0pt}At \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Relation & 概念关系\newline D27 & \textbf{id}，workspace\hspace{0pt}Id\#，from\hspace{0pt}Concept\hspace{0pt}Id\#，to\hspace{0pt}Concept\hspace{0pt}Id\#，relation\hspace{0pt}Type，weight，confidence，source，evidence\hspace{0pt}Json \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Binding & 概念来源绑定\newline D28 & \textbf{id}，workspace\hspace{0pt}Id\#，concept\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，workbench\hspace{0pt}Id\#，goal\hspace{0pt}Id\#，binding\hspace{0pt}Type，target\hspace{0pt}Type，target\hspace{0pt}Id，role，strength \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Concept\hspace{0pt}Tag & 概念标签 & \textbf{id}，workspace\hspace{0pt}Id\#，concept\hspace{0pt}Id\#，label，normalized\hspace{0pt}Label，state，rationale \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Exercise & 课程练习题 & \textbf{id}，workspace\hspace{0pt}Id\#，file\hspace{0pt}Object\hspace{0pt}Id\#，exercise\hspace{0pt}Key，title，prompt，exercise\hspace{0pt}Type，difficulty，answer\hspace{0pt}Json，explanation，status \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Exercise\hspace{0pt}Binding & 练习与概念绑定 & \textbf{id}，workspace\hspace{0pt}Id\#，exercise\hspace{0pt}Id\#，concept\hspace{0pt}Id\#，role，strength，confidence \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Misconception & 常见误解 & \textbf{id}，workspace\hspace{0pt}Id\#，concept\hspace{0pt}Id\#，misconception\hspace{0pt}Key，title，repair\hspace{0pt}Hint，severity，confidence \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Activation & 概念激活记录 & \textbf{id}，workspace\hspace{0pt}Id\#，concept\hspace{0pt}Id\#，activation\hspace{0pt}Type，source\hspace{0pt}Type，source\hspace{0pt}Id，score，activated\hspace{0pt}At \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Learner\hspace{0pt}State & 概念学习状态 & \textbf{id}，workspace\hspace{0pt}Id\#，concept\hspace{0pt}Id\#，state\hspace{0pt}Scope，mastery\hspace{0pt}Estimate，weakness\hspace{0pt}Estimate，readiness\hspace{0pt}Estimate，source\hspace{0pt}Signal\hspace{0pt}Ids\hspace{0pt}Json \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Governance\hspace{0pt}Log & 图谱治理日志 & \textbf{id}，workspace\hspace{0pt}Id\#，action，target\hspace{0pt}Type，target\hspace{0pt}Id，before\hspace{0pt}Json，after\hspace{0pt}Json，rationale \\
+\end{longtable}
+\endgroup
+\subsection{实体联系图}
+实体联系图采用鸦脚表示法，图中只列主键、外键和主要属性。
+
+\subsubsection{账户与资源}
+图~\ref{fig:w_er_account}\ 中，一个用户拥有多个课程空间，课程空间包含一棵资源树。FileSystemObject 通过 parentId 引用自身，文件夹与文件用同一张表表示；ownerWorkbenchId 只在资源专属于某个工作台时有值，为空表示课程共享。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_er_account.png}
+\caption{账户与资源实体联系图}\label{fig:w_er_account}
+\end{figure}
+\subsubsection{知识索引}
+图~\ref{fig:w_er_knowledge}\ 中，一份资源可以有多次索引任务，但只保留最近一次的片段。片段与倒排词项是一对多关系，词项表同时保存课程与文件标识，检索时不必连接片段表就能限定范围。向量保存在 Qdrant，以片段标识对应；它不是关系表，图中用虚线框表示。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_er_knowledge.png}
+\caption{知识索引实体联系图}\label{fig:w_er_knowledge}
+\end{figure}
+\subsubsection{工作台与会话}
+图~\ref{fig:w_er_workbench}\ 中，WorkbenchResource 是工作台与资源之间的多对多联系，带有用途、固定和排序属性。Panel 表保留面板级的配置，编辑器和窗格布局整体存放在 Workbench 的 stateJson 中。会话的 workbenchId 可为空，表示课程级会话。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_er_workbench.png}
+\caption{工作台与会话实体联系图}\label{fig:w_er_workbench}
+\end{figure}
+\subsubsection{制品与学习实践}
+图~\ref{fig:w_er_studio}\ 中，制品对应生成目录中的一个文件，文件被删除后制品记录保留、引用置空。卡片组由“记忆卡片”模板生成，每张卡片的当前参数在 Flashcard，历史参数在 FlashcardReviewLog。StudioRenderJob 的 artifactId 没有建外键，由服务保证有效。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_er_studio.png}
+\caption{制品与学习实践实体联系图}\label{fig:w_er_studio}
+\end{figure}
+\subsubsection{课程图谱}
+图~\ref{fig:w_er_graph}\ 中，概念关系是概念与自身的多对多联系，起点和终点各有一个外键，类型区分先修、相关、组成等。CourseKnowledgeBinding 把概念与资料、工作台、目标或计划步骤相连，targetType 与 targetId 记录被绑定的对象，常见对象另有专门的外键便于连接。概念学习状态由规划侧经图谱接口写入。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=1.000\linewidth,height=.86\textheight,keepaspectratio]{2412411001_朱业鑫_软件系统设计报告_figures/w_er_graph.png}
+\caption{课程图谱实体联系图}\label{fig:w_er_graph}
+\end{figure}
+\subsection{需求对象到表的映射}
+需求阶段的多数持久对象与表一一对应，以下几处作了合并或调整：
+
+\begin{itemize}[leftmargin=2em,itemsep=.3ex,parsep=0pt,topsep=.6ex]
+\item \textbf{资源节点（D03）与学习资源（D05）}合为 FileSystemObject。两者共用标识、路径和归属，分开存储会使移动和删除都要改两张表。
+\item \textbf{智能体任务、动作提议、审批决定和执行记录（D14–D17）}合为一份状态文档，存于 ConversationSession.metadataJson；证据集合（D18）随任务或消息存放。任务总是整体读取和保存，也不按单个步骤检索。
+\item \textbf{服务能力（D39）与备份快照（D40）}不建表。前者由健康检查实时得到，后者见 6.2 节的补充设计。
+\item \textbf{制品与制品版本（D19、D20）}合为 StudioArtifact。每个版本是一条独立记录，以 parentArtifactId 指向来源版本。
+\item \textbf{练习作答（D21、D22）与代码运行（D25）}的明细以活动记录的形式保存在 LearningEvent 的 payloadJson 中，不单独建表。代价是按题目统计时需要解析 JSON，若以后需要题库分析，应拆出独立的作答表。
+\end{itemize}
+
+\subsection{完整性与索引设计}
+\textbf{实体完整性与参照完整性}　所有表都有主键，跨表引用建立外键。外键的删除策略按从属记录的意义分为三类，见表~\ref{tab:delete}。
+
+\begin{table}[!htbp]\footnotesize
+\caption{外键的删除策略}\label{tab:delete}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{tabular}{@{}P{0.1786\tablew}P{0.2976\tablew}P{0.5238\tablew}@{}}
+\toprule
+\textbf{策略} & \textbf{适用情况} & \textbf{主要外键} \\
+\midrule
+Cascade 级联 & 从属记录离开父对象就没有意义 & Auth\hspace{0pt}Token → User；Flashcard → Flashcard\hspace{0pt}Deck；Conversation\hspace{0pt}Message → Conversation\hspace{0pt}Session；图谱各表 → Course\hspace{0pt}Knowledge\hspace{0pt}Concept；状态信号、观察和快照 → Learner\hspace{0pt}State\hspace{0pt}Core \\
+Set\hspace{0pt}Null 置空 & 父对象删除后记录仍有价值 & Studio\hspace{0pt}Artifact → Workbench、File\hspace{0pt}System\hspace{0pt}Object；Conversation\hspace{0pt}Session → Workbench；Learner\hspace{0pt}State\hspace{0pt}Transition → Learner\hspace{0pt}Evidence \\
+由服务显式删除 & 跨多个分支、需要按顺序处理 & 删除课程空间、工作台和资源时，由服务在一个事务中按“先子后父”的顺序删除；Learning\hspace{0pt}Plan 的 previous\hspace{0pt}Plan\hspace{0pt}Id 先置空再删除 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{唯一约束与索引}　表~\ref{tab:w-index}\ 列出主要的唯一键和查询索引。索引只为已有的查询建立，没有给每个外键都加索引，以免拖慢写入。
+
+\begin{table}[!htbp]\footnotesize
+\caption{主要唯一键与索引}\label{tab:w-index}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.3452\tablew}P{0.0952\tablew}P{0.3095\tablew}@{}}
+\toprule
+\textbf{表} & \textbf{列} & \textbf{类型} & \textbf{用途} \\
+\midrule
+File\hspace{0pt}System\hspace{0pt}Object & (workspace\hspace{0pt}Id, path) & 唯一 & 保证同一课程内路径不重复；按路径定位 \\
+Workbench\hspace{0pt}Note\hspace{0pt}Revision & (file\hspace{0pt}Object\hspace{0pt}Id, revision\hspace{0pt}Number) & 唯一 & 同一笔记的修订号不重复 \\
+Workbench\hspace{0pt}Note\hspace{0pt}Revision & (workspace\hspace{0pt}Id, file\hspace{0pt}Object\hspace{0pt}Id, created\hspace{0pt}At) & 普通 & 按时间列出修订 \\
+Knowledge\hspace{0pt}Chunk & (file\hspace{0pt}Object\hspace{0pt}Id, chunk\hspace{0pt}Index) & 唯一 & 片段次序 \\
+Knowledge\hspace{0pt}Chunk & (workspace\hspace{0pt}Id, updated\hspace{0pt}At) & 普通 & 候选不足时按更新时间扫描 \\
+Knowledge\hspace{0pt}Chunk\hspace{0pt}Term & (chunk\hspace{0pt}Id, term) & 主键 & 同一片段内词项唯一 \\
+Knowledge\hspace{0pt}Chunk\hspace{0pt}Term & (workspace\hspace{0pt}Id, term)、(workspace\hspace{0pt}Id, file\hspace{0pt}Object\hspace{0pt}Id, term) & 普通 & 倒排检索，后者用于限定文件范围 \\
+Knowledge\hspace{0pt}Index\hspace{0pt}Job & (status, updated\hspace{0pt}At) & 普通 & 领取排队任务、查找遗留任务 \\
+Workbench\hspace{0pt}Resource & (workbench\hspace{0pt}Id, file\hspace{0pt}Object\hspace{0pt}Id, role) & 唯一 & 同一资料以同一用途只绑定一次 \\
+Conversation\hspace{0pt}Message & (session\hspace{0pt}Id, content\hspace{0pt}Hash) & 唯一 & 重复提交的消息只保存一次 \\
+Studio\hspace{0pt}Artifact & (workspace\hspace{0pt}Id, artifact\hspace{0pt}Key) & 唯一 & 同一次运行的制品可重复保存而不重复生成 \\
+Studio\hspace{0pt}Artifact & (workbench\hspace{0pt}Id, updated\hspace{0pt}At)、(workspace\hspace{0pt}Id, template\hspace{0pt}Id, updated\hspace{0pt}At) & 普通 & 制品面板的列表与筛选 \\
+Learning\hspace{0pt}Run & (workspace\hspace{0pt}Id, updated\hspace{0pt}At) & 普通 & 查看最近运行 \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Concept & (workspace\hspace{0pt}Id, concept\hspace{0pt}Key) & 唯一 & 同一概念不重复建立 \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Relation & (workspace\hspace{0pt}Id, from\hspace{0pt}Concept\hspace{0pt}Id, to\hspace{0pt}Concept\hspace{0pt}Id, relation\hspace{0pt}Type) & 唯一 & 同类关系不重复 \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Binding & (workspace\hspace{0pt}Id, concept\hspace{0pt}Id, target\hspace{0pt}Type, target\hspace{0pt}Id, role) & 唯一 & 同一对象以同一角色只绑定一次 \\
+Course\hspace{0pt}Knowledge\hspace{0pt}Learner\hspace{0pt}State & (workspace\hspace{0pt}Id, concept\hspace{0pt}Id, state\hspace{0pt}Scope) & 唯一 & 每个概念在每个作用域内只有一条状态 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\textbf{范式分析}　除 JSON 列外，各表的非主属性完全依赖于主键且不存在传递依赖，满足第三范式。有意保留的冗余有三类：workspaceId 等归属键，如上所述；KnowledgeChunkTerm 中的 fileObjectId，用于在倒排查询时直接限定文件；快照类数据（制品的来源引用、笔记的修改前后正文、复习日志中的调度参数），保存的是当时的内容，不随来源改变，不属于更新异常。
+
+\textbf{事务边界}　以下写入各自在一个事务中完成：删除资源及其引用、删除课程空间、替换某个文件的全部片段、保存一次卡片复习。模型调用、文件读写和向量库操作不放入事务，它们失败时由状态字段标明，可以重做。
+
+\subsection{核心表数据字典}
+下面给出五张核心表的字段说明，其余表的字段见 5.2 节。类型一列中 S 为文本，I 为整数，F 为浮点数，B 为布尔，T 为时间。
+
+\begin{table}[!htbp]\footnotesize
+\caption{FileSystemObject 资源节点}\label{tab:d-file}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 资源标识，移动和重命名时不变 \\
+workspace\hspace{0pt}Id & S & 外键，非空 & 所属课程空间 \\
+parent\hspace{0pt}Id & S & 外键，可空 & 上级文件夹，根目录下为空 \\
+owner\hspace{0pt}Workbench\hspace{0pt}Id & S & 外键，可空 & 专属工作台；为空表示课程共享 \\
+name & S & 非空 & 显示名称 \\
+node\hspace{0pt}Type & S & 非空 & folder 或 file \\
+resource\hspace{0pt}Type & S & 非空 & 资料用途，如讲义、笔记、代码、视频、生成制品 \\
+scope、origin & S & 非空 & 可见范围；来源（上传、网页导入、生成等） \\
+path & S & 与 workspace\hspace{0pt}Id 联合唯一 & 课程内的完整路径 \\
+storage\hspace{0pt}Key & S & 可空 & 原件在存储目录中的键，文件夹为空 \\
+content & S & 可空 & 文本类资源的正文 \\
+mime\hspace{0pt}Type、extension、size & S、S、I & 可空 & 文件类型与大小 \\
+tags & S & JSON，默认空数组 & 标签 \\
+metadata\hspace{0pt}Json & S & JSON & 来源地址、视频分析结果、资料结构等 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{KnowledgeChunk 知识片段}\label{tab:d-chunk}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 由课程、文件、类型与内容散列计算 \\
+file\hspace{0pt}Object\hspace{0pt}Id & S & 外键，非空 & 来源资源 \\
+workspace\hspace{0pt}Id & S & 外键，非空 & 所属课程空间 \\
+chunk\hspace{0pt}Index & I & 与 file\hspace{0pt}Object\hspace{0pt}Id 联合唯一 & 在文件中的次序 \\
+text & S & 非空 & 片段正文 \\
+summary & S & 可空 & 摘要，参与检索计分 \\
+metadata\hspace{0pt}Json & S & JSON & 片段类型、标题路径、定位（页码、行号、时间）、父片段标识、来源散列 \\
+token\hspace{0pt}Estimate & I & 默认 0 & 长度估计，用于预算计算 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{KnowledgeIndexJob 资源处理任务}\label{tab:d-job}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 任务标识 \\
+file\hspace{0pt}Object\hspace{0pt}Id & S & 外键，非空 & 处理的资源 \\
+status & S & 非空 & queued、running、completed、degraded、skipped、failed \\
+extractor & S & 可空 & 使用的提取方式 \\
+chunk\hspace{0pt}Count & I & 默认 0 & 产生的片段数 \\
+error\hspace{0pt}Message & S & 可空 & 阶段、耗时、来源散列和错误的生命周期文档 \\
+started\hspace{0pt}At、completed\hspace{0pt}At & T & 可空 & 开始与结束时间 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{StudioArtifact 生成制品}\label{tab:d-artifact}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 制品标识 \\
+artifact\hspace{0pt}Key & S & 与 workspace\hspace{0pt}Id 联合唯一 & 模板、版本与运行标识的组合 \\
+template\hspace{0pt}Id、template\hspace{0pt}Version & S & 非空 & 所用模板及版本 \\
+status & S & 非空 & ready 或 needs\_review \\
+structured\hspace{0pt}Json & S & JSON & 结构化内容，结构版本由 schema\hspace{0pt}Version 标明 \\
+rendered\hspace{0pt}Content & S & 非空 & 可直接显示的正文 \\
+source\hspace{0pt}Refs\hspace{0pt}Json & S & JSON & 来源资料、片段与定位 \\
+review\hspace{0pt}Json & S & JSON & 审查得分、检查项与警告 \\
+workflow\hspace{0pt}Trace\hspace{0pt}Json & S & JSON & 生成各步骤的状态与摘要 \\
+parent\hspace{0pt}Artifact\hspace{0pt}Id & S & 可空 & 由哪个制品修改而来 \\
+file\hspace{0pt}Object\hspace{0pt}Id & S & 外键，可空 & 对应的文件，删除文件后置空 \\
+run\hspace{0pt}Id & S & 可空 & 生成它的运行 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[!htbp]\footnotesize
+\caption{Flashcard 记忆卡片}\label{tab:d-card}
+\setlength{\tabcolsep}{4pt}\setlength{\tablew}{\dimexpr\linewidth-6\tabcolsep\relax}
+\begin{tabular}{@{}P{0.2500\tablew}P{0.0952\tablew}P{0.2560\tablew}P{0.3988\tablew}@{}}
+\toprule
+\textbf{字段} & \textbf{类型} & \textbf{约束} & \textbf{说明} \\
+\midrule
+id & S & 主键 & 卡片标识 \\
+deck\hspace{0pt}Id & S & 外键，级联删除 & 所属卡片组 \\
+front、back、explanation & S & 非空 & 问题、答案与解释 \\
+concept & S & 非空 & 考查的概念名称，活动记录据此关联概念 \\
+state & S & 非空 & new、learning、review、relearning \\
+stability & F & 非空 & 稳定度 S，单位为天 \\
+fsrs\hspace{0pt}Difficulty & F & 非空 & 难度 D，1–10 \\
+retrievability & F & 非空 & 最近一次计算的回忆概率 \\
+due\hspace{0pt}At、last\hspace{0pt}Reviewed\hspace{0pt}At & T & 前者非空 & 到期时间与上次复习时间 \\
+review\hspace{0pt}Count、lapse\hspace{0pt}Count & I & 默认 0 & 复习次数与遗忘次数 \\
+suspended & B & 默认否 & 暂停复习 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{设计核对}
+\subsection{需求与设计的对应}
+表~\ref{tab:w-trace}\ 逐项列出功能需求由哪些构件和表实现，以及对应的设计说明。非功能需求的设计措施见表~\ref{tab:w-quality}。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-8\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2353\tablew}P{0.1294\tablew}P{0.1176\tablew}P{0.2471\tablew}P{0.2706\tablew}@{}}
+\caption{功能需求追踪}\label{tab:w-trace}\\
+\toprule
+\textbf{功能需求} & \textbf{用例} & \textbf{构件} & \textbf{主要数据表} & \textbf{设计说明} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\small 续表~\thetable\quad 功能需求追踪}\\
+\toprule
+\textbf{功能需求} & \textbf{用例} & \textbf{构件} & \textbf{主要数据表} & \textbf{设计说明} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+W-FR01 身份与课程空间 & UC01、UC02 & C-W1 & User、Workspace & 图~\ref{fig:w_seq_login} \\
+W-FR02 资料导入与组织 & UC03、UC04 & C-W2 & File\hspace{0pt}System\hspace{0pt}Object、Workbench\hspace{0pt}Note\hspace{0pt}Revision & 图~\ref{fig:w_seq_upload}、算法~\ref{alg:note} \\
+W-FR03 解析、索引与媒体理解 & UC05、UC06 & C-W3、C-W4 & Knowledge\hspace{0pt}Index\hspace{0pt}Job、Knowledge\hspace{0pt}Chunk、Knowledge\hspace{0pt}Chunk\hspace{0pt}Term & 图~\ref{fig:w_seq_index}、图~\ref{fig:w_st_indexjob}、图~\ref{fig:w_st_video} \\
+W-FR04 工作台的建立与恢复 & UC07、UC08 & C-W5 & Workbench、Workbench\hspace{0pt}Resource & 图~\ref{fig:w_cls_workbench} \\
+W-FR05 有依据的课程问答 & UC09、UC25 & C-W5、C-W3 & Conversation\hspace{0pt}Session、Conversation\hspace{0pt}Message & 图~\ref{fig:w_seq_context}、算法~\ref{alg:search}、算法~\ref{alg:budget} \\
+W-FR06 智能体任务与写入审批 & UC10、UC11 & C-W6 & Conversation\hspace{0pt}Session & 图~\ref{fig:w_seq_agent}、图~\ref{fig:w_st_agent}、算法~\ref{alg:agent} \\
+W-FR07 学习资源的生成与保存 & UC12、UC26 & C-W7 & Studio\hspace{0pt}Artifact、Learning\hspace{0pt}Run & 图~\ref{fig:w_seq_generate}、表~\ref{tab:review} \\
+W-FR08 制品版本与导出 & UC13、UC26 & C-W7 & Studio\hspace{0pt}Artifact、Studio\hspace{0pt}Render\hspace{0pt}Job & 图~\ref{fig:w_st_render} \\
+W-FR09 学习实践与活动记录 & UC14–UC16、UC27 & C-W8 & Flashcard、Flashcard\hspace{0pt}Review\hspace{0pt}Log、Learning\hspace{0pt}Event & 图~\ref{fig:w_seq_review}、图~\ref{fig:w_seq_code}、表~\ref{tab:fsrs} \\
+W-FR10 课程知识图谱与先修依据 & UC17、UC18、UC25 & C-W9 & Course\hspace{0pt}Knowledge 各表 & 图~\ref{fig:w_ad_graph_build}、算法~\ref{alg:remediation} \\
+W-FR11 计划推荐入口 & UC28 & C-W5、前端 & Workbench\hspace{0pt}Resource & 接口③，4.\hspace{0pt}11 节 \\
+W-FR12 运行能力检查与备份恢复 & UC24 & C-S1 & — & 表~\ref{tab:platform}、6.\hspace{0pt}2 节 \\
+\end{longtable}
+\endgroup
+\subsection{设计补充}
+第 3–5 章描述的是已经实现的设计。对照需求逐项核对代码时，发现下列内容尚未达到要求，这里给出现状和补充设计，以“※”编号。其中※1 直接影响访问控制，应最先处理。
+
+\FloatBarrier
+\setlength{\LTpre}{1.8ex}
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\setlength{\tablew}{\dimexpr\linewidth-4\tabcolsep\relax}
+\begin{longtable}{@{}P{0.2262\tablew}P{0.3929\tablew}P{0.3810\tablew}@{}}
+\caption{设计补充}\label{tab:w-gaps}\\
+\toprule
+\textbf{项目} & \textbf{现状} & \textbf{补充设计} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{@{}l}{\small 续表~\thetable\quad 设计补充}\\
+\toprule
+\textbf{项目} & \textbf{现状} & \textbf{补充设计} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{安全}}\\*
+※1 部分路由缺少登录与归属校验 & /\hspace{0pt}learning、/\hspace{0pt}mcl、/\hspace{0pt}studio、/\hspace{0pt}flashcards、/\hspace{0pt}ai、/\hspace{0pt}workbench-table 六组路由只检查是否传入 workspace\hspace{0pt}Id，没有挂载 require\hspace{0pt}Auth 和归属校验。 & 在路由注册处统一挂载，从请求中取 workspace\hspace{0pt}Id 后调用 require\hspace{0pt}Workspace\hspace{0pt}Access。 \\
+※2 会话与默认密钥 & 会话保存在内存；未配置签名密钥时使用开发缺省值；历史账户的明文口令仍可比对通过。 & 生产模式下缺少密钥时拒绝启动；明文口令在首次登录成功后改为散列保存。 \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{数据一致性}}\\*
+※3 删除后的索引残留 & 删除资源时没有清理倒排词项和 Qdrant 中的向量，向量载荷里仍有原文。 & 删除事务中一并删除词项；提交后按文件标识删除向量，失败则登记重试。 \\
+※4 审批的内容核对 & 恢复审批时核对动作标识，没有核对目标内容在等待期间是否变化。 & 提议时保存目标内容的散列，执行前比较，不一致则重新提议。 \\
+※5 索引任务的内容版本 & 来源散列和阶段保存在 error\hspace{0pt}Message 的 JSON 中，语义不清，也不能建索引。 & 增加 stage、source\hspace{0pt}Hash 两列，error\hspace{0pt}Message 只保存错误。 \\
+※6 先修关系的环 & 写入先修关系时只排除自环，没有检查多个概念形成的环，只在使用时以 visited 集合避免死循环。 & 写入前从终点出发查找能否回到起点，能到达则标为待核查，不直接写入。 \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{学习事实的准确性}}\\*
+※7 未判分被记为 0 分 & 没有配置判分模型时仍以 0 分交付活动记录，会使画像误判为薄弱。 & 交付“未判分”的记录，不带得分，规划侧不用于诊断。 \\
+※8 生成练习被当作作答 & 生成练习制品后，把题目质量分按作答结果送入分析。 & 只交付“已生成制品”事件，去掉这次分析调用。 \\
+※9 复习请求与活动交付的耦合 & 复习事务提交后，flashcard.\hspace{0pt}reviewed 的写入没有捕获异常，写入失败时请求报错，而复习其实已经保存。 & 与其他交付一样捕获异常并记录日志，由客户端标识保证补交时不重复。 \\
+\midrule
+\multicolumn{3}{@{}p{\linewidth}@{}}{\textbf{可运维性}}\\*
+※10 备份与恢复 & 目前依靠脚本和人工复制数据库与上传目录，没有快照清单。 & 备份时暂停写入，生成包含数据库版本和文件散列的清单；恢复前核对清单，恢复后重建向量索引。 \\
+※11 Remotion 渲染 & 界面动画源文件可以生成，但渲染任务以 skipped 结束。 & 增加 Remotion 工程包装后接入现有渲染任务。 \\
+※12 作业持久化 & 后台作业和图谱构建进度在内存中，重启后丢失。 & 仿照索引任务改为数据库队列，重启后重新领取。 \\
+\end{longtable}
+\endgroup
+\subsection{小结}
+本子系统以知识片段作为贯穿始终的证据单位：资源目录和媒体解析产生片段，检索提供片段，问答、智能体、制品和图谱引用片段，规划侧再以同样的片段作为推荐依据。模型参与的每个环节都有程序负责的检查：上下文由策略和预算限定，写入动作由审批限定，生成结果由审查限定。与规划子系统的协作集中在五个接口上，双方可以各自修改内部实现，而不影响对方。
+
+\section{参考资料}
+\noindent [1] 课程材料：《期末要求》《软件系统分析与设计课程实践要求》及“系统设计”部分课件。
+
+\noindent [2] 朱业鑫、于子强：Synapse Link 两个子系统的《软件需求规格说明书》（期中作业）。
+
+\noindent [3] 朱业鑫、于子强：Synapse Link 两个子系统的实验一至实验四报告。
+
+\noindent [4] Synapse-Link 项目可运行包：前后端源代码与 Prisma 数据模型文件。
+
+\noindent [5] Erich Gamma 等：《设计模式：可复用面向对象软件的基础》，机械工业出版社。
+
+\noindent [6] Robertson S., Zaragoza H.: The Probabilistic Relevance Framework: BM25 and Beyond. Foundations and Trends in Information Retrieval, 2009.
+
+\noindent [7] Carbonell J., Goldstein J.: The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries. SIGIR, 1998.
+
+\end{document}
